@@ -23,9 +23,8 @@ NOTE_FIXES = [
     (r" by Moshe", ""),
 ]
 for v in venues:
-    for k in ("ct", "em", "ph"):
-        if v.get(k):
-            v[k] = ""
+    for k, label in (("ct", "Hidden on the test site (Team > Restore your backup)"), ("em", "Hidden"), ("ph", "Hidden")):
+        v[k] = label
     for k, val in list(v.items()):
         if isinstance(val, str):
             for pat, rep in NOTE_FIXES:
