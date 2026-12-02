@@ -48,6 +48,14 @@ page = (
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
     '<meta name="robots" content="noindex,nofollow">'
     '<meta name="referrer" content="no-referrer">'
+    '<meta name="theme-color" content="#06142b">'
+    '<meta name="apple-mobile-web-app-capable" content="yes">'
+    '<meta name="mobile-web-app-capable" content="yes">'
+    '<meta name="apple-mobile-web-app-title" content="SING Desk">'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
+    '<link rel="manifest" href="manifest.webmanifest">'
+    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+    '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">'
     "<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>"
     "</head><body>\n" + body + "\n</body></html>\n"
 )
