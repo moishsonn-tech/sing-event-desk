@@ -11,37 +11,57 @@ import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent
 src = (ROOT / "private" / "sing-ops.html").read_text()
 
-start = src.index("venues:[") + len("venues:")
-venues, end = json.JSONDecoder().raw_decode(src, start)
+# LIVE build: when config.json exists ({"url": ..., "key": <anon public key>}), the page signs in
+# against Supabase and loads every record from the database. No venues, prices, projects or contacts
+# ship in the public HTML at all: the seed is emptied.
+cfg_path = ROOT / "config.json"
+LIVE = cfg_path.exists()
+if LIVE:
+    cfg = json.loads(cfg_path.read_text())
+    assert cfg["url"].startswith("https://") and cfg["key"].count(".") == 2, "config.json needs url + anon key"
+    assert "service_role" not in json.dumps(cfg) and '"role":"service_role"' not in cfg["key"], "never ship the service key"
+    src = src.replace("const CFG={url:'',key:''};", "const CFG=" + json.dumps({"url": cfg["url"], "key": cfg["key"]}) + ";", 1)
+    a0 = src.index("const SEED={"); a1 = src.index("]};", src.index("\nteam:", a0)) + 3
+    src = src[:a0] + "const SEED={venues:[],vendors:[],templates:{},events:[],inbox:[],team:[]};" + src[a1:]
+    src = src.replace("<script>", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n<script>', 1)
 
-NOTE_FIXES = [
-    (r"\s*Address and phone from public site, same Rockleigh ASP books shows at", ""),
-    (r"\s*Address from ASP's venue list;", ""),
-    (r"\s*ASP also has a World of Blue gig[^\"]*", ""),
-    (r"Don't believe a word the guy says\.", ""),
-    (r" per Moshe", ""),
-    (r" by Moshe", ""),
-]
-for v in venues:
-    for k, label in (("ct", "Hidden on the test site (Team > Restore your backup)"), ("em", "Hidden"), ("ph", "Hidden")):
-        v[k] = label
-    for k, val in list(v.items()):
-        if isinstance(val, str):
-            for pat, rep in NOTE_FIXES:
-                val = re.sub(pat, rep, val)
-            v[k] = val.strip()
+if not LIVE:
+    start = src.index("venues:[") + len("venues:")
+    venues, end = json.JSONDecoder().raw_decode(src, start)
 
-body = src[:start] + json.dumps(venues, ensure_ascii=False) + src[end:]
+    NOTE_FIXES = [
+        (r"\s*Address and phone from public site, same Rockleigh ASP books shows at", ""),
+        (r"\s*Address from ASP's venue list;", ""),
+        (r"\s*ASP also has a World of Blue gig[^\"]*", ""),
+        (r"Don't believe a word the guy says\.", ""),
+        (r" per Moshe", ""),
+        (r" by Moshe", ""),
+    ]
+    for v in venues:
+        for k, label in (("ct", "Hidden on the test site (Team > Restore your backup)"), ("em", "Hidden"), ("ph", "Hidden")):
+            v[k] = label
+        for k, val in list(v.items()):
+            if isinstance(val, str):
+                for pat, rep in NOTE_FIXES:
+                    val = re.sub(pat, rep, val)
+                v[k] = val.strip()
 
-# Sanity: no venue email addresses or phone numbers left from the private sheet.
-priv = json.JSONDecoder().raw_decode(src, start)[0]
-leaks = [x for v in priv for x in re.split(r"[;/]", v.get("em", "") + ";" + v.get("ph", ""))
-         if "@" in x.strip() and x.strip() in body]
-if leaks:
-    sys.exit(f"Contact details still present: {leaks}")
-for word in ("ASP", "believe a word"):
-    if re.search(r'"(other|st|li)": "[^"]*' + word, body):
-        sys.exit(f"Internal note still present: {word}")
+    body = src[:start] + json.dumps(venues, ensure_ascii=False) + src[end:]
+
+    # Sanity: no venue email addresses or phone numbers left from the private sheet.
+    priv = json.JSONDecoder().raw_decode(src, start)[0]
+    leaks = [x for v in priv for x in re.split(r"[;/]", v.get("em", "") + ";" + v.get("ph", ""))
+             if "@" in x.strip() and x.strip() in body]
+    if leaks:
+        sys.exit(f"Contact details still present: {leaks}")
+    for word in ("ASP", "believe a word"):
+        if re.search(r'"(other|st|li)": "[^"]*' + word, body):
+            sys.exit(f"Internal note still present: {word}")
+
+else:
+    body = src
+    for bad in ("@thelegacycastle", "Mounir", "Don't believe"):
+        assert bad not in body, "data leaked into live build: " + bad
 
 page = (
     '<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -60,4 +80,4 @@ page = (
     "</head><body>\n" + body + "\n</body></html>\n"
 )
 (ROOT / "index.html").write_text(page)
-print(f"index.html written: {len(venues)} venues, contacts removed")
+print("index.html written: LIVE (sign-in, no data in page)" if LIVE else f"index.html written: {len(venues)} venues, contacts removed")

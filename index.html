@@ -91,6 +91,14 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mail pre{white-space:pre-wrap;font:inherit;margin:8px 0;color:var(--mut)}
 .bk{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}.bk>div:first-child{flex:1 1 320px}
 .btnlike{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line2);border-radius:12px;padding:8px 14px;font-weight:600;background:#fff;font-size:14px}.btnlike:hover{background:var(--soft)}
+.sync{font-size:12px;font-weight:600;color:#c9d3e3;margin-right:12px;white-space:nowrap}.sync.ok::before{content:"● ";color:#3ccf7e}.sync.busy::before{content:"● ";color:var(--gold)}.sync.err{color:#ffb3bf}.sync.err::before{content:"● ";color:#ff5470}
+body.locked .topnav,body.locked .tb-right,body.locked #main,body.locked .tabbar{visibility:hidden}
+#login{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#0d2550,#06142b)}
+.lg-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px -20px rgba(0,0,0,.6)}
+.lg-card .logo{width:74px;height:auto;display:block;filter:invert(1) brightness(.15)}.lg-card h1{margin:14px 0 6px;font-size:28px}.lg-card p{color:var(--mut);margin:0 0 18px}
+.lg-card form{display:grid;gap:10px}.lg-card label{font-weight:600;font-size:14px}.lg-card input{font-size:17px;padding:12px 14px}.lg-card button.gold{padding:12px;font-size:16px;margin-top:4px}
+.lg-card #lg-back{margin-top:10px;width:100%}.lg-msg{margin:14px 0 0!important;color:var(--red)!important;font-size:14px;min-height:1em}
+.files>p{grid-column:1/-1}
 .fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.fbar button{border-radius:999px;padding:6px 14px;font-size:13px}.fbar button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .file{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(7,18,38,.08)}
@@ -277,7 +285,7 @@ table{font-size:14px}th,td{padding:8px 6px}
 <path d="M66.0768 47.5586H70.1932V48.6761H67.6357V49.8102H69.8269V50.9193H67.6357V52.1931H70.1932V53.3106H66.0768V47.5586Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M71.003 53.3106V47.5586H72.4797L74.5017 50.8212V47.5586H75.8979V53.3106H74.4935L72.3992 49.9332V53.3106H71.003Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M79.5922 48.7742V53.3106H78.0251V48.7742H76.4827V47.5586H81.1428V48.7742H79.5922Z" fill="white" style="fill:white;fill-opacity:1;"/>
-</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><a href="#new"><button class="gold">New inquiry</button></a></div></header>
+</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><a href="#new"><button class="gold">New inquiry</button></a></div></header>
   <main class="main" id="main"></main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
@@ -332,10 +340,169 @@ function rng(t){const n=(String(t||'').match(/[\d.,]+\s*k?/gi)||[]).map(x=>{cons
 const CATMAP={'Lighting engineer':'Lighting','AV (sound, lighting, LED)':'AV','AV (lighting, rigging, etc.)':'AV','Back line':'Backline','Décor / equipment rental':'Décor'};
 const catOf=n=>CATMAP[n]||n;
 const CATS=['Photographer','Videographer','Sound engineer','Lighting','VJ','AV','Décor','Backline','Security','Catering','Promo + advertising'];
-let D;try{D=JSON.parse(localStorage.getItem('singdesk-v4')||'null')}catch(e){}
+const CFG={url:'',key:''};
+let D;try{if(!(CFG.url&&window.supabase))D=JSON.parse(localStorage.getItem('singdesk-v4')||'null')}catch(e){}
 SEED.venues.forEach(v=>v.rental=priceOf(v.pr));
 if(!D)D=JSON.parse(JSON.stringify(SEED));
-const save=()=>{try{localStorage.setItem('singdesk-v4',JSON.stringify(D))}catch(e){}};
+const save=()=>{if(LIVE){schedulePush();return}try{localStorage.setItem('singdesk-v4',JSON.stringify(D))}catch(e){}};
+/* ---- LIVE MODE: Supabase sign-in, shared data, live updates, private files ----
+   Off when CFG.url is blank (the Claude artifact and local tests run exactly as before). */
+const LIVE = !!(CFG.url && CFG.key && window.supabase);
+let SB = null, ME = null, REV = {}, SNAP = {}, syncing = false, pend = false, pushT = null, needRender = false;
+const ARR = {venues: 'venue', vendors: 'vendor', events: 'event', inbox: 'inbox', tasks: 'task'};
+const INV = Object.fromEntries(Object.entries(ARR).map(([k, v]) => [v, k]));
+const kid = (kind, id) => kind + '|' + id;
+const split = k => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
+
+function toDocs(d) {
+  const out = {};
+  for (const [k, kind] of Object.entries(ARR)) (d[k] || []).forEach(x => { if (x && x.id) out[kid(kind, x.id)] = x; });
+  Object.entries(d.templates || {}).forEach(([t, rows]) => out[kid('template', t)] = {rows});
+  Object.keys(d).forEach(k => { if (!ARR[k] && k !== 'templates') out[kid('settings', k)] = {v: d[k]}; });
+  return out;
+}
+function fromDocs(rows) {
+  const d = {templates: {}};
+  Object.keys(ARR).forEach(k => d[k] = []);
+  rows.forEach(r => {
+    if (INV[r.kind]) d[INV[r.kind]].push(r.data);
+    else if (r.kind === 'template') d.templates[r.id] = r.data.rows;
+    else if (r.kind === 'settings') d[r.id] = r.data.v;
+  });
+  const n = x => String(x.id || '');
+  Object.keys(ARR).forEach(k => d[k].sort((a, b) => n(a).localeCompare(n(b), undefined, {numeric: true})));
+  if (!d.team) d.team = [];
+  return d;
+}
+function setStatus(t, cls) { const el = document.getElementById('sync'); if (el) { el.textContent = t; el.className = 'sync ' + (cls || ''); } }
+const editing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'; };
+function softRender() { if (editing()) { needRender = true; return; } needRender = false; render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (needRender && !editing()) softRender(); }, 50));
+
+function applyRemote(kind, id, data) {
+  const k = kid(kind, id);
+  if (INV[kind]) {
+    const arr = D[INV[kind]] = D[INV[kind]] || [], i = arr.findIndex(x => x.id === id);
+    if (data == null) { if (i > -1) arr.splice(i, 1); }
+    else if (i > -1) arr[i] = data; else arr.push(data);
+  } else if (kind === 'template') { if (data == null) delete D.templates[id]; else D.templates[id] = data.rows; }
+  else if (kind === 'settings') { if (data == null) delete D[id]; else D[id] = data.v; }
+  if (data == null) delete SNAP[k]; else SNAP[k] = JSON.stringify(kind === 'template' ? {rows: data.rows} : data);
+  softRender();
+}
+
+async function push() {
+  if (syncing) { pend = true; return; }
+  syncing = true; setStatus('Saving…', 'busy');
+  const now = toDocs(D), jobs = [];
+  for (const [k, v] of Object.entries(now)) { const j = JSON.stringify(v); if (SNAP[k] !== j) jobs.push([k, v, j]); }
+  for (const k of Object.keys(SNAP)) if (!(k in now)) jobs.push([k, null, null]);
+  let failed = false;
+  for (const [k, v, j] of jobs) {
+    const [kind, id] = split(k);
+    const {data, error} = v
+      ? await SB.rpc('save_doc', {p_kind: kind, p_id: id, p_data: v, p_base_rev: REV[k] || 0})
+      : await SB.rpc('delete_doc', {p_kind: kind, p_id: id, p_base_rev: REV[k] || 0});
+    if (error) { failed = true; break; }
+    if (data.ok) { REV[k] = data.rev; if (v) SNAP[k] = j; else delete SNAP[k]; }
+    else { REV[k] = data.rev; applyRemote(kind, id, data.data); toast('Someone else just changed this. Showing the latest version.'); }
+  }
+  syncing = false;
+  if (failed) { setStatus('Not saved, retrying', 'err'); clearTimeout(pushT); pushT = setTimeout(push, 5000); return; }
+  setStatus('Saved', 'ok');
+  if (pend) { pend = false; push(); }
+}
+function schedulePush() { if (!LIVE || !ME) return; clearTimeout(pushT); setStatus('Saving…', 'busy'); pushT = setTimeout(push, 500); }
+addEventListener('beforeunload', ev => { if (LIVE && ME && (syncing || pushT && document.getElementById('sync')?.classList.contains('busy'))) { ev.preventDefault(); ev.returnValue = ''; } });
+
+async function loadAll() {
+  setStatus('Loading…', 'busy');
+  const rows = []; let from = 0;
+  for (;;) {
+    const {data, error} = await SB.from('docs').select('kind,id,data,rev').eq('deleted', false).range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data); if (data.length < 1000) break; from += 1000;
+  }
+  REV = {}; SNAP = {};
+  rows.forEach(r => { const k = kid(r.kind, r.id); REV[k] = r.rev; SNAP[k] = JSON.stringify(r.data); });
+  D = fromDocs(rows);
+  setStatus('Saved', 'ok');
+}
+function listen() {
+  SB.channel('docs-live').on('postgres_changes', {event: '*', schema: 'public', table: 'docs'}, p => {
+    const r = p.new; if (!r || !r.kind) return;
+    const k = kid(r.kind, r.id); if ((REV[k] || 0) >= r.rev) return;
+    REV[k] = r.rev; applyRemote(r.kind, r.id, r.deleted ? null : r.data);
+  }).subscribe();
+}
+
+/* sign-in screen: a 6-digit code by email (works inside the installed app, no passwords) */
+function loginScreen(msg) {
+  const el = document.getElementById('login') || Object.assign(document.createElement('div'), {id: 'login'});
+  document.body.append(el);
+  const step = S.login || 'email';
+  el.innerHTML = `<div class="lg-card">${LOGO}<h1>Event Desk</h1>
+   ${step === 'email' ? `<p>Sign in with your Sing Entertainment email.</p>
+   <form id="lg-email"><label for="lg-e">Email</label><input id="lg-e" type="email" autocomplete="email" required placeholder="name@singentertainment.net" value="${esc(S.loginEmail || '')}"><button class="gold" type="submit">Email me a code</button></form>`
+   : `<p>We emailed a sign-in code to <b>${esc(S.loginEmail)}</b>. Enter it here.</p>
+   <form id="lg-code"><label for="lg-c">Code</label><input id="lg-c" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,8}" maxlength="8"><button class="gold" type="submit">Sign in</button></form>
+   <button class="ghost" id="lg-back" type="button">Use a different email</button>`}
+   <p class="lg-msg" role="status">${esc(msg || '')}</p></div>`;
+  const f = el.querySelector('form'); setTimeout(() => el.querySelector('input')?.focus(), 30);
+  el.querySelector('#lg-back')?.addEventListener('click', () => { S.login = 'email'; loginScreen(); });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const b = f.querySelector('button'); b.disabled = true;
+    if (step === 'email') {
+      S.loginEmail = f.querySelector('input').value.trim().toLowerCase();
+      const {error} = await SB.auth.signInWithOtp({email: S.loginEmail, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+      if (error) { b.disabled = false; return loginScreen(/rate|seconds/i.test(error.message) ? 'Please wait a minute before asking for another code.' : 'That email is not on the team list. Check the spelling, or ask Moshe to add you.'); }
+      S.login = 'code'; loginScreen();
+    } else {
+      const {error} = await SB.auth.verifyOtp({email: S.loginEmail, token: f.querySelector('input').value.trim(), type: 'email'});
+      if (error) { b.disabled = false; return loginScreen('That code did not work. Check it, or go back and ask for a new one.'); }
+    }
+  }, true);
+}
+
+async function startLive() {
+  SB = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  const go = async session => {
+    if (!session) { ME = null; document.body.classList.add('locked'); loginScreen(); return; }
+    if (ME && ME.email === session.user.email) return;
+    ME = {email: session.user.email};
+    try {
+      await loadAll();
+      const m = await SB.from('members').select('member_id,name').eq('email', ME.email.toLowerCase()).maybeSingle();
+      if (!m.data) { await SB.auth.signOut(); S.login = 'email'; return loginScreen('This email is not on the team list.'); }
+      ME.id = m.data.member_id; ME.name = m.data.name;
+      document.getElementById('login')?.remove(); document.body.classList.remove('locked');
+      listen(); render();
+    } catch (e) { setStatus('Offline', 'err'); loginScreen('Could not reach the server. Check your connection and reload.'); }
+  };
+  SB.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { location.reload(); return; } setTimeout(() => go(session), 0); });
+  const {data} = await SB.auth.getSession(); go(data.session);
+}
+async function signOut() { if (SB) await SB.auth.signOut(); }
+
+/* private files (PDFs, contracts): stored in the protected bucket, opened through a link that expires in 5 minutes */
+async function uploadFile(e, file, name, kind, by) {
+  if (!LIVE || !ME) return toast('Uploads work in the signed-in app');
+  if (file.size > 50 * 1024 * 1024) return toast('That file is over 50 MB. Put it in Dropbox and add the link instead.');
+  const path = 'events/' + e.id + '/' + uid() + '-' + file.name.replace(/[^\w.\- ]+/g, '_').slice(-80);
+  setStatus('Uploading…', 'busy');
+  const {error} = await SB.storage.from('files').upload(path, file, {contentType: file.type || 'application/octet-stream', upsert: false});
+  if (error) { setStatus('Upload failed', 'err'); return toast('Upload failed. Try again.'); }
+  (e.files = e.files || []).unshift({id: uid(), name: name || file.name, path, size: file.size, kind, by: by || ME.id, at: new Date().toISOString().slice(0, 10)});
+  save(); render(); toast('File uploaded');
+}
+async function openFile(path) {
+  const w = window.open('', '_blank');
+  const {data, error} = await SB.storage.from('files').createSignedUrl(path, 300);
+  if (error || !data) { if (w) w.close(); return toast('Could not open that file'); }
+  if (w) { w.opener = null; w.location = data.signedUrl; } else location.href = data.signedUrl;
+}
+
 const S={calWho:'',tpl:'Concert',tab:'items',cal:{y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},calEv:'',venueArea:'Brooklyn',venueType:'',vendSvc:'Photographer',vendArea:'',stage:'',q:{type:'Concert',area:'Brooklyn',guests:400,date:'2027-03-14',venue:''}};
 const V=id=>D.venues.find(v=>v.id===id), C=id=>D.vendors.find(v=>v.id===id), E=id=>D.events.find(e=>e.id===id);
 const who=it=>it.svc==='Venue'?V(it.vendor):C(it.vendor);
@@ -455,9 +622,9 @@ events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>
   <div class="pc-foot"><span class="stamp">${esc(e.stage)}</span><span class="avs">${[e.lead,...(e.team||[]).map(t=>t.m).filter(m=>m!=e.lead)].filter(Boolean).map((m,k)=>av(m,k?'':'lead')).join('')}</span>${late?`<span class="stamp s-needed">${late} overdue</span>`:'<span class="stamp s-booked">On track</span>'}</div></article>`}).join('')||'<p class="mut">No projects at this stage.</p>'}</div>`},
 
 team(){return`<div class="top"><div><h1>Team</h1><p>Who leads what, who is reaching out to which vendors, and what is due</p></div></div>
- <div class="panel bk"><div><h3 style="margin:0 0 4px">Back up this browser's data</h3><p class="sm mut" style="margin:0">Everything you enter is saved only in this browser for now. Back up to a file to keep it safe and to carry it into the shared version.</p></div>
+ <div class="panel bk"><div>${LIVE&&ME?`<h3 style="margin:0 0 4px">Signed in as ${esc(ME.name||ME.email)}</h3><p class="sm mut" style="margin:0">Everything saves to the shared database automatically. Back up makes a file copy; Restore replaces <b>everyone's</b> data with a backup.</p>`:`<h3 style="margin:0 0 4px">Back up this browser's data</h3><p class="sm mut" style="margin:0">Everything you enter is saved only in this browser for now. Back up to a file to keep it safe and to carry it into the shared version.</p>`}</div>
  ${S.restore?`<div class="row"><span class="sm"><b>Replace</b> what's in this browser with the backup from ${esc(S.restore.when)}?</span><button class="pri" data-act="restore-yes">Replace</button><button data-act="restore-no">Cancel</button></div>`
- :`<div class="row"><button class="pri" data-act="backup">Back up</button><label class="btnlike" for="restore-file">Restore…</label><input type="file" id="restore-file" accept=".json,application/json" hidden></div>`}</div>
+ :`<div class="row">${LIVE&&ME?'<button data-signout>Sign out</button>':''}<button class="pri" data-act="backup">Back up</button><label class="btnlike" for="restore-file">Restore…</label><input type="file" id="restore-file" accept=".json,application/json" hidden></div>`}</div>
  <div class="tgrid">${D.team.map(m=>{const w=workOf(m.id),leads=D.events.filter(e=>e.lead==m.id),projs=D.events.filter(e=>(e.team||[]).some(t=>t.m==m.id)),late=w.tasks.filter(x=>x.x.state=='late').length;
   return`<div class="panel tcard"><div class="row" style="flex-wrap:nowrap">${av(m.id,'lg')}<div><h2 style="font-size:18px">${esc(m.name)}</h2><div class="sm mut">${leads.length?'Leads '+leads.map(e=>esc(e.name)).join(', '):'Not leading a project'}</div></div></div>
   <div class="tstat"><div><b>${w.items.length}</b><span>to hire or confirm</span></div><div><b>${w.tasks.length}</b><span>open tasks</span></div><div><b style="color:${late?'var(--red)':'inherit'}">${late}</b><span>overdue</span></div></div>
@@ -585,10 +752,10 @@ money(e,f){return`<div class="grid2"><div><h2 style="margin-bottom:10px">Payment
  <div class="panel"><h3>Event sheet</h3><table style="margin-top:8px"><tbody><tr><td>Client price</td><td class="n">${$(f.price)}</td></tr><tr><td>Vendor + venue cost</td><td class="n">−${$(f.cost)}</td></tr><tr><td><b>Profit</b></td><td class="n"><b>${$(f.profit)}</b></td></tr><tr><td>Received from client</td><td class="n">${$(f.inn)}</td></tr><tr><td>Client balance due</td><td class="n" style="color:var(--red)">${$(f.due)}</td></tr><tr><td>Paid to vendors</td><td class="n">${$(f.out)}</td></tr><tr><td>We still owe vendors</td><td class="n">${$(f.owe)}</td></tr><tr><td>Cash in hand now</td><td class="n">${$(f.inn-f.out)}</td></tr></tbody></table>
  <p class="sm mut">W-9s missing: ${esc(e.items.map(i=>C(i.vendor)).filter(c=>c&&!c.w9).map(c=>c.name).join(', ')||'none')}</p></div></div>`},
 files(e){const fs=e.files||[],k=S.fkind||'All',shown=fs.filter(f=>k=='All'||f.kind==k),used=FKINDS.filter(([n])=>fs.some(f=>f.kind==n));
- return`<form id="fileform" class="form" style="margin-bottom:18px"><div style="grid-column:span 2"><label for="f-url">Dropbox or other link</label><input id="f-url" type="url" placeholder="https://www.dropbox.com/…" required></div><div><label for="f-name">Name</label><input id="f-name" placeholder="e.g. Signed venue contract" required></div><div><label for="f-kind">Type</label><select id="f-kind">${FKINDS.map(([n])=>`<option ${n==(k!='All'?k:'')?'selected':''}>${n}</option>`).join('')}</select></div><div><label for="f-by">Added by</label>${ownSel('id="f-by"','','Not set')}</div><div style="align-self:end"><button class="pri" type="submit">Add link</button></div></form>
+ return`${LIVE?`<form id="upform" class="form" style="margin-bottom:14px"><div style="grid-column:span 2"><label for="u-file">Upload a PDF or file (private, up to 50 MB)</label><input id="u-file" type="file" required></div><div><label for="u-name">Name</label><input id="u-name" placeholder="e.g. Signed venue contract"></div><div><label for="u-kind">Type</label><select id="u-kind">${FKINDS.map(([n])=>`<option>${n}</option>`).join("")}</select></div><div style="align-self:end"><button class="pri" type="submit">Upload</button></div></form>`:""}<form id="fileform" class="form" style="margin-bottom:18px"><div style="grid-column:span 2"><label for="f-url">Dropbox or other link</label><input id="f-url" type="url" placeholder="https://www.dropbox.com/…" required></div><div><label for="f-name">Name</label><input id="f-name" placeholder="e.g. Signed venue contract" required></div><div><label for="f-kind">Type</label><select id="f-kind">${FKINDS.map(([n])=>`<option ${n==(k!='All'?k:'')?'selected':''}>${n}</option>`).join('')}</select></div><div><label for="f-by">Added by</label>${ownSel('id="f-by"','','Not set')}</div><div style="align-self:end"><button class="pri" type="submit">Add link</button></div></form>
  ${fs.length?`<div class="fbar">${[['All',fs.length],...used.map(([n])=>[n,fs.filter(f=>f.kind==n).length])].map(([n,c])=>`<button class="${k==n?'on':''}" data-fkind="${esc(n)}">${esc(n)} · ${c}</button>`).join('')}</div>`:''}
- <div class="files">${shown.map(f=>{const K=FKINDS.find(x=>x[0]==f.kind)||FKINDS[6],m=M(f.by);return`<div class="file"><span class="fi" style="--fc:${K[1]}">${K[2]}</span><div class="fb"><h4>${esc(f.name)}</h4><div class="fm">${esc(f.kind)}${host(f.url)?' · '+esc(host(f.url)):''}</div><div class="fm">${m?'Added by '+esc(m.name)+' · ':''}${esc(fmtD(f.at).mon+' '+fmtD(f.at).day+', '+f.at.slice(0,4))}</div>
- <div class="fa">${okUrl(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:'<span class="sm" style="color:var(--red)">Link not valid</span>'}<button class="sm ghost" data-frm="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></div></div></div>`}).join('')||`<p class="mut">${fs.length?'Nothing of this type yet.':'No files yet. Paste a Dropbox link above — contracts, riders, W-9s, photos, promo videos. Files stay in Dropbox; the app only keeps the link.'}</p>`}</div>`},
+ <div class="files">${shown.map(f=>{const K=FKINDS.find(x=>x[0]==f.kind)||FKINDS[6],m=M(f.by);return`<div class="file"><span class="fi" style="--fc:${K[1]}">${K[2]}</span><div class="fb"><h4>${esc(f.name)}</h4><div class="fm">${esc(f.kind)}${f.path?' · Stored privately':host(f.url)?' · '+esc(host(f.url)):''}</div><div class="fm">${m?'Added by '+esc(m.name)+' · ':''}${esc(fmtD(f.at).mon+' '+fmtD(f.at).day+', '+f.at.slice(0,4))}</div>
+ <div class="fa">${f.path?`<button class="sm" data-fopen="${esc(f.path)}">Open ↗</button>`:okUrl(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:'<span class="sm" style="color:var(--red)">Link not valid</span>'}<button class="sm ghost" data-frm="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></div></div></div>`}).join('')||`<p class="mut">${fs.length?'Nothing of this type yet.':'No files yet. Paste a Dropbox link above — contracts, riders, W-9s, photos, promo videos. Files stay in Dropbox; the app only keeps the link.'}</p>`}</div>`},
 notes(e){return`<form id="noteform" class="row" style="margin-bottom:16px;flex-wrap:nowrap"><input id="n-text" placeholder="Stick a note on this event…" aria-label="New note"><button class="pri" type="submit">Stick</button></form>
  <div class="notes">${e.notes.map((n,i)=>`<div class="sticky" style="--r:${[-1.2,.8,-.4,1.1][i%4]}deg"><p>${esc(n.t)}</p><div class="row sm" style="justify-content:space-between;margin-top:10px"><span>— ${esc(n.by)}</span><button class="sm ghost" data-nrm="${n.id}" aria-label="Remove note" style="background:transparent;border-color:rgb(0 0 0/.2)">✕</button></div></div>`).join('')||'<p class="mut">No notes yet.</p>'}</div>`},
 steps(e){return STEPS.map((s,i)=>`<label class="chk ${e.steps.includes(i)?'done':''}" for="st${i}" style="font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="st${i}" data-step="${i}" ${e.steps.includes(i)?'checked':''}><span>${i+1}. ${esc(s)}</span></label>`).join('')}};
@@ -603,12 +770,14 @@ function ask(e,i){const w=who(i);if(!w)return;i.status='requested';i.cost=0;
    body:yes?`Hi! Yes, we're open on ${fmtD(e.date).full}. For ${e.guests} guests our rate would be ${$(price)}, all in. Let us know and we'll hold the date.`:`Thanks for reaching out. Unfortunately we're already booked that night.`});
   save();render();toast('New reply from '+w.name)},2500+Math.random()*2500)}
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
  if(ds.vsvc){S.vendSvc=ds.vsvc;render();return}
  if(ds.fkind){S.fkind=ds.fkind;render();return}
+ if(ds.fopen){openFile(ds.fopen);return}
+ if(ds.signout!==undefined){signOut();return}
  if(ds.act=='backup'){backup();return}
  if(ds.act=='restore-no'){S.restore=null;render();return}
  if(ds.act=='restore-yes'){D=S.restore.data;S.restore=null;save();render();toast('Backup restored');return}
@@ -665,11 +834,12 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
  if(id=='tform'){D.templates[S.tpl].push([g('t-name'),1,g('t-cost'),'','']);save();render();return}
  if(id=='calform'){const evid=g('cf-ev'),t=g('cf-text'),d=g('cf-date');const who=g('cf-who');if(evid){const x=E(evid),cid='c'+uid();(x.custom=x.custom||[]).push({id:cid,t,date:d});if(who)(x.towners=x.towners||{})[cid]=who}else{(D.tasks=D.tasks||[]).push({id:'g'+uid(),t,date:d,done:false,owner:who})}S.cal.sel=d;const dd=new Date(dt(d));S.cal.y=dd.getFullYear();S.cal.m=dd.getMonth();save();render();toast('Task added');return}
  if(id=='taskform'){(e.custom=e.custom||[]).push({id:'c'+uid(),t:g('tk-text'),date:g('tk-date')});toast('Added to the timeline')}
+ if(id=='upform'){const fi=document.getElementById('u-file').files[0];if(fi)uploadFile(e,fi,g('u-name'),g('u-kind'),'');return}
  if(id=='fileform'){const u=g('f-url');if(!okUrl(u)){toast('Paste a full link starting with https://');return}(e.files=e.files||[]).unshift({id:uid(),name:g('f-name'),url:u,kind:g('f-kind'),by:g('f-by'),at:new Date().toISOString().slice(0,10)});S.fkind='All';toast('Link added')}
- if(id=='noteform'&&g('n-text')){e.notes.push({id:uid(),t:g('n-text'),by:'You'})}
+ if(id=='noteform'&&g('n-text')){e.notes.push({id:uid(),t:g('n-text'),by:(ME&&ME.name)||'You'})}
  save();render()});
 addEventListener('hashchange',()=>{S.fkind='All';if(route().startsWith('ev-'))S.tab=S.tab||'items';render();document.getElementById('main').scrollTop=0});
-S.cal.sel=iso(TODAY);render();showOpener();
+S.cal.sel=iso(TODAY);if(LIVE){document.body.classList.add('locked');startLive()}else render();showOpener();
 }
 </script>
 
