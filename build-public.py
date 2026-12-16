@@ -21,8 +21,12 @@ if LIVE:
     assert cfg["url"].startswith("https://") and cfg["key"].count(".") == 2, "config.json needs url + anon key"
     assert "service_role" not in json.dumps(cfg) and '"role":"service_role"' not in cfg["key"], "never ship the service key"
     src = src.replace("const CFG={url:'',key:''};", "const CFG=" + json.dumps({"url": cfg["url"], "key": cfg["key"]}) + ";", 1)
-    a0 = src.index("const SEED={"); a1 = src.index("]};", src.index("\nteam:", a0)) + 3
-    src = src[:a0] + "const SEED={venues:[],vendors:[],templates:{},events:[],inbox:[],team:[]};" + src[a1:]
+    # Owner decision 2026-12-15: ship SING's real data in the page so the first sign-in loads it into
+    # the empty database (loadAll). Set SING_EMPTY_SEED=1 to go back to an empty seed.
+    import os
+    if os.environ.get("SING_EMPTY_SEED") == "1":
+        a0 = src.index("const SEED={"); a1 = src.index("]};", src.index("\nteam:", a0)) + 3
+        src = src[:a0] + "const SEED={venues:[],vendors:[],templates:{},events:[],inbox:[],team:[]};" + src[a1:]
     src = src.replace("<script>", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>\n<script>', 1)
 
 if not LIVE:
@@ -60,8 +64,7 @@ if not LIVE:
 
 else:
     body = src
-    for bad in ("@thelegacycastle", "Mounir", "Don't believe"):
-        assert bad not in body, "data leaked into live build: " + bad
+    assert "Don't believe" not in body, "internal remark in live build"
 
 page = (
     '<!doctype html><html lang="en"><head><meta charset="utf-8">'

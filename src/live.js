@@ -83,6 +83,19 @@ async function loadAll() {
   REV = {}; SNAP = {};
   rows.forEach(r => { const k = kid(r.kind, r.id); REV[k] = r.rev; SNAP[k] = JSON.stringify(r.data); });
   D = fromDocs(rows);
+  /* first sign-in on an empty database: load SING's projects, venues and contacts that ship with the
+     page, once. After that the database is the only source; the page copy is never used again. */
+  const sample = e => ['e1', 'e2', 'e3'].includes(e.id) && /example/.test(e.email || '');
+  if (SEED.events.length && D.events.every(sample)) {
+    D.events = [];
+    ['venues', 'vendors', 'events'].forEach(k => { const have = new Map(D[k].map(x => [x.id, x]));
+      SEED[k].forEach(x => { const c = JSON.parse(JSON.stringify(x)), o = have.get(x.id);
+        if (!o) D[k].push(c); else if (k === 'venues') { const {name, area, ...rest} = c; Object.assign(o, rest); } }); });
+    if (!Object.keys(D.templates).length) D.templates = JSON.parse(JSON.stringify(SEED.templates));
+    if (!D.team.length) D.team = JSON.parse(JSON.stringify(SEED.team));
+    setTimeout(() => { schedulePush(); toast('Loaded ' + D.events.length + ' projects and ' + D.venues.length + ' venues into the shared desk'); }, 0);
+    return;
+  }
   setStatus('Saved', 'ok');
 }
 function listen() {
