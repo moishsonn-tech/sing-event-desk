@@ -115,6 +115,16 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#3344
 .modal>div{background:#fff;border-radius:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px}
 .inv{font-variant-numeric:tabular-nums}
 .tabbar{display:none}
+.fu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.fu.due{border-left-color:var(--navy2)}.fu-a{display:grid;gap:8px;justify-items:end}
+.fu-a input{width:56px;min-height:30px;padding:3px 8px;font-size:13px;border-radius:8px;text-align:center}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px}.sec-h:first-of-type{margin-top:0}
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.setg textarea{min-height:120px;resize:vertical;line-height:1.45}.setg .tpl textarea{min-height:170px;font-size:14px}
+.remrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.remrow:last-child{border-bottom:0}.remrow input[type=number]{width:60px;min-height:32px;padding:3px 8px;text-align:center}
+.inv-new{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+@media(max-width:760px){.fu{grid-template-columns:minmax(0,1fr)}.fu-a{justify-items:start}}
 .client{max-width:760px}
 .strip{display:grid;gap:3px;margin-top:4px}
 .strip button{min-height:30px;padding:0;border:0;border-radius:8px;background:#e3e8f0}
@@ -523,8 +533,8 @@ const host=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /drop
 const ownSel=(attrs,val,label='Unassigned')=>`<select class="own" ${attrs} aria-label="Who is handling this"><option value="">${label}</option>${(D.team||[]).map(m=>`<option value="${m.id}" ${m.id==val?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
 function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(i.owner==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
  (D.tasks||[]).forEach(g=>{if(g.owner==mid&&!g.done)tasks.push({g,x:{t:g.t,due:dt(g.date),state:dt(g.date)<TODAY?'late':'later'}})});tasks.sort((a,b)=>a.x.due-b.x.due);return{items,tasks}}
-const NAV=[['events','Projects'],['calendar','Calendar'],['team','Team'],['inbox','Inbox'],['venues','Venues'],['contacts','Contacts'],['templates','Standard lists']];
-function nav(r){const unread=D.inbox.filter(m=>!m.done).length,on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
+const NAV=[['events','Projects'],['calendar','Calendar'],['team','Team'],['inbox','Inbox'],['venues','Venues'],['contacts','Contacts'],['templates','Standard lists'],['settings','Settings']];
+function nav(r){let unread=D.inbox.filter(m=>!m.done).length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
  document.getElementById('topnav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}${k=='inbox'&&unread?`<b>${unread}</b>`:''}</a>`).join('');
  document.getElementById('tabbar').innerHTML=[['events','Projects'],['calendar','Calendar'],['team','Team'],['new','New'],['inbox','Inbox'+(unread?' '+unread:'')],['venues','Venues'],['contacts','Contacts']].map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('')}
 function stamp(s){return`<span class="stamp s-${s}">${{needed:'Needed',requested:'Asked',quoted:'Quoted',booked:'Booked'}[s]}</span>`}
@@ -579,6 +589,117 @@ function vcard(v){return`<article class="panel vc"><div class="vc-h"><div><h3>${
  <dl class="facts">${[['Capacity',v.cap],['Rough price',v.pr],['Union',v.un],['AV included',v.av]].map(([l,x])=>`<div><dt>${l}</dt><dd title="${esc(x)}">${val(x)}</dd></div>`).join('')}</dl>
  <div class="vcontact"><b>${val(v.ct)}</b><div class="sm">${val(v.em)}</div><div class="sm">${val(v.ph)}</div></div>
  <details><summary>Full venue sheet</summary><dl class="sheet">${VF.map(([k,l])=>`<dt>${l}</dt><dd>${val(v[k])}</dd>`).join('')}</dl></details></article>`}
+/* ---- Invoices, emails from the office mailbox, follow-up reminders ----
+   Emails open ready to send in Gmail as the office mailbox (nothing is sent without a person pressing Send).
+   Reminders come due on the schedule in Settings; each one can be stopped, skipped or re-timed on its own. */
+const CFGD={co:{name:'SING Entertainment',addr:'',phone:'',email:'office@singentertainment.net',web:'singentertainment.net'},
+ pay:'',terms:14,dep:50,mailbox:'office@singentertainment.net',
+ rem:{inv:{on:true,every:7,max:3},vend:{on:true,every:3,max:2},w9:{on:true,every:7,max:3}},
+ tpl:{
+  ask:{su:'Availability for {date}: {service}',body:'Hi {vendor},\n\nWe are producing {event} on {date} at {venue} for about {guests} guests. Are you available for {service}, and what would your price be?\n\nThank you,\n{sender}\nSING Entertainment'},
+  vend:{su:'Following up: {service} on {date}',body:'Hi {vendor},\n\nJust following up on our note about {service} for {event} on {date}. Could you let us know your availability and price?\n\nThank you,\n{sender}\nSING Entertainment'},
+  inv:{su:'Invoice {invoice} from SING Entertainment: {event}',body:'Hi {client},\n\nAttached is invoice {invoice} for {event} on {date}. Amount due: {amount}, by {due}.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
+  invrem:{su:'Reminder: invoice {invoice}, {balance} due',body:'Hi {client},\n\nA friendly reminder that invoice {invoice} for {event} has {balance} outstanding. It was due {due}. If you have already sent payment, thank you, and please ignore this note.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
+  w9:{su:'W-9 needed: {event}',body:'Hi {vendor},\n\nThanks for working with us on {event}. Before we can send payment we need a signed W-9 on file. Please reply with it attached.\n\nThank you,\n{sender}\nSING Entertainment'}}};
+const TPLN={ask:['Availability request','To a vendor or venue, from the Ask button'],vend:['Vendor follow-up','When a vendor has not answered'],inv:['Invoice email','Goes with the invoice PDF'],invrem:['Payment reminder','When an invoice is past due'],w9:['W-9 request','To a booked vendor with no W-9 on file']};
+const REMN={inv:['Payment reminders','To the client once an invoice is past due. Stops by itself when the invoice is paid.','invrem'],vend:['Vendor follow-ups','When a vendor has not answered an availability request. Stops by itself once their price is entered or the status changes.','vend'],w9:['W-9 requests','To booked vendors with no W-9 on file. Stops by itself once the W-9 is marked received.','w9']};
+function cfg(){const c=D.cfg||{},m=(a,b)=>({...a,...(b||{})});
+ return{...CFGD,...c,co:m(CFGD.co,c.co),rem:Object.fromEntries(Object.keys(CFGD.rem).map(k=>[k,m(CFGD.rem[k],(c.rem||{})[k])])),tpl:Object.fromEntries(Object.keys(CFGD.tpl).map(k=>[k,m(CFGD.tpl[k],(c.tpl||{})[k])]))}}
+function setCfg(path,v){D.cfg=JSON.parse(JSON.stringify(D.cfg||{}));const p=path.split('.');let o=D.cfg;p.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});o[p[p.length-1]]=v}
+const $2=n=>(n<-.004?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+const emails=s=>String(s||'').match(/[\w.+'-]+@[\w-]+(\.[\w-]+)+/g)||[];
+const mailOf=i=>{const w=who(i);return w?emails(i.svc=='Venue'?w.em:w.email)[0]||'':''};
+const nameOf=i=>{const w=who(i);if(!w)return'';if(i.svc=='Venue'){const n=String(w.ct||'').split(/[;,]/)[0].trim();return n&&!/^(unknown|tbd|hidden)/i.test(n)&&!/office|department/i.test(n)?n.split(' ')[0]:'there'}return w.name};
+const longD=x=>fmtD(x).full.replace(/^\w+, /,'');
+function fill(t,v){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m).replace(/\n{3,}/g,'\n\n')}
+function evars(e){const v=V(e.venue);return{client:(e.contact||e.client||'').split(' ')[0]||'there',event:e.name,date:fmtD(e.date).full,venue:v?v.name:'the venue (to be confirmed)',guests:e.guests,sender:(ME&&ME.name)||'The SING team',pay:cfg().pay}}
+function compose(to,su,body){const c=cfg(),u='https://mail.google.com/mail/?authuser='+encodeURIComponent(c.mailbox)+'&view=cm&fs=1&tf=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
+ const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(x){}}else{try{navigator.clipboard.writeText(body)}catch(x){}toast('Pop-up blocked. The email text is copied: paste it into Gmail.')}
+ if(!to)toast('No email address on file. Fill in the To line in Gmail.')}
+function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date().toISOString(),kind,to,su,by:(ME&&ME.id)||''});if(e.mail.length>200)e.mail.length=200}
+
+/* availability requests (the Ask button) */
+function ask(e,i){const w=who(i);if(!w)return false;const v={...evars(e),vendor:nameOf(i),service:i.svc},t=cfg().tpl.ask,to=mailOf(i),su=fill(t.su,v);
+ compose(to,su,fill(t.body,v));i.status='requested';i.asked=iso(TODAY);delete i.rem;logMail(e,'ask',to,su);return true}
+function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed');
+ document.getElementById('layer').innerHTML=`<div class="modal" data-close><div onclick="event.stopPropagation()"><h2>Ask every chosen vendor</h2><p class="mut">Each button opens one email in Gmail from ${esc(cfg().mailbox)}. Press Send in Gmail, then come back for the next.</p>
+ ${l.map(i=>`<div class="chk"><span style="flex:1"><b>${esc(i.svc)}</b> · ${esc(who(i)?who(i).name:'')}<br><span class="sm mut">${esc(mailOf(i)||'No email on file')}</span></span><button class="sm pri" data-askone="${i.id}">Open email</button></div>`).join('')||'<p class="mut">No vendors waiting to be asked. Choose a vendor on an item first.</p>'}
+ <div class="row" style="margin-top:16px"><button data-close>Done</button></div></div></div>`}
+
+/* invoices: kept on the event (e.invoices); payments in e.pay can point at one with p.inv */
+const invTot=inv=>r2(inv.lines.reduce((a,l)=>a+(+l.amt||0),0));
+const paidOn=(e,inv)=>r2(e.pay.filter(p=>p.dir=='in'&&p.inv==inv.id).reduce((a,p)=>a+p.amt,0));
+function invState(e,inv){if(inv.void)return'void';if(invTot(inv)-paidOn(e,inv)<=.004)return'paid';if(!inv.sent)return'draft';return dt(inv.due)<TODAY?'overdue':'sent'}
+const INVST={draft:['Not sent',''],sent:['Sent','s-quoted'],overdue:['Overdue','s-needed'],paid:['Paid','s-booked'],void:['Void','']};
+function invNo(){const y=new Date().getFullYear(),n=D.events.flatMap(e=>e.invoices||[]).map(x=>String(x.no||'')).filter(x=>x.startsWith(y+'-')).map(x=>+x.split('-')[1]||0);return y+'-'+String(Math.max(0,...n)+1).padStart(3,'0')}
+function newInvoice(e,kind,o){const f=fin(e),c=cfg();let lines;
+ if(kind=='deposit'){const p=+o.pct||c.dep;lines=[{d:`Deposit (${p}%) for ${e.name}, ${longD(e.date)}`,amt:r2(f.price*p/100)}]}
+ else if(kind=='itemized'){lines=e.items.filter(i=>i.cost).map(i=>({d:i.svc+(i.qty>1?' x'+i.qty:''),amt:r2(sell(e,i))}));if(f.inn)lines.push({d:'Less payments received',amt:-r2(f.inn)})}
+ else lines=[{d:o.desc||e.name,amt:r2(+o.amt||0)}];
+ const inv={id:'v'+uid(),no:invNo(),kind,date:iso(TODAY),due:o.due||iso(TODAY+c.terms*DAY),lines,sent:'',void:false};
+ if(invTot(inv)<=0)return toast(kind=='custom'?'Enter an amount':'Nothing to invoice yet: add prices to the items first'),null;
+ (e.invoices=e.invoices||[]).push(inv);return inv}
+
+let PDFLIB=null;
+function loadPdf(){return PDFLIB||(PDFLIB=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+ s.integrity='sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/';s.crossOrigin='anonymous';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{PDFLIB=null;s.remove();no(new Error('pdf'))};document.head.append(s)}))}
+function logoPng(){return new Promise(ok=>{const svg=LOGO.replace(/class="logo"/,'').replace('<svg','<svg width="364" height="216"'),im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=364;c.height=216;c.getContext('2d').drawImage(im,0,0,364,216);try{ok(c.toDataURL('image/png'))}catch(x){ok(null)}};im.onerror=()=>ok(null);
+ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const pdfTxt=s=>String(s??'').replace(/[‒-―−]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x00-\xff]/g,'');
+async function invoicePdf(e,inv){let J;try{J=await loadPdf()}catch(x){toast('Could not load the PDF maker. Check the connection and try again.');return null}
+ const c=cfg(),d=new J({unit:'pt',format:'letter'}),W=612,L=48,R=W-48,navy=[6,20,43],gold=[244,205,94],mut=[69,83,106],ink=[7,18,38],T=(s,x,y,o)=>d.text(pdfTxt(s),x,y,o);
+ const st=invState(e,inv),tot=invTot(inv),paid=paidOn(e,inv),v=V(e.venue);
+ d.setFillColor(...navy);d.rect(0,0,W,104,'F');d.setFillColor(...gold);d.rect(0,104,W,4,'F');
+ const lg=await logoPng();if(lg)d.addImage(lg,'PNG',L,26,78,46);else{d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(22);T('SING',L,60)}
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(26);T('INVOICE',R,56,{align:'right'});d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...gold);T('No. '+inv.no,R,76,{align:'right'});
+ let y=146;d.setTextColor(...ink);d.setFont('helvetica','bold');d.setFontSize(11);T(c.co.name,L,y);d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(...mut);
+ [...String(c.co.addr||'').split('\n'),c.co.phone,c.co.email,c.co.web].filter(Boolean).forEach(s=>{y+=14;T(s,L,y)});
+ let ry=146;const kv=(k,val)=>{d.setTextColor(...mut);d.setFont('helvetica','normal');T(k,R-150,ry);d.setTextColor(...ink);d.setFont('helvetica','bold');T(val,R,ry,{align:'right'});ry+=16};
+ d.setFontSize(10);kv('Invoice date',longD(inv.date));kv('Due date',longD(inv.due));kv('Event date',longD(e.date));if(st=='paid')kv('Status','PAID');
+ y=Math.max(y,ry)+26;d.setDrawColor(211,219,230);d.line(L,y,R,y);y+=24;
+ d.setFontSize(9);d.setTextColor(...mut);d.setFont('helvetica','bold');T('BILL TO',L,y);T('EVENT',W/2+10,y);y+=16;d.setFontSize(11);d.setTextColor(...ink);T(e.client,L,y);T(e.name,W/2+10,y);d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(...mut);
+ const bl=[e.contact&&e.contact!=e.client?'Attn: '+e.contact:'',...String(e.baddr||'').split('\n'),e.email].filter(Boolean),el=[fmtD(e.date).full,v?v.name:'',e.guests?e.guests+' guests':''].filter(Boolean);
+ for(let k=0;k<Math.max(bl.length,el.length);k++){y+=14;if(bl[k])T(bl[k],L,y);if(el[k])T(el[k],W/2+10,y)}
+ y+=30;d.setFillColor(238,242,247);d.roundedRect(L,y-14,R-L,24,4,4,'F');d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(44,58,80);T('DESCRIPTION',L+12,y+2);T('AMOUNT',R-12,y+2,{align:'right'});y+=28;
+ d.setFont('helvetica','normal');d.setFontSize(10.5);
+ inv.lines.forEach(l=>{const ls=d.splitTextToSize(pdfTxt(l.d),R-L-140);if(y+ls.length*14>700){d.addPage();y=60}d.setTextColor(...ink);d.text(ls,L+12,y);d.text(pdfTxt($2(+l.amt||0)),R-12,y,{align:'right'});y+=ls.length*14+6;d.setDrawColor(230,235,242);d.line(L,y-8,R,y-8);y+=6});
+ if(y>620){d.addPage();y=60}y+=6;const tl=(k,val,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(b?12:10.5);d.setTextColor(...(b?ink:mut));T(k,R-200,y);d.setTextColor(...ink);T(val,R-12,y,{align:'right'});y+=b?22:18};
+ tl('Total',$2(tot));if(paid)tl('Paid',$2(-paid));d.setFillColor(...navy);d.roundedRect(R-212,y-6,212,32,6,6,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(12);T('Balance due',R-200,y+14);T($2(tot-paid),R-12,y+14,{align:'right'});y+=56;
+ if(c.pay){if(y>660){d.addPage();y=60}d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(...mut);T('HOW TO PAY',L,y);y+=14;d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(...ink);const ps=d.splitTextToSize(pdfTxt(c.pay),R-L);d.text(ps,L,y);y+=ps.length*13}
+ if(inv.note){y+=12;const ns=d.splitTextToSize(pdfTxt(inv.note),R-L);d.setTextColor(...mut);d.text(ns,L,y)}
+ const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p);d.setFillColor(...gold);d.rect(0,780,W,12,'F');d.setFontSize(8.5);d.setTextColor(...mut);d.setFont('helvetica','normal');T('Thank you for working with '+c.co.name+'.',L,768);if(n>1)T('Page '+p+' of '+n,R,768,{align:'right'})}
+ return{doc:d,name:pdfTxt('SING Invoice '+inv.no+' - '+e.name).replace(/[\\/:*?"<>|]+/g,'')+'.pdf'}}
+async function downloadInvoice(e,inv){const p=await invoicePdf(e,inv);if(!p)return false;p.doc.save(p.name);return true}
+async function emailInvoice(e,inv){if(!e.email)return toast('Add the client email under Bill to first');const ok=await downloadInvoice(e,inv);if(!ok)return;
+ const tot=invTot(inv),v={...evars(e),invoice:inv.no,amount:$2(tot),balance:$2(tot-paidOn(e,inv)),due:longD(inv.due)},t=cfg().tpl.inv,su=fill(t.su,v);
+ compose(e.email,su,fill(t.body,v));if(!inv.sent)inv.sent=iso(TODAY);logMail(e,'inv',e.email,su);save();render();toast('PDF downloaded: attach it in Gmail, then Send')}
+
+/* follow-ups: nothing here sends by itself; due ones wait for a person to press Send */
+function followups(){const c=cfg(),out=[];
+ const add=(k,e,o,start,to,who,label)=>{const r=o.rem||{n:0,last:''},R=c.rem[k],every=Math.max(1,+(r.every||R.every)||7),max=Math.max(1,+(r.max||R.max)||1),next=r.last?dt(r.last)+every*DAY:start;
+  const why=!R.on?'Turned off in Settings':e.rpause?'Paused for this project':r.off?'Stopped':r.n>=max?'All '+max+' sent':'';
+  out.push({k,e,o,r,every,max,next,to,who,label,why,due:!why&&next<=TODAY})};
+ D.events.forEach(e=>{
+  (e.invoices||[]).forEach(inv=>{if(invState(e,inv)=='overdue')add('inv',e,inv,dt(inv.due)+DAY,e.email,e.client,'Invoice '+inv.no+' · '+$2(invTot(inv)-paidOn(e,inv))+' past due')});
+  e.items.forEach(i=>{if(i.status=='requested'&&i.asked&&who(i))add('vend',e,i,dt(i.asked)+Math.max(1,+((i.rem||{}).every||c.rem.vend.every))*DAY,mailOf(i),who(i).name,i.svc+' · no answer yet')})});
+ const seen=new Set();D.events.forEach(e=>e.items.forEach(i=>{if(i.status!='booked'||i.svc=='Venue')return;const v=C(i.vendor);if(!v||v.w9||seen.has(v.id))return;seen.add(v.id);add('w9',e,v,dt(i.bookedAt||iso(TODAY)),emails(v.email)[0]||'',v.name,'W-9 missing')}));
+ return out.sort((a,b)=>a.next-b.next)}
+function fuObj(key){const[k,eid,oid]=key.split('|'),e=E(eid);if(!e)return{};return{k,e,o:k=='inv'?(e.invoices||[]).find(x=>x.id==oid):k=='vend'?e.items.find(x=>x.id==oid):C(oid)}}
+function sendFollowup(key){const{k,e,o}=fuObj(key);if(!o)return;const c=cfg(),t=c.tpl[REMN[k][2]];let v=evars(e),to='';
+ if(k=='inv'){const tot=invTot(o);v={...v,invoice:o.no,amount:$2(tot),balance:$2(tot-paidOn(e,o)),due:longD(o.due)};to=e.email}
+ else if(k=='vend'){v={...v,vendor:nameOf(o),service:o.svc};to=mailOf(o)}
+ else{v={...v,vendor:o.name};to=emails(o.email)[0]||''}
+ const su=fill(t.su,v);compose(to,su,fill(t.body,v));const r=o.rem={...(o.rem||{n:0,last:''})};r.n=(r.n||0)+1;r.last=iso(TODAY);logMail(e,k=='inv'?'invrem':k,to,su)}
+const fuKey=x=>x.k+'|'+x.e.id+'|'+x.o.id;
+function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requested'],w9:['W-9','s-gold']}[x.k],key=fuKey(x),late=x.due&&x.next<TODAY;
+ return`<div class="fu ${x.due?'due':''}"><div class="fu-m"><div class="row" style="gap:8px"><span class="stamp ${K[1]}">${K[0]}</span><b>${esc(x.who)}</b><span class="sm mut">${esc(x.e.name)}</span></div>
+ <div class="sm" style="margin-top:4px">${esc(x.label)} · ${esc(x.to||'no email on file')}</div>
+ <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
+ <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
+ <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
+
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
  const tot=D.events.reduce((a,e)=>{const f=fin(e);a.p+=f.price;a.pr+=f.profit;a.due+=f.due;return a},{p:0,pr:0,due:0});
@@ -596,7 +717,7 @@ events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>
 team(){return`<div class="top"><div><h1>Team</h1><p>Who leads what, who is reaching out to which vendors, and what is due</p></div></div>
  <div class="panel bk"><div>${LIVE&&ME?`<h3 style="margin:0 0 4px">Signed in as ${esc(ME.name||ME.email)}</h3><p class="sm mut" style="margin:0">Everything saves to the shared database automatically. Back up makes a file copy; Restore replaces <b>everyone's</b> data with a backup.</p>`:`<h3 style="margin:0 0 4px">Back up this browser's data</h3><p class="sm mut" style="margin:0">Everything you enter is saved only in this browser for now. Back up to a file to keep it safe and to carry it into the shared version.</p>`}</div>
  ${S.restore?`<div class="row"><span class="sm"><b>Replace</b> what's in this browser with the backup from ${esc(S.restore.when)}?</span><button class="pri" data-act="restore-yes">Replace</button><button data-act="restore-no">Cancel</button></div>`
- :`<div class="row">${LIVE&&ME?'<button data-signout>Sign out</button>':''}<button class="pri" data-act="backup">Back up</button><label class="btnlike" for="restore-file">Restore…</label><input type="file" id="restore-file" accept=".json,application/json" hidden></div>`}</div>
+ :`<div class="row"><a href="#settings"><button>Settings</button></a>${LIVE&&ME?'<button data-signout>Sign out</button>':''}<button class="pri" data-act="backup">Back up</button><label class="btnlike" for="restore-file">Restore…</label><input type="file" id="restore-file" accept=".json,application/json" hidden></div>`}</div>
  <div class="tgrid">${D.team.map(m=>{const w=workOf(m.id),leads=D.events.filter(e=>e.lead==m.id),projs=D.events.filter(e=>(e.team||[]).some(t=>t.m==m.id)),late=w.tasks.filter(x=>x.x.state=='late').length;
   return`<div class="panel tcard"><div class="row" style="flex-wrap:nowrap">${av(m.id,'lg')}<div><h2 style="font-size:18px">${esc(m.name)}</h2><div class="sm mut">${leads.length?'Leads '+leads.map(e=>esc(e.name)).join(', '):'Not leading a project'}</div></div></div>
   <div class="tstat"><div><b>${w.items.length}</b><span>to hire or confirm</span></div><div><b>${w.tasks.length}</b><span>open tasks</span></div><div><b style="color:${late?'var(--red)':'inherit'}">${late}</b><span>overdue</span></div></div>
@@ -639,9 +760,9 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
  <div class="scroll" style="margin-top:14px"><table><tbody>${rows.map(r=>`<tr><td>${esc(r.svc)}${r.qty>1?` <span class="mut sm">×${r.qty}</span>`:''}<div class="mut sm">${esc(r.src)}</div></td><td class="n">${$(r.cost*1.2)}</td></tr>`).join('')}</tbody></table></div></div></div>`},
 
 ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- const tabs=[['items','Items & vendors'],['plan','Timeline'],['team','Team ('+(e.team||[]).length+')'],['money','Financials'],['files','Files & media ('+(e.files||[]).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
+ const tabs=[['items','Items & vendors'],['plan','Timeline'],['team','Team ('+(e.team||[]).length+')'],['money','Financials'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & media ('+(e.files||[]).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
  return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)} · ${e.guests} guests · ${esc(e.client)}</p></div>
- <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-act="invoice">Invoice</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
+ <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-tab="billing">Invoices</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
  <div class="money"><div><small>Client price</small><span class="num">${$(f.price)}</span></div><div><small>Our cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${f.price?Math.round(f.profit/f.price*100):0}%</small><span class="num" style="color:var(--grn)">${$(f.profit)}</span></div><div><small>Client owes</small><span class="num" style="color:var(--red)">${$(f.due)}</span></div></div>
  ${itemBar(e)}
  <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>${TABS[S.tab](e,f)}`},
@@ -652,10 +773,31 @@ client(id){const e=E(id);if(!e)return'';const d=fmtD(e.date),f=fin(e),v=V(e.venu
  <h2 style="margin:10px 0">What's included</h2>${e.items.map(i=>`<div class="chk"><span style="flex:1">${esc(i.svc)}${i.status=='booked'&&who(i)?` <span class="mut">· ${esc(who(i).name)}</span>`:''}</span>${i.status=='booked'?'<span class="stamp s-booked">Confirmed</span>':'<span class="stamp mut">Being arranged</span>'}</div>`).join('')}
  <p class="mut sm" style="margin-top:18px">Questions? Reply to any email from our team. This is the page your client would get a private link to.</p></div>`},
 
-inbox(){return`<div class="top"><div><h1>Inbox</h1><p>Vendor replies are read automatically. The price and availability they mention are pulled out for you to apply.</p></div></div>
- ${D.inbox.length?D.inbox.slice().reverse().map(m=>{const e=E(m.ev),it=e&&e.items.find(i=>i.id==m.item);return`<div class="mail ${m.done?'':'new'}"><div class="row" style="justify-content:space-between"><b>${esc(m.from)}</b><span class="sm mut">${esc(m.when)}</span></div><div class="sm">Re: ${esc(e?e.name:'')} · ${esc(it?it.svc:'')}</div><pre>${esc(m.body)}</pre>
- <div class="row"><span class="chip">Found: ${m.avail?'available':'not available'}${m.price?' · '+$(m.price):''}</span>${m.done?'<span class="sm mut">Applied to the event</span>':`<button class="sm pri" data-apply="${m.id}">Apply to event</button>`}<a class="sm" href="#ev-${m.ev}">Open event</a></div></div>`}).join(''):'<p class="mut">No replies yet. On an event, choose a vendor and press "Ask" to send an availability request.</p>'}`},
+inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.why),off=fu.filter(x=>x.why),c=cfg();
+ const sent=D.events.flatMap(e=>(e.mail||[]).map(m=>({...m,e}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,25),KN={ask:'Availability request',vend:'Vendor follow-up',inv:'Invoice',invrem:'Payment reminder',w9:'W-9 request'};
+ return`<div class="top"><div><h1>Inbox &amp; follow-ups</h1><p>Emails open ready to go in Gmail as ${esc(c.mailbox)}. Reminders come due here on the schedule in <a href="#settings">Settings</a>; nothing is sent until someone presses Send.</p></div><a href="#settings"><button>Reminder settings</button></a></div>
+ <div class="sec-h"><h2>Due now${due.length?' · '+due.length:''}</h2></div>${due.map(fuRow).join('')||'<p class="mut">Nothing due. You are caught up.</p>'}
+ <div class="sec-h"><h2>Coming up</h2></div>${up.map(fuRow).join('')||'<p class="mut">No reminders scheduled.</p>'}
+ ${off.length?`<details><summary>Stopped, paused or finished · ${off.length}</summary><div style="margin-top:10px">${off.map(fuRow).join('')}</div></details>`:''}
+ <div class="sec-h"><h2>Sent from the app</h2><span class="sm mut">last 25</span></div>${sent.length?`<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>What</th><th>To</th><th>Project</th><th>By</th></tr></thead><tbody>${sent.map(m=>`<tr><td data-l="When" style="white-space:nowrap">${esc(new Date(m.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td data-l="What">${esc(KN[m.kind]||m.kind)}<div class="sm mut">${esc(m.su)}</div></td><td data-l="To">${esc(m.to||'(not filled in)')}</td><td data-l="Project"><a href="#ev-${m.e.id}">${esc(m.e.name)}</a></td><td data-l="By">${esc(M(m.by)?M(m.by).name:'')}</td></tr>`).join('')}</tbody></table></div><p class="sm mut">Logged when the email was opened in Gmail.</p>`:'<p class="mut">Nothing sent yet. Use Ask on a project item, or email an invoice.</p>'}
+ ${D.inbox.length?`<div class="sec-h"><h2>Older replies</h2></div>`+D.inbox.slice().reverse().map(m=>{const e=E(m.ev),it=e&&e.items.find(i=>i.id==m.item);return`<div class="mail ${m.done?'':'new'}"><div class="row" style="justify-content:space-between"><b>${esc(m.from)}</b><span class="sm mut">${esc(m.when)}</span></div><div class="sm">Re: ${esc(e?e.name:'')} · ${esc(it?it.svc:'')}</div><pre>${esc(m.body)}</pre>
+ <div class="row"><span class="chip">Found: ${m.avail?'available':'not available'}${m.price?' · '+$(m.price):''}</span>${m.done?'<span class="sm mut">Applied to the event</span>':`<button class="sm pri" data-apply="${m.id}">Apply to event</button>`}<a class="sm" href="#ev-${m.ev}">Open event</a></div></div>`}).join(''):''}`},
 
+settings(){const c=cfg();
+ return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>
+ <div class="setg"><div class="panel"><h3 style="margin-bottom:12px">On every invoice</h3><div style="display:grid;gap:12px">
+ <div><label for="s-co">Company name</label><input id="s-co" data-cfg="co.name" value="${esc(c.co.name)}"></div>
+ <div><label for="s-addr">Address</label><textarea id="s-addr" data-cfg="co.addr" rows="3" placeholder="Street&#10;City, State ZIP">${esc(c.co.addr)}</textarea></div>
+ <div class="cfrow"><div><label for="s-ph">Phone</label><input id="s-ph" data-cfg="co.phone" value="${esc(c.co.phone)}"></div><div><label for="s-em">Email</label><input id="s-em" data-cfg="co.email" value="${esc(c.co.email)}"></div></div>
+ <div><label for="s-pay">How to pay (printed on the invoice and in emails)</label><textarea id="s-pay" data-cfg="pay" rows="4" placeholder="e.g. Zelle to …, or check payable to …">${esc(c.pay)}</textarea>${c.pay?'':'<div class="sm" style="color:var(--amb);font-weight:600;margin-top:6px">Not filled in yet: invoices go out with no payment instructions.</div>'}</div>
+ <div class="cfrow"><div><label for="s-terms">Due after (days)</label><input id="s-terms" type="number" min="0" data-cfg="terms" value="${c.terms}"></div><div><label for="s-dep">Deposit (%)</label><input id="s-dep" type="number" min="1" max="100" data-cfg="dep" value="${c.dep}"></div></div></div></div>
+ <div class="panel"><h3 style="margin-bottom:4px">Reminders</h3><p class="sm mut" style="margin:0 0 8px">Defaults for every project. Any single reminder can be stopped or re-timed on the Inbox page, and a whole project can be paused on its Invoices tab.</p>
+ ${Object.entries(REMN).map(([k,[n,d]])=>{const r=c.rem[k];return`<div class="remrow"><div><label class="sw" style="font-size:15px"><input type="checkbox" data-cfgb="rem.${k}.on" ${r.on?'checked':''}> ${n}</label><div class="sm mut" style="margin-top:2px">${d}</div></div>
+ <label class="inl">Every <input type="number" min="1" max="60" data-cfg="rem.${k}.every" value="${r.every}" aria-label="${n}: days between"> days, up to <input type="number" min="1" max="20" data-cfg="rem.${k}.max" value="${r.max}" aria-label="${n}: most to send"></label></div>`}).join('')}
+ <div style="margin-top:14px"><label for="s-mb">Send from (Gmail mailbox)</label><input id="s-mb" type="email" data-cfg="mailbox" value="${esc(c.mailbox)}"><div class="sm mut" style="margin-top:6px">Emails open in Gmail as this account. Sign in to it in your browser once.</div></div></div></div>
+ <h2 style="margin:28px 0 6px">Email wording</h2><p class="sm mut" style="margin:0 0 14px">Words in braces fill in by themselves: {client} {event} {date} {venue} {guests} {vendor} {service} {invoice} {amount} {balance} {due} {pay} {sender}</p>
+ <div class="setg">${Object.entries(TPLN).map(([k,[n,d]])=>`<div class="panel tpl"><div class="row" style="justify-content:space-between"><h3>${n}</h3>${D.cfg&&D.cfg.tpl&&D.cfg.tpl[k]?`<button class="sm ghost" data-tplreset="${k}">Reset to default</button>`:''}</div><p class="sm mut" style="margin:2px 0 10px">${d}</p>
+ <label for="t-${k}-su">Subject</label><input id="t-${k}-su" data-cfg="tpl.${k}.su" value="${esc(c.tpl[k].su)}"><label for="t-${k}-b" style="margin-top:10px">Message</label><textarea id="t-${k}-b" data-cfg="tpl.${k}.body">${esc(c.tpl[k].body)}</textarea></div>`).join('')}</div>`},
 venues(){const a=S.venueArea,list=D.venues.filter(v=>v.area==a),n=x=>D.venues.filter(v=>v.area==x).length;
  return`<div class="top"><div><h1>Venues</h1><p>${D.venues.length} venues, by area</p></div></div>
  <div class="split"><nav class="cats" aria-label="Areas">${AREAS.map(x=>`<button class="${x==a?'on':''}" data-varea="${esc(x)}">${esc(x)}<span>${n(x)}</span></button>`).join('')}</nav>
@@ -717,10 +859,27 @@ items(e){return`<div class="scroll"><table class="stack"><thead><tr><th>Item</th
  <td data-l="Client" class="n">${i.cost?$(sell(e,i)):'—'}</td><td data-l="Status">${stamp(i.status)}</td>
  <td data-l="" style="width:120px"><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${i.vendor&&i.status=='needed'?`<button class="sm" data-ask="${i.id}">Ask</button>`:''}${i.status=='quoted'?`<button class="sm pri" data-book="${i.id}">Book</button>`:''}<button class="sm ghost" data-rm="${i.id}" aria-label="Remove item">✕</button></div></td></tr>`}).join('')}</tbody></table></div>
  <div class="row" style="margin-top:14px"><select id="additem" style="width:auto">${services().map(s=>`<option>${esc(s)}</option>`).join('')}</select><button data-act="additem">Add item</button>${e.items.length?'':`<button class="pri" data-act="fill">Fill from the ${esc(e.type)} standard list</button>`}<button class="ghost" data-act="askall">Ask every chosen vendor</button></div>
- <p class="sm mut">★ = works in ${esc(e.area)}. "Ask" emails the vendor for availability + price on ${esc(fmtD(e.date).full)}; their reply lands in Inbox and fills the cost. Markup ${e.markup}%: <input type="number" id="markup" value="${e.markup}" style="width:70px;padding:3px 6px">%</p>`},
+ <p class="sm mut">★ = works in ${esc(e.area)}. "Ask" opens an email to the vendor in Gmail asking for availability and price on ${esc(fmtD(e.date).full)}. When they answer, type their price in Our cost; until then a follow-up comes due in Inbox. Markup ${e.markup}%: <input type="number" id="markup" value="${e.markup}" style="width:70px;padding:3px 6px">%</p>`},
+billing(e,f){const c=cfg(),invs=(e.invoices||[]).slice().reverse(),pi=S.payInv;
+ return`<div class="grid2"><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Invoices</h2><span class="sm mut">Numbered for the whole company, e.g. ${esc(invNo())} next</span></div>
+ ${invs.length?`<div class="scroll"><table class="stack"><thead><tr><th>No.</th><th>Dated</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th>Status</th><th></th></tr></thead><tbody>${invs.map(inv=>{const st=invState(e,inv),tot=invTot(inv),pd=paidOn(e,inv);
+  return`<tr><td data-l="No."><b>${esc(inv.no)}</b><div class="sm mut">${esc({deposit:'Deposit',itemized:'Itemized',custom:'Custom'}[inv.kind]||'')}</div></td><td data-l="Dated">${esc(fmtS(dt(inv.date)))}</td><td data-l="Due">${esc(fmtS(dt(inv.due)))}</td><td data-l="Amount" class="n">${$2(tot)}</td><td data-l="Paid" class="n">${pd?$2(pd):'—'}</td><td data-l="Status"><span class="stamp ${INVST[st][1]}">${INVST[st][0]}</span>${inv.sent&&st!='paid'&&st!='void'?`<div class="sm mut">sent ${esc(fmtS(dt(inv.sent)))}</div>`:''}</td>
+  <td data-l=""><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="sm" data-invpdf="${inv.id}">PDF</button>${st=='void'||st=='paid'?'':`<button class="sm ${inv.sent?'':'pri'}" data-invmail="${inv.id}">${inv.sent?'Email again':'Email'}</button><button class="sm" data-invpay="${inv.id}">Paid…</button><button class="sm ghost" data-invvoid="${inv.id}">Void</button>`}</div></td></tr>
+  ${pi==inv.id?`<tr><td colspan="7"><form id="invpayform" class="row"><span class="sm">Payment for ${esc(inv.no)}:</span><input id="ip-amt" type="number" step="0.01" value="${r2(tot-pd)}" style="width:140px" aria-label="Amount received" required><input id="ip-date" type="date" value="${iso(TODAY)}" style="width:auto" aria-label="Date received"><button class="sm pri" type="submit">Record</button><button class="sm ghost" type="button" data-invpay="">Cancel</button></form></td></tr>`:''}`}).join('')}</tbody></table></div>`:'<p class="mut">No invoices yet for this project.</p>'}
+ <form id="invform" class="panel" style="margin-top:16px"><h3 style="margin-bottom:10px">New invoice</h3><div class="inv-new">
+ <div><label for="in-kind">Type</label><select id="in-kind" data-invkind><option value="deposit" ${S.invKind=='deposit'?'selected':''}>Deposit</option><option value="itemized" ${S.invKind=='itemized'?'selected':''}>Itemized balance</option><option value="custom" ${S.invKind=='custom'?'selected':''}>Custom amount</option></select></div>
+ ${(S.invKind||'deposit')=='deposit'?`<div><label for="in-pct">Deposit %</label><input id="in-pct" type="number" min="1" max="100" value="${c.dep}"></div><div><label>Amount</label><div class="num" style="padding:10px 0">${$2(f.price*c.dep/100)}</div></div>`:S.invKind=='itemized'?`<div style="grid-column:span 2"><label>Amount</label><div class="sm" style="padding:6px 0">Every priced item at the client price${f.inn?', less '+$2(f.inn)+' already received':''}: <b>${$2(f.price-f.inn)}</b></div></div>`:`<div style="grid-column:span 2"><label for="in-desc">Description</label><input id="in-desc" placeholder="e.g. Additional LED wall"></div><div><label for="in-amt">Amount</label><input id="in-amt" type="number" step="0.01"></div>`}
+ <div><label for="in-due">Due</label><input id="in-due" type="date" value="${iso(TODAY+c.terms*DAY)}"></div><div><button class="pri" type="submit">Create invoice</button></div></div>
+ ${c.pay?'':'<p class="sm" style="color:var(--amb);font-weight:600;margin:10px 0 0">No payment instructions yet: add them in <a href="#settings">Settings</a> so they print on the invoice.</p>'}</form></div>
+ <div class="panel"><h3 style="margin-bottom:12px">Bill to</h3><div style="display:grid;gap:12px">
+ <div><label for="b-client">Client (organization or person)</label><input id="b-client" data-bill="client" value="${esc(e.client)}"></div>
+ <div><label for="b-contact">Contact name</label><input id="b-contact" data-bill="contact" value="${esc(e.contact||'')}" placeholder="Who the emails greet"></div>
+ <div><label for="b-email">Email</label><input id="b-email" type="email" data-bill="email" value="${esc(e.email||'')}"></div>
+ <div><label for="b-addr">Billing address</label><textarea id="b-addr" data-bill="baddr" rows="3">${esc(e.baddr||'')}</textarea></div>
+ <label class="sw"><input type="checkbox" data-rpause ${e.rpause?'checked':''}> Pause all reminders for this project</label></div></div></div>`},
 money(e,f){return`<div class="grid2"><div><h2 style="margin-bottom:10px">Payments</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Who</th><th>For</th><th class="n">In</th><th class="n">Out</th></tr></thead><tbody>
  ${e.pay.map(p=>`<tr><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td><td data-l="Who">${esc(p.who)}</td><td data-l="For">${esc(p.memo)}</td><td data-l="In" class="n" style="color:var(--grn)">${p.dir=='in'?$(p.amt):''}</td><td data-l="Out" class="n">${p.dir=='out'?$(p.amt):''}</td></tr>`).join('')}</tbody></table></div>
- <form id="payform" class="form" style="margin-top:14px"><div><label for="p-dir">Direction</label><select id="p-dir"><option value="in">Money in</option><option value="out">Money out</option></select></div><div><label for="p-who">Who</label><input id="p-who" required></div><div><label for="p-amt">Amount</label><input id="p-amt" type="number" required></div><div><label for="p-memo">For</label><input id="p-memo" placeholder="Deposit, balance…"></div><div style="align-self:end"><button class="pri" type="submit">Record payment</button></div></form></div>
+ <form id="payform" class="form" style="margin-top:14px"><div><label for="p-dir">Direction</label><select id="p-dir"><option value="in">Money in</option><option value="out">Money out</option></select></div><div><label for="p-who">Who</label><input id="p-who" required></div><div><label for="p-amt">Amount</label><input id="p-amt" type="number" required></div><div><label for="p-memo">For</label><input id="p-memo" placeholder="Deposit, balance…"></div>${(e.invoices||[]).some(x=>!x.void)?`<div><label for="p-inv">Pays invoice</label><select id="p-inv"><option value="">None</option>${e.invoices.filter(x=>!x.void).map(x=>`<option value="${x.id}">${esc(x.no)}</option>`).join("")}</select></div>`:""}<div style="align-self:end"><button class="pri" type="submit">Record payment</button></div></form></div>
  <div class="panel"><h3>Event sheet</h3><table style="margin-top:8px"><tbody><tr><td>Client price</td><td class="n">${$(f.price)}</td></tr><tr><td>Vendor + venue cost</td><td class="n">−${$(f.cost)}</td></tr><tr><td><b>Profit</b></td><td class="n"><b>${$(f.profit)}</b></td></tr><tr><td>Received from client</td><td class="n">${$(f.inn)}</td></tr><tr><td>Client balance due</td><td class="n" style="color:var(--red)">${$(f.due)}</td></tr><tr><td>Paid to vendors</td><td class="n">${$(f.out)}</td></tr><tr><td>We still owe vendors</td><td class="n">${$(f.owe)}</td></tr><tr><td>Cash in hand now</td><td class="n">${$(f.inn-f.out)}</td></tr></tbody></table>
  <p class="sm mut">W-9s missing: ${esc(e.items.map(i=>C(i.vendor)).filter(c=>c&&!c.w9).map(c=>c.name).join(', ')||'none')}</p></div></div>`},
 files(e){const fs=e.files||[],k=S.fkind||'All',shown=fs.filter(f=>k=='All'||f.kind==k),used=FKINDS.filter(([n])=>fs.some(f=>f.kind==n));
@@ -736,13 +895,9 @@ function route(){return location.hash.slice(1)||'events'}
 function render(){const r=route();nav(r);const m=document.getElementById('main');
  m.innerHTML='<div class="page">'+(r.startsWith('ev-')?VIEWS.ev(r.slice(3)):r.startsWith('client-')?VIEWS.client(r.slice(7)):(VIEWS[r]||VIEWS.events)())+'</div>'}
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
-function ask(e,i){const w=who(i);if(!w)return;i.status='requested';i.cost=0;
- setTimeout(()=>{const yes=Math.random()>.15,base=i.svc=='Venue'?w.rental:(/guest|hour/.test(w.unit)?w.price*i.qty:w.price),price=Math.round(base*(.95+Math.random()*.15)/50)*50;
-  D.inbox.push({id:uid(),ev:e.id,item:i.id,from:w.name+' <'+w.email+'>',when:new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),avail:yes,price:yes?price:0,
-   body:yes?`Hi! Yes, we're open on ${fmtD(e.date).full}. For ${e.guests} guests our rate would be ${$(price)}, all in. Let us know and we'll hold the date.`:`Thanks for reaching out. Unfortunately we're already booked that night.`});
-  save();render();toast('New reply from '+w.name)},2500+Math.random()*2500)}
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout]');if(!t)return;
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -750,6 +905,14 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.fkind){S.fkind=ds.fkind;render();return}
  if(ds.fopen){openFile(ds.fopen);return}
  if(ds.signout!==undefined){signOut();return}
+ if(ds.askone){const it=e&&e.items.find(i=>i.id==ds.askone);if(it&&ask(e,it)){save();askList(e);render()}return}
+ if(ds.invpdf){const inv=(e.invoices||[]).find(x=>x.id==ds.invpdf);if(inv)downloadInvoice(e,inv);return}
+ if(ds.invmail){const inv=(e.invoices||[]).find(x=>x.id==ds.invmail);if(inv)emailInvoice(e,inv);return}
+ if(ds.invpay!==undefined){S.payInv=ds.invpay;render();return}
+ if(ds.invvoid){const inv=(e.invoices||[]).find(x=>x.id==ds.invvoid);if(inv){if(paidOn(e,inv))return toast('This invoice has payments recorded against it');if(S.voidAsk!=inv.id){S.voidAsk=inv.id;setTimeout(()=>S.voidAsk='',4000);return toast('Press Void again to void '+inv.no)}inv.void=true;S.voidAsk='';toast(inv.no+' voided')}}
+ if(ds.fsend){sendFollowup(ds.fsend);save();render();return}
+ if(ds.fskip||ds.fstop||ds.fon){const{o}=fuObj(ds.fskip||ds.fstop||ds.fon);if(o){const r=o.rem={...(o.rem||{n:0,last:''})};if(ds.fskip){r.last=iso(TODAY);toast('Skipped. Next one in '+(r.every||cfg().rem[ds.fskip.split('|')[0]].every)+' days')}if(ds.fstop){r.off=true;toast('Reminder stopped')}if(ds.fon){r.off=false;toast('Reminder back on')}}save();render();return}
+ if(ds.tplreset){const t={...((D.cfg||{}).tpl||{})};delete t[ds.tplreset];setCfg('tpl',t);save();render();toast('Back to the default wording');return}
  if(ds.act=='backup'){backup();return}
  if(ds.act=='restore-no'){S.restore=null;render();return}
  if(ds.act=='restore-yes'){D=S.restore.data;S.restore=null;save();render();toast('Backup restored');return}
@@ -760,8 +923,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.close!==undefined){document.getElementById('layer').innerHTML='';return}
  if(ds.stage!==undefined)S.stage=ds.stage;
  if(ds.tab)S.tab=ds.tab;
- if(ds.ask){const it=e.items.find(i=>i.id==ds.ask);ask(e,it);toast('Availability request sent'+(M(it.owner)?' from '+M(it.owner).name:''))}
- if(ds.book){const i=e.items.find(i=>i.id==ds.book);i.status='booked';toast(i.svc+' booked')}
+ if(ds.ask){const it=e.items.find(i=>i.id==ds.ask);ask(e,it)}
+ if(ds.book){const i=e.items.find(i=>i.id==ds.book);i.status='booked';i.bookedAt=iso(TODAY);toast(i.svc+' booked')}
  if(ds.rm)e.items=e.items.filter(i=>i.id!=ds.rm);
  if(ds.frm){e.files=(e.files||[]).filter(f=>f.id!=ds.frm);toast('Link removed')}
  if(ds.nrm)e.notes=e.notes.filter(n=>n.id!=ds.nrm);
@@ -772,11 +935,16 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
   if(i){if(m.avail){i.cost=m.price;i.status='quoted'}else{i.status='needed';i.vendor=''}}toast(m.avail?'Price added to '+(ee?ee.name:'event'):'Marked unavailable; pick another vendor')}
  if(ds.act=='additem'){const s=document.getElementById('additem').value;e.items.push({id:uid(),svc:s,vendor:'',qty:1,cost:0,status:'needed'})}
  if(ds.act=='fill'){e.items=(D.templates[e.type]||[]).map(([s,q])=>({id:uid(),svc:s,vendor:s=='Venue'?e.venue:'',qty:q==='guests'?e.guests:q,cost:0,status:'needed'}))}
- if(ds.act=='askall'){const l=e.items.filter(i=>i.vendor&&i.status=='needed');l.forEach(i=>ask(e,i));toast(l.length?l.length+' requests sent':'Choose vendors first')}
+ if(ds.act=='askall'){askList(e);return}
  if(ds.act=='intro'){showOpener();return}
- if(ds.act=='invoice'){const f=fin(e);document.getElementById('layer').innerHTML=`<div class="modal" data-close><div class="inv" onclick="event.stopPropagation()"><div class="row" style="justify-content:space-between"><h2>Invoice</h2><span class="mut">INV-${e.id.toUpperCase()}-01</span></div><p class="mut">SING Entertainment → ${esc(e.client)} · ${esc(e.email)}<br>${esc(e.name)}, ${esc(fmtD(e.date).full)}</p><div class="scroll"><table><tbody>${e.items.filter(i=>i.cost).map(i=>`<tr><td>${esc(i.svc)}</td><td class="n">${$(sell(e,i))}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${$(f.price)}</b></td></tr><tr><td>Paid to date</td><td class="n">−${$(f.inn)}</td></tr><tr><td><b>Balance due</b></td><td class="n"><b>${$(f.due)}</b></td></tr></tbody></table></div><p class="sm mut">Preview only. In the real app this emails a PDF with a pay link.</p><button data-close>Close</button></div></div>`;return}
  save();render()});
 document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f=ev.target.files[0];if(f)readRestore(f);return}const t=ev.target,ds=t.dataset,e=cur()||(ds.ev?E(ds.ev):null);
+ if(ds.cfg!==undefined){let v=t.value;if(t.type=='number')v=Math.max(+t.min||0,Math.min(+t.max||1e9,+v||0));setCfg(ds.cfg,v);save();if(t.type=='number')render();return}
+ if(ds.cfgb!==undefined){setCfg(ds.cfgb,t.checked);save();render();return}
+ if(ds.fevery||ds.fmax){const{o}=fuObj(ds.fevery||ds.fmax);if(o){o.rem={...(o.rem||{n:0,last:''}),[ds.fevery?'every':'max']:Math.max(1,+t.value||1)};save();render()}return}
+ if(ds.invkind!==undefined){S.invKind=t.value;render();return}
+ if(ds.bill&&e){e[ds.bill]=t.value.trim();save();return}
+ if(ds.rpause!==undefined&&e){e.rpause=t.checked;save();render();toast(t.checked?'Reminders paused for this project':'Reminders back on');return}
  if(ds.gtask){const g=D.tasks.find(x=>x.id==ds.gtask);g.done=t.checked;save();render();return}
  if(t.id=='cal-ev'){S.calEv=t.value;render();return}
  if(t.id=='cal-who'){S.calWho=t.value;render();return}
@@ -801,7 +969,9 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
  if(id=='qform'){const q=S.q,ne={id:'e'+uid(),name:g('q-name')||q.type+' inquiry',client:g('q-client')||'New client',email:'',type:q.type,date:q.date,venue:q.venue,area:q.area,guests:+q.guests,stage:'Inquiry',markup:20,created:iso(TODAY),notes:[],pay:[],steps:[0],
   items:est(q.type,q.area,+q.guests,q.venue).map(r=>({id:uid(),svc:r.svc,vendor:r.svc=='Venue'?(q.venue||((D.venues.find(v=>v.name==r.src)||{}).id||'')):'',qty:r.qty,cost:0,status:'needed'}))};
   if(!ne.venue)ne.venue=(ne.items.find(i=>i.svc=='Venue')||{}).vendor||'';D.events.push(ne);save();S.tab='items';location.hash='ev-'+ne.id;toast('Event created with the '+q.type+' list');return}
- if(id=='payform'){e.pay.push({id:uid(),dir:g('p-dir'),who:g('p-who'),amt:+g('p-amt')||0,memo:g('p-memo'),date:new Date().toISOString().slice(0,10)})}
+ if(id=='payform'){const pv=document.getElementById('p-inv'),inv=pv&&g('p-dir')=='in'?pv.value:'';e.pay.push({id:uid(),dir:g('p-dir'),who:g('p-who'),amt:+g('p-amt')||0,memo:g('p-memo'),date:iso(TODAY),...(inv?{inv}:{})})}
+ if(id=='invform'){const k=g('in-kind'),inv=newInvoice(e,k,{pct:k=='deposit'?g('in-pct'):'',desc:k=='custom'?g('in-desc'):'',amt:k=='custom'?g('in-amt'):'',due:g('in-due')});if(!inv)return;toast('Invoice '+inv.no+' created')}
+ if(id=='invpayform'){const inv=(e.invoices||[]).find(x=>x.id==S.payInv),a=r2(+g('ip-amt')||0);if(inv&&a>0){e.pay.push({id:uid(),dir:'in',who:e.client,amt:a,memo:'Invoice '+inv.no,date:g('ip-date')||iso(TODAY),inv:inv.id});toast('Payment recorded')}S.payInv=''}
  if(id=='vform'){D.vendors.push({id:'c'+uid(),name:g('v-name'),svc:S.vendSvc,area:g('v-area'),price:+g('v-price')||0,unit:g('v-unit')||'per event',email:g('v-email'),phone:g('v-phone'),w9:false});save();render();toast('Contact added');return}
  if(id=='tform'){D.templates[S.tpl].push([g('t-name'),1,g('t-cost'),'','']);save();render();return}
  if(id=='calform'){const evid=g('cf-ev'),t=g('cf-text'),d=g('cf-date');const who=g('cf-who');if(evid){const x=E(evid),cid='c'+uid();(x.custom=x.custom||[]).push({id:cid,t,date:d});if(who)(x.towners=x.towners||{})[cid]=who}else{(D.tasks=D.tasks||[]).push({id:'g'+uid(),t,date:d,done:false,owner:who})}S.cal.sel=d;const dd=new Date(dt(d));S.cal.y=dd.getFullYear();S.cal.m=dd.getMonth();save();render();toast('Task added');return}
