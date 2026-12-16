@@ -329,6 +329,10 @@ body{background:radial-gradient(1100px 620px at 6% -12%,#dbe7f8 0%,rgba(219,231,
  input,select,textarea{font-size:16px}
 }
 @media(max-width:760px) and (hover:none){html.ios .tabbar{backdrop-filter:blur(22px)}}
+.vcmp table{min-width:900px}.vcmp th{text-align:left;vertical-align:top;min-width:120px}.vcmp tbody th{position:sticky;left:0;background:#fff;z-index:1;font-weight:600;min-width:170px}
+.vcmp td.vx{padding:2px 4px}.vcmp td.vx input{width:100%;min-width:96px;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:8px;font:inherit;min-height:0}.vcmp td.vx input:hover,.vcmp td.vx input:focus{border-color:var(--line);background:#fff}
+.vcmp td.cat{background:#fde4e4}.vcmp td.chk{background:#dcecff}.vk{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}.vk.cat{background:#f6b7b7}.vk.chk{background:#a9cdf7}.vtot td,.vtot th{border-top:2px solid var(--navy)}
+@media(max-width:760px){.vcmp table{min-width:760px}.vcmp tbody th{min-width:130px;max-width:130px;font-size:13px;box-shadow:2px 0 6px -4px rgba(6,20,43,.3)}.vcmp td.vx input{min-width:84px;font-size:15px}}
 </style>
 
 <div class="app">
@@ -362,7 +366,7 @@ body{background:radial-gradient(1100px 620px at 6% -12%,#dbe7f8 0%,rgba(219,231,
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=m=>(Math.round(m)<0?'-':'')+'$'+Math.abs(Math.round(m)).toLocaleString('en-US');
 const uid=()=>Math.random().toString(36).slice(2,8);
-const AREAS=['Brooklyn','Manhattan','Jersey City','Newark','North Jersey','Central Jersey','Long Island','Location to confirm'];
+const AREAS=['Brooklyn','Manhattan','Jersey City','Newark','North Jersey','Central Jersey','Long Island','Catskills','Poconos','Florida','Location to confirm'];
 const TYPES=['Concert','High-end concert','Dinner','Fundraiser','Wedding','Corporate'];
 const STAGES=['Inquiry','Contracted','Planning','Show week','Wrapped'];
 const STEPS=['Discovery call with new client (all team)','Follow-up call (full team)','Contract signed + deposit received','Pick venue','Build out event from the standard list','Get pricing for every item','Build out the event sheet','Track payments in and out','Collect W-9s from vendors (1099 at year end)','Schedule walkthroughs','Run of show with Chaim','Make sure everyone is communicating','Event schedule: load-in to load-out, vendors told','Dinners: the video'];
@@ -676,12 +680,12 @@ function nextLine(e){const p=plan(e).list.filter(x=>!x.done);if(!p.length)return
  return`<div class="sm" style="margin-top:4px">${late?`<span style="color:var(--red);font-weight:600">${late} overdue</span> · `:''}Next: ${esc(n.t)} · ${n.state=='late'?'was due':'due'} ${fmtS(n.due)}</div>`}
 const VF=[['ty','Type of space'],['cap','Capacity'],['pr','Rough price'],['un','Union or non-union'],['av','AV included'],['eq','Equipment the venue has'],['li','Load-in rules'],['ins','Insurance requirements'],['fire','Fire marshal'],['haze','Haze'],['park','Parking'],['food','Selling food'],['tix','Own ticket website?'],['scan','Ticket scanner'],['alc','Alcohol'],['rider','Tech rider'],['other','Other important information'],['st','Info status'],['upd','Row last compiled']];
 const val=x=>{x=String(x??'').trim();return !x||/^(unknown|tbd|n\/a)\.?$/i.test(x)?`<span class="unk">${x?esc(x):'Not filled in'}</span>`:esc(x)};
-function stBadge(t){t=t||'';const m=/^Confirmed/.test(t)?['s-booked','Confirmed (Links)']:/Ruled out/.test(t)?['s-needed','Ruled out for Links']:/Not available/.test(t)?['s-requested','Unavailable for Links']:/^Pitch/.test(t)?['s-gold','Pitch only']:/tech pack/i.test(t)?['s-quoted','Tech pack in']:/Researched/.test(t)?['s-quoted','Estimate only']:null;return m?`<span class="stamp ${m[0]}">${m[1]}</span>`:''}
+function stBadge(t){t=t||'';const m=/^Confirmed/.test(t)?['s-booked','Confirmed (Links)']:/Ruled out/.test(t)?['s-needed','Ruled out for Links']:/Not available/.test(t)?['s-requested','Unavailable for Links']:/^Pitch/.test(t)?['s-gold','Pitch only']:/tech pack/i.test(t)?['s-quoted','Tech pack in']:/Researched/.test(t)?['s-quoted','Estimate only']:/^Booked/.test(t)?['s-booked',/held/.test(t)?'Past event':'Booked']:/^Past venue/.test(t)?['s-booked','Past venue']:/^Replied/.test(t)?['s-quoted',/stale/.test(t)?'Old reply':'Replied']:/^Waiting/.test(t)?['s-requested','Waiting on reply']:/^Passed/.test(t)?['s-needed','Passed']:/^Added by/.test(t)?['s-gold',t]:null;return m?`<span class="stamp ${m[0]}">${m[1]}</span>`:''}
 function vcard(v){return`<article class="panel vc"><div class="vc-h"><div><h3>${esc(v.name)}</h3><div class="sm mut">${esc(v.addr||'Address not listed')}</div></div>${stBadge(v.st)}</div>
  <div class="sm vc-ty">${esc(v.ty)}${v.inferred?' · <span style="color:var(--amb)">area worked out from the venue, please confirm</span>':''}</div>
  <dl class="facts">${[['Capacity',v.cap],['Rough price',v.pr],['Union',v.un],['AV included',v.av]].map(([l,x])=>`<div><dt>${l}</dt><dd title="${esc(x)}">${val(x)}</dd></div>`).join('')}</dl>
  <div class="vcontact"><b>${val(v.ct)}</b><div class="sm">${val(v.em)}</div><div class="sm">${val(v.ph)}</div></div>
- <details><summary>Full venue sheet</summary><dl class="sheet">${VF.map(([k,l])=>`<dt>${l}</dt><dd>${val(v[k])}</dd>`).join('')}</dl></details></article>`}
+ <details><summary>Full venue sheet</summary><dl class="sheet">${VF.map(([k,l])=>`<dt>${l}</dt><dd>${val(v[k])}</dd>`).join('')}</dl></details>${venueEdit(v)}</article>`}
 /*@feat-start*/
 /* ---- Invoices, emails from the office mailbox, follow-up reminders ----
    Emails open ready to send in Gmail as the office mailbox (nothing is sent without a person pressing Send).
@@ -835,16 +839,18 @@ const KN2={ros:'Run of show',ask:'Availability request',vend:'Vendor follow-up',
 
 /* project import: merges a prepared file of projects + contacts without touching anything else */
 const normN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-function readImport(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!='sing-event-desk-import'||!Array.isArray(o.events))throw 0;
- const ex=x=>D.events.find(e=>e.id==x.id||normN(e.name)==normN(x.name));S.imp={o,rows:o.events.map(x=>({x,old:ex(x),pick:!ex(x)})),samples:D.events.filter(e=>['e1','e2','e3'].includes(e.id)&&/example/.test(e.email||'')).map(e=>e.id),dropSamples:true};render();scrollTo(0,0)}
+function readImport(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!='sing-event-desk-import'||!Array.isArray(o.events))throw 0;const VV=o.venues||[];
+ const ex=x=>D.events.find(e=>e.id==x.id||normN(e.name)==normN(x.name));S.imp={o,rows:o.events.map(x=>({x,old:ex(x),pick:!ex(x)})),samples:D.events.filter(e=>['e1','e2','e3'].includes(e.id)&&/example/.test(e.email||'')).map(e=>e.id),dropSamples:true,ven:{upd:VV.filter(v=>D.venues.some(x=>x.id==v.id)).length,add:VV.filter(v=>!D.venues.some(x=>x.id==v.id)).length,on:VV.length>0},patch:(o.patches||[]).map(p=>({p,e:D.events.find(e=>e.id==p.ev||normN(e.name)==normN(p.name))}))};render();scrollTo(0,0)}
  catch(x){toast('That file is not a Sing Event Desk import file')}};r.readAsText(file)}
 function runImport(){const I=S.imp;if(!I)return;let n=0,c=0;
  I.rows.forEach(r=>{if(!r.pick)return;if(r.old)D.events=D.events.filter(e=>e!==r.old);D.events.push(JSON.parse(JSON.stringify(r.x)));n++});
  (I.o.vendors||[]).forEach(v=>{if(!D.vendors.some(x=>x.id==v.id||normN(x.name)==normN(v.name))){D.vendors.push(v);c++}});
+ let vu=0,va=0;if(I.ven.on)(I.o.venues||[]).forEach(v=>{const x=D.venues.find(y=>y.id==v.id);if(x){const{name,area,...rest}=v;Object.assign(x,rest);delete x.inferred;vu++}else{D.venues.push(JSON.parse(JSON.stringify(v)));va++}});
+ I.patch.forEach(({p})=>{const e=D.events.find(e=>e.id==p.ev||normN(e.name)==normN(p.name));if(e)Object.assign(e,JSON.parse(JSON.stringify(p.set)))});
  if(I.dropSamples&&I.samples.length)D.events=D.events.filter(e=>!I.samples.includes(e.id));
- S.imp=null;save();location.hash='money';render();toast(n+' projects and '+c+' contacts added')}
+ S.imp=null;save();location.hash=n?'money':'venues';render();toast([n&&n+' projects',c&&c+' contacts',va&&va+' venues added',vu&&vu+' venues updated'].filter(Boolean).join(', ')||'Nothing new to add')}
 function importPanel(){const I=S.imp;if(!I)return'';
- return`<div class="panel" style="margin-bottom:20px;border-color:var(--navy2)"><h3 style="margin:0 0 6px">Import ${I.rows.length} projects from ${esc(I.o.source||'file')}</h3><p class="sm mut" style="margin:0 0 10px">Ticked projects are added. A project that already exists is only replaced if you tick it.</p>
+ return`<div class="panel" style="margin-bottom:20px;border-color:var(--navy2)"><h3 style="margin:0 0 6px">Import ${[I.rows.length&&I.rows.length+' projects',(I.ven.upd+I.ven.add)&&(I.ven.upd+I.ven.add)+' venues'].filter(Boolean).join(' and ')} from ${esc(I.o.source||'file')}</h3>${I.ven.upd+I.ven.add?`<label class="chk" style="margin:0 0 8px;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" data-impven ${I.ven.on?'checked':''}><span><b>Venues:</b> add ${I.ven.add} new, update ${I.ven.upd} already in the app with the sheet's details</span></label>`:''}${I.patch.map(({p,e})=>`<p class="sm" style="margin:0 0 8px">${e?`✓ Adds the venue comparison to <b>${esc(e.name)}</b>`:`<span style="color:var(--amb)">The venue comparison is for ${esc(p.name)}, which isn't in the app yet: import the projects file first, then this file again.</span>`}</p>`).join('')}<p class="sm mut" style="margin:0 0 10px">Ticked projects are added. A project that already exists is only replaced if you tick it.</p>
  ${I.rows.map((r,k)=>{const f=fin(r.x);return`<label class="chk" style="margin:0;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" data-impick="${k}" ${r.pick?'checked':''}><span style="flex:1"><b>${esc(r.x.name)}</b> · ${esc(fmtD(r.x.date).full)}${r.x.dateTbc?' <span class="stamp s-requested">date to confirm</span>':''}<br><span class="sm mut">${r.x.items.length} lines · cost ${$(f.cost)} · in ${$(f.inn)} · out ${$(f.out)}${r.old?' · <b style="color:var(--amb)">already in the app: ticking replaces it</b>':''}</span></span></label>`}).join('')}
  ${I.samples.length?`<label class="chk" style="margin:0;font-weight:400;font-size:14px;color:var(--ink)"><input type="checkbox" data-impdrop ${I.dropSamples?'checked':''}><span>Also remove the ${I.samples.length} made-up sample projects (Winter Lights Concert, Lev Chaim Gala Dinner, Spring Benefit Night)</span></label>`:''}
  <div class="row" style="margin-top:12px"><button class="pri" data-act="imp-go">Import</button><button data-act="imp-no">Cancel</button></div></div>`}
@@ -937,6 +943,23 @@ function searchRun(q){q=normN(q);const box=document.getElementById('srch-r');if(
  box.innerHTML=R.slice(0,30).map(([go,k,t,s])=>`<button class="sres" data-sgo="${esc(go)}"><span class="stamp">${k}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(t)}</b><br><span class="sm mut">${esc(s)}</span></span></button>`).join('')||'<p class="sm mut" style="margin:12px 4px">Nothing found.</p>'}
 function chatSearch(q,hit,R){D.inbox.filter(m=>m.kind=='chat'&&hit(m.t)).slice(-10).forEach(m=>{const e=E(m.ev);if(e)R.push([`ev-${e.id}`,'Chat',m.t.slice(0,80),e.name+' · '+(M(m.by)?M(m.by).name:'')])})}
 addEventListener('keydown',ev=>{if((ev.key=='/'&&!editing())||(ev.key=='k'&&(ev.metaKey||ev.ctrlKey))){if(document.getElementById('srch'))return;ev.preventDefault();searchModal()}if(ev.key=='Escape'&&document.querySelector('#layer .modal'))document.getElementById('layer').innerHTML=''});
+
+/* Venue options: the side-by-side cost comparison for picking a venue (e.vcmp). Cells: [value, flag] where
+   flag 'cat' = the caterer's job, 'chk' = still to confirm with the venue. Numbers add up per venue. */
+function vcmpTab(e){const c=e.vcmp;if(!c)return'<div class="panel mut">No venue comparison on this project.</div>';
+ const vs=c.venues.filter(id=>V(id)),num=x=>typeof x=='number'?x:null,tot=id=>c.rows.reduce((a,[,cl])=>a+(num((cl[id]||[])[0])||0),0);
+ const cell=(cl,id)=>{const[x,f]=cl[id]||[''];const t=x===''||x==null?'':typeof x=='number'?$(x):esc(x);return`<td class="vx ${f||''}" data-l="${esc(V(id).name)}"><input data-vcell="${esc(id)}" value="${esc(typeof x=='number'?String(x):x??'')}" aria-label="${esc(V(id).name)}" ${f=='cat'?'title="Caterer\'s responsibility"':f=='chk'?'title="To confirm with the venue"':''}>${t&&typeof x!='number'?'':''}</td>`};
+ return`<div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">${esc(c.title||'Venue options')}</h3><p class="sm mut" style="margin:0">${esc(c.legend||'')}</p>
+  <div class="row sm" style="margin-top:8px;gap:14px"><span><i class="vk cat"></i>Caterer's responsibility</span><span><i class="vk chk"></i>To confirm with the venue</span><span class="mut">Type in any cell to update it.</span></div></div>
+ <div class="scroll vcmp"><table><thead><tr><th>Line</th>${vs.map(id=>`<th><a href="#venues" data-vgo="${esc(id)}">${esc(V(id).name)}</a>${c.notes&&c.notes[id]?`<div class="sm mut" style="font-weight:400">${esc(c.notes[id])}</div>`:''}<div style="margin-top:6px">${e.venue==id?'<span class="stamp s-booked">Chosen</span>':`<button class="sm" data-vpick="${esc(id)}">Use this venue</button>`}</div></th>`).join('')}</tr></thead>
+ <tbody>${c.rows.map(([l,cl],k)=>`<tr data-vrow="${k}"><th scope="row">${esc(l)}</th>${vs.map(id=>cell(cl,id)).join('')}</tr>`).join('')}
+ <tr class="vtot"><th scope="row">Total of priced lines</th>${vs.map(id=>`<td class="n"><b>${$(tot(id))}</b></td>`).join('')}</tr></tbody></table></div>
+ <form id="vcform" class="row" style="margin-top:12px"><input id="vc-line" placeholder="Add a line (e.g. Lighting rental)" style="flex:1;min-width:200px"><select id="vc-ven"><option value="">or add a venue column…</option>${D.venues.filter(v=>!vs.includes(v.id)).map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select><button class="pri" type="submit">Add</button></form>`}
+function vcmpSet(e,k,id,raw){const r=e.vcmp.rows[k];if(!r)return;const v=String(raw).trim(),n=v.replace(/[$,\s]/g,''),f=(r[1][id]||[])[1];
+ const x=/^-?\d+(\.\d+)?$/.test(n)?+n:v;if(x===''&&!f)delete r[1][id];else r[1][id]=f?[x,f]:[x];save();render()}
+/* venues: edit any field in place, so the app (not the spreadsheet) is the venue master list */
+function venueEdit(v){return`<details><summary>Edit venue</summary><div class="form" style="margin-top:10px">${[['name','Name'],['addr','Address'],['ct','Contact person'],['em','Email'],['ph','Phone']].concat(VF).map(([k,l])=>`<div${['other','li','eq','food'].includes(k)?' style="grid-column:1/-1"':''}><label>${l}</label>${['other','li','eq','food','pr','cap'].includes(k)?`<textarea rows="2" data-vf="${esc(v.id)}|${k}">${esc(v[k]||'')}</textarea>`:`<input data-vf="${esc(v.id)}|${k}" value="${esc(v[k]||'')}">`}</div>`).join('')}
+ <div><label>Area</label><select data-vf="${esc(v.id)}|area">${AREAS.map(a=>`<option ${a==v.area?'selected':''}>${esc(a)}</option>`).join('')}</select></div></div></details>`}
 /*@feat-end*/
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
@@ -998,7 +1021,7 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
  <div class="scroll" style="margin-top:14px"><table><tbody>${rows.map(r=>`<tr><td>${esc(r.svc)}${r.qty>1?` <span class="mut sm">×${r.qty}</span>`:''}<div class="mut sm">${esc(r.src)}</div></td><td class="n">${$(r.cost*1.2)}</td></tr>`).join('')}</tbody></table></div></div></div>`},
 
 ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- const tabs=[['overview','Overview'],['items','Items & vendors'],['plan','Timeline'],['cal','Calendar'],['ros','Run of show ('+(e.ros||[]).length+')'],['team','Team ('+(e.team||[]).length+')'],['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & links ('+(e.files||[]).length+')'],['chat','Chat ('+chatOf(e).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
+ const tabs=[['overview','Overview'],['items','Items & vendors'],['plan','Timeline'],['cal','Calendar'],['ros','Run of show ('+(e.ros||[]).length+')'],['team','Team ('+(e.team||[]).length+')'],...(e.vcmp?[['vopts','Venue options']]:[]),['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & links ('+(e.files||[]).length+')'],['chat','Chat ('+chatOf(e).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
  return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span> ':''}${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)}${e.guests?' · '+e.guests+' guests':''} · ${esc(e.client)}</p></div>
  <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-tab="billing">Invoices</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
  ${S.tab=="money"?"":`<div class="money"><div><small>Client price</small><span class="num">${$(f.price)}</span></div><div><small>Our cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${f.price?Math.round(f.profit/f.price*100):0}%</small><span class="num" style="color:var(--grn)">${$(f.profit)}</span></div><div><small>Client owes</small><span class="num" style="color:var(--red)">${$(f.due)}</span></div></div>`}
@@ -1065,6 +1088,7 @@ const TABS={
 overview(e,f){return overviewTab(e,f)},
 chat(e){return chatBox(e,true)},
 ros(e){return rosTab(e)},
+vopts(e){return vcmpTab(e)},
 cal(e){return VIEWS.calendar(e)},
 team(e){const on=m=>(e.team||[]).find(t=>t.m==m);
  return`<p class="mut" style="margin:0 0 14px">Who is on this project and what each person owns. Items and tasks are assigned on the Items and Timeline tabs.</p><div class="tgrid">${D.team.map(m=>{const t=on(m.id),its=e.items.filter(i=>i.owner==m.id),tks=plan(e).list.filter(x=>x.owner==m.id&&!x.done),late=tks.filter(x=>x.state=='late').length;
@@ -1138,7 +1162,7 @@ function render(){const r=route();nav(r);const m=document.getElementById('main')
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
 
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -1149,6 +1173,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.act=='search'){searchModal();return}
  if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Venues','By area'],['contacts','Contacts','Vendors by service'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
  if(ds.act=='pk-add'){pkAdd();return}
+ if(ds.vpick){const e=D.events.find(x=>x.id==S.lastEv);if(e){e.venue=ds.vpick;const vi=e.items.find(i=>i.svc=='Venue');if(vi)vi.vendor=ds.vpick;save();toast(V(ds.vpick).name+' is now the venue');render()}return}
+ if(ds.vgo){const v=V(ds.vgo);if(v)S.venueArea=v.area;return}
  if(ds.pkrm){pkRemove(ds.pkrm);return}
  if(ds.sgo){document.getElementById('layer').innerHTML='';const[g,sub]=ds.sgo.split(':');if(g=='contacts')S.vendSvc=sub;if(g=='venues')S.venueArea=sub;if(g.startsWith('ev-'))S.tab='overview';location.hash=g;render();return}
  if(ds.chatrm){D.inbox=D.inbox.filter(m=>m.id!=ds.chatrm)}
@@ -1196,7 +1222,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.act=='askall'){askList(e);return}
  if(ds.act=='intro'){showOpener();return}
  save();render()});
-document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f=ev.target.files[0];if(f)readRestore(f);return}if(ev.target.id=='import-file'){const f=ev.target.files[0];if(f)readImport(f);ev.target.value='';return}if(ev.target.dataset.impick!==undefined){S.imp.rows[+ev.target.dataset.impick].pick=ev.target.checked;return}if(ev.target.dataset.impdrop!==undefined){S.imp.dropSamples=ev.target.checked;return}const t=ev.target,ds=t.dataset,e=cur()||(ds.ev?E(ds.ev):null);
+document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f=ev.target.files[0];if(f)readRestore(f);return}if(ev.target.id=='import-file'){const f=ev.target.files[0];if(f)readImport(f);ev.target.value='';return}if(ev.target.dataset.impick!==undefined){S.imp.rows[+ev.target.dataset.impick].pick=ev.target.checked;return}if(ev.target.dataset.impven!==undefined){S.imp.ven.on=ev.target.checked;return}if(ev.target.dataset.vf){const[id,k]=ev.target.dataset.vf.split('|'),v=D.venues.find(x=>x.id==id);if(v){if(k=='name'&&!ev.target.value.trim())return render();v[k]=ev.target.value.trim();if(k=='area')delete v.inferred;save();toast('Venue saved');if(['name','area','st'].includes(k))render()}return}if(ev.target.dataset.vcell){const e=D.events.find(x=>x.id==S.lastEv)||null,tr=ev.target.closest('tr');if(e&&e.vcmp)vcmpSet(e,+tr.dataset.vrow,ev.target.dataset.vcell,ev.target.value);return}if(ev.target.dataset.impdrop!==undefined){S.imp.dropSamples=ev.target.checked;return}const t=ev.target,ds=t.dataset,e=cur()||(ds.ev?E(ds.ev):null);
  if(ds.cfg!==undefined){let v=t.value;if(t.type=='number')v=Math.max(+t.min||0,Math.min(+t.max||1e9,+v||0));setCfg(ds.cfg,v);save();if(t.type=='number')render();return}
  if(ds.cfgb!==undefined){setCfg(ds.cfgb,t.checked);save();render();return}
  if(ds.fevery||ds.fmax){const{o}=fuObj(ds.fevery||ds.fmax);if(o){o.rem={...(o.rem||{n:0,last:''}),[ds.fevery?'every':'max']:Math.max(1,+t.value||1)};save();render()}return}
@@ -1238,6 +1264,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
  if(id=='payform'){const pv=document.getElementById('p-inv'),inv=pv&&g('p-dir')=='in'?pv.value:'';e.pay.push({id:uid(),dir:g('p-dir'),who:g('p-who'),amt:+g('p-amt')||0,memo:g('p-memo'),date:iso(TODAY),...(inv?{inv}:{})})}
  if(id=='chatform'){const t=g('chat-t');if(!t)return;D.inbox.push({id:'m'+Date.now().toString(36)+uid(),kind:'chat',ev:e.id,by:(ME&&ME.id)||'',t,at:new Date().toISOString(),done:true});save();render();const c=document.getElementById('chat-t');if(c)c.focus();return}
  if(id=='pplform'){(e.people=e.people||[]).push({id:uid(),name:g('pp-name'),role:g('pp-role'),phone:g('pp-phone'),email:g('pp-email')});toast('Added')}
+ if(id=='vcform'&&e&&e.vcmp){const l=g('vc-line'),vn=g('vc-ven');if(l)e.vcmp.rows.push([l,{}]);if(vn&&!e.vcmp.venues.includes(vn))e.vcmp.venues.push(vn);if(l||vn){save();render()}return}
  if(id=='rosform'){(e.ros=e.ros||[]).push({id:uid(),time:g('ro-time'),what:g('ro-what'),kind:g('ro-kind'),who:g('ro-who')})}
  if(id=='payitemform'){const it=e.items.find(i=>i.id==S.payItem),a=+g('pi-amt')||0;if(it&&a>0){e.pay.push({id:uid(),dir:'out',who:(who(it)?who(it).name:it.vname)||it.svc,amt:a,date:g('pi-date')||iso(TODAY),method:g('pi-method'),by:g('pi-by'),item:it.id});toast('Payment to '+((who(it)||{}).name||it.vname||it.svc)+' recorded')}S.payItem=''}
  if(id=='inform'){const a=+g('i-amt')||0,iv=document.getElementById('i-inv');if(a>0){e.pay.push({id:uid(),dir:'in',who:g('i-who'),amt:a,cat:g('i-cat'),date:g('i-date')||iso(TODAY),memo:g('i-memo'),...(iv&&iv.value?{inv:iv.value}:{})});toast('Money in recorded')}}
