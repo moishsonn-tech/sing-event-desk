@@ -47,9 +47,10 @@ function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date
 /* availability requests (the Ask button) */
 function ask(e,i){const w=who(i);if(!w)return false;const v={...evars(e),vendor:nameOf(i),service:i.svc},t=cfg().tpl.ask,to=mailOf(i),su=fill(t.su,v);
  compose(to,su,fill(t.body,v));i.status='requested';i.asked=iso(TODAY);delete i.rem;logMail(e,'ask',to,su);return true}
-function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed');
- document.getElementById('layer').innerHTML=`<div class="modal" data-close><div><h2>Ask every chosen vendor</h2><p class="mut">Each button opens one email in Gmail from ${esc(cfg().mailbox)}. Press Send in Gmail, then come back for the next.</p>
- ${l.map(i=>`<div class="chk"><span style="flex:1"><b>${esc(i.svc)}</b> · ${esc(who(i)?who(i).name:'')}<br><span class="sm mut">${esc(mailOf(i)||'No email on file')}</span></span><button class="sm pri" data-askone="${i.id}">Open email</button></div>`).join('')||'<p class="mut">No vendors waiting to be asked. Choose a vendor on an item first.</p>'}
+function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed'),done=e.items.filter(i=>i.vendor&&i.status=='requested'&&i.asked==iso(TODAY));
+ document.getElementById('layer').innerHTML=`<div class="modal" data-close><div class="askl"><h2>Send booking requests</h2><p class="mut">One tap per vendor: email opens in Gmail from ${esc(cfg().mailbox)}, WhatsApp opens the chat with the message written. Send it, then come back for the next.</p>
+ ${l.map(i=>{const m=mailOf(i),ph=waNum(phoneOf(i));return`<div class="ask-r"><div class="ag-t"><b>${esc(who(i)?who(i).name:'')}</b><span>${esc(i.svc)}${!m&&!ph?' · <em>no email or phone on file</em>':''}</span></div>${m?`<button class="sm" data-askone="${i.id}">Email</button>`:''}${ph?`<button class="sm wa" data-wa="${i.id}" data-wakeep="1">WhatsApp</button>`:''}</div>`}).join('')||'<p class="ag-empty">Nobody left to ask. Pick a vendor on an item first.</p>'}
+ ${done.length?`<p class="md-note" style="margin-top:12px">Asked today: ${done.map(i=>esc(who(i)?who(i).name:i.svc)).join(', ')}</p>`:''}
  <div class="row" style="margin-top:16px"><button data-close>Done</button></div></div></div>`}
 
 /* invoices: kept on the event (e.invoices); payments in e.pay can point at one with p.inv */

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SING Entertainment</title>
+<link rel="icon" href="icons/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<style>
+:root{--navy:#06142b;--gold:#f4cd5e;--ink:#0b1b33;--mut:#56657b;--line:#e3e8ef;--grn:#11804a;--red:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#eef2f7}
+header{background:var(--navy);padding:16px 20px;display:flex;align-items:center;gap:12px}
+header img{height:30px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line)}
+.hero small{color:var(--mut);font-size:13px}
+h1{font-size:26px;letter-spacing:-.02em;margin:4px 0 4px;line-height:1.2}
+.sub{color:var(--mut);margin:0}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--line)}
+.nums div{padding:14px 0 0}.nums div+div{padding-left:14px;border-left:1px solid var(--line)}
+.nums span{display:block;font-size:12.5px;color:var(--mut)}.nums b{font-size:21px;letter-spacing:-.01em}
+.card{background:#fff;border-radius:18px;padding:18px 20px;border:1px solid var(--line);margin-top:14px}
+.card h2{font-size:16px;margin:0 0 6px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef1f5}
+.row:first-of-type{border-top:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:600}.row .t span{font-size:13px;color:var(--mut)}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#eef2f7;color:var(--mut);white-space:nowrap}
+.tag.ok{background:#e3f4ea;color:var(--grn)}.tag.due{background:#fde8e6;color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:0 18px;height:44px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid #cfd8e3}
+.btn.sm{height:36px;font-size:14px;padding:0 14px;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:default}
+.pay{white-space:pre-wrap;font-size:14px;background:#f6f8fb;border-radius:12px;padding:12px 14px;margin:8px 0 0}
+textarea{width:100%;font:inherit;border:1px solid #cfd8e3;border-radius:12px;padding:10px 12px;min-height:70px;margin:10px 0}
+.done{display:flex;gap:12px;align-items:center;background:#e3f4ea;color:var(--grn);border-radius:14px;padding:14px 16px;font-weight:600;margin-top:14px}
+.muted{color:var(--mut);font-size:13px}
+.err{text-align:center;padding:60px 20px;color:var(--mut)}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:26px}
+.foot a{color:inherit}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header><img src="icons/email-logo.png" alt="SING Entertainment"></header>
+<main id="m"><p class="err">Loading…</p></main>
+<script>
+(() => {
+  const API = 'https://gjfqawtihiqbavwxcbgy.supabase.co/functions/v1/desk';
+  const m = document.getElementById('m'), q = new URLSearchParams(location.search);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const $ = n => (n < 0 ? '-$' : '$') + Math.abs(+n || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
+  const fd = d => d ? new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+  const okLink = u => /^https:\/\/[^\s"']+$/i.test(u || '');
+  const fail = t => { m.innerHTML = `<p class="err">${esc(t)}</p>`; };
+  const get = async p => { const r = await fetch(API + '?' + p, {cache: 'no-store'}); const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || 'This page is not available right now.'); return j.view; };
+  const foot = v => `<p class="foot">${esc(v.co ? v.co.name : 'SING Entertainment')}${v.co && v.co.email ? ` · <a href="mailto:${esc(v.co.email)}">${esc(v.co.email)}</a>` : v.email ? ` · <a href="mailto:${esc(v.email)}">${esc(v.email)}</a>` : ''}</p>`;
+
+  async function client(t) {
+    const v = await get('action=client&t=' + encodeURIComponent(t)); if (!v) return fail('This page is not ready yet.');
+    document.title = v.name + ' · SING Entertainment';
+    const open = (v.invoices || []).filter(x => x.state != 'paid' && x.state != 'void');
+    m.innerHTML = `<section class="hero"><small>Your event with ${esc(v.co.name)}</small><h1>${esc(v.name)}</h1><p class="sub">${esc(v.date)}${v.venue ? ' · ' + esc(v.venue) : ''}</p>
+      ${v.total ? `<div class="nums"><div><span>Total</span><b>${$(v.total)}</b></div><div><span>Paid</span><b>${$(v.paid)}</b></div><div><span>Balance</span><b style="color:${v.balance > 0 ? 'var(--red)' : 'var(--grn)'}">${$(v.balance)}</b></div></div>` : ''}</section>
+      ${(v.invoices || []).length ? `<section class="card"><h2>Invoices</h2>${v.invoices.map(x => { const left = Math.max(0, x.amt - x.paid);
+        return `<div class="row"><div class="t"><b>Invoice ${esc(x.no)} · ${$(x.amt)}</b><span>${x.state == 'paid' ? 'Paid in full' : (x.paid ? $(x.paid) + ' paid · ' : '') + $(left) + ' due ' + esc(fd(x.due))}</span></div>
+        ${x.state == 'paid' ? '<span class="tag ok">Paid</span>' : okLink(x.link) ? `<a class="btn gold sm" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Pay ${$(left)}</a>` : `<span class="tag ${x.state == 'overdue' ? 'due' : ''}">${x.state == 'overdue' ? 'Overdue' : 'Due ' + esc(fd(x.due))}</span>`}</div>`; }).join('')}
+        ${open.length && v.co.pay ? `<p class="muted" style="margin:12px 0 0">How to pay</p><div class="pay">${esc(v.co.pay)}</div>` : ''}</section>` : ''}
+      <section class="card"><h2>What's included</h2>${(v.items || []).map(i => `<div class="row"><div class="t"><b>${esc(i.svc)}</b></div><span class="tag ${i.ok ? 'ok' : ''}">${i.ok ? 'Confirmed' : 'Being arranged'}</span></div>`).join('')}</section>
+      <p class="foot">Questions? Just reply to any email from our team.</p>${foot(v)}`;
+  }
+
+  async function vendor(t, i) {
+    const v = await get('action=vendor&t=' + encodeURIComponent(t) + '&i=' + encodeURIComponent(i));
+    document.title = v.event + ' · SING Entertainment';
+    const done = v.confirmed;
+    m.innerHTML = `<section class="hero"><small>Booking from SING Entertainment</small><h1>${esc(v.svc)}${v.name ? ' · ' + esc(v.name) : ''}</h1><p class="sub">${esc(v.event)}</p>
+      <div class="nums" style="grid-template-columns:1fr 1fr"><div><span>Date</span><b style="font-size:16px">${esc(v.date)}</b></div><div><span>${v.arrive ? 'Please arrive by' : 'Amount'}</span><b style="font-size:16px">${v.arrive ? esc(v.arrive) : v.amount ? $(v.amount) : 'As agreed'}</b></div></div></section>
+      <section class="card"><h2>Where</h2><div class="row"><div class="t"><b>${esc(v.venue || 'Venue to be confirmed')}</b>${v.addr ? `<span>${esc(v.addr)}</span>` : ''}</div>${v.addr ? `<a class="btn ghost sm" href="https://maps.apple.com/?q=${encodeURIComponent(v.venue + ' ' + v.addr)}" target="_blank" rel="noopener">Map</a>` : ''}</div>
+        <div class="row"><div class="t"><b>Your contact: ${esc(v.contact)}</b><span>${[v.phone, v.email].filter(Boolean).map(esc).join(' · ')}</span></div>${v.phone ? `<a class="btn ghost sm" href="tel:${esc(String(v.phone).replace(/[^\d+]/g, ''))}">Call</a>` : ''}</div>${v.amount && v.arrive ? `<div class="row"><div class="t"><b>Amount</b><span>${$(v.amount)}</span></div></div>` : ''}</section>
+      <section class="card" id="cf">${done ? `<div class="done" style="margin:0">✓ You confirmed on ${esc(new Date(done).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}))}. Thank you!</div>`
+        : `<h2>Can you confirm?</h2><p class="muted" style="margin:0">Let us know you have it in your calendar. Add a note if anything is different.</p><textarea id="note" placeholder="Note (optional)" maxlength="500"></textarea><button class="btn gold" id="go" style="width:100%">I'm confirmed</button>`}</section>
+      <section class="card"><h2>W-9</h2>${v.w9 ? '<p class="muted" style="margin:0">Received. Thank you.</p>' : `<p class="muted" style="margin:0 0 10px">We need a W-9 on file before we can pay you. A PDF or a clear photo is fine.</p><label class="btn ghost" for="w9">Upload W-9</label><input type="file" id="w9" accept="application/pdf,image/*"><p class="muted" id="w9s"></p>`}</section>${foot(v)}`;
+    const go = document.getElementById('go');
+    if (go) go.onclick = async () => { go.disabled = true; go.textContent = 'Sending…';
+      try { const r = await fetch(API + '?action=vconfirm', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({t, i, note: document.getElementById('note').value})});
+        const j = await r.json(); if (!j.ok) throw new Error(j.error); document.getElementById('cf').innerHTML = '<div class="done" style="margin:0">✓ Confirmed. Thank you! See you there.</div>';
+      } catch (e) { go.disabled = false; go.textContent = "I'm confirmed"; alert(e.message || 'Could not send. Please try again.'); } };
+    const w = document.getElementById('w9');
+    if (w) w.onchange = async () => { const f = w.files[0]; if (!f) return; const s = document.getElementById('w9s'); s.textContent = 'Uploading…';
+      const fd2 = new FormData(); fd2.append('t', t); fd2.append('i', i); fd2.append('file', f);
+      try { const r = await fetch(API + '?action=w9', {method: 'POST', body: fd2}); const j = await r.json(); if (!j.ok) throw new Error(j.error); w.closest('.card').innerHTML = '<h2>W-9</h2><p class="muted" style="margin:0">Received. Thank you.</p>'; }
+      catch (e) { s.textContent = e.message || 'Upload failed. Please try again.'; } };
+  }
+
+  const c = q.get('c'), v = q.get('v'), i = q.get('i');
+  (c ? client(c) : v && i ? vendor(v, i) : Promise.reject(new Error('This link is not complete.'))).catch(e => fail(e.message));
+})();
+</script>
+</body>
+</html>

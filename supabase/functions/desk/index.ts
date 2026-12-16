@@ -1,0 +1,160 @@
+// SING Event Desk public + scheduled actions. Deploy: supabase functions deploy desk --no-verify-jwt
+// Public (no login, protected by long random tokens the team creates in the app):
+//   GET  ?action=ping                       -> {ok:true}  (the app switches its share buttons on when this answers)
+//   GET  ?action=client&t=TOKEN             -> the client page snapshot the team published for that project
+//   GET  ?action=vendor&t=TOKEN&i=ITEM      -> one vendor's booking details
+//   POST ?action=vconfirm  {t,i,note}       -> vendor confirms; the line is marked booked + confirmed
+//   POST ?action=w9 (multipart t,i,file)    -> vendor uploads a W-9 into the project's private files
+// Team only (signed-in member):
+//   GET  ?action=tt-events                  -> Ticket Tailor events with tickets sold and money taken
+// Scheduled (header x-desk-key = DIGEST_KEY):
+//   POST ?action=digest                     -> emails each member their My Day
+// Secrets: APP_URL, DIGEST_KEY, RESEND_API_KEY, MAIL_FROM (e.g. "SING Desk <desk@singentertainment.net>"), TT_API_KEY
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const APP = Deno.env.get("APP_URL") ?? "https://desk.singentertainment.net";
+const db = createClient(URL_, SRK, { auth: { persistSession: false } });
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+class Fail extends Error { constructor(m: string, public code = 400) { super(m); } }
+const okTok = (t: unknown) => typeof t === "string" && /^[A-Za-z0-9_-]{24,64}$/.test(t);
+
+async function member(req: Request) {
+  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
+  const { data } = await db.auth.getUser(jwt);
+  const email = data?.user?.email?.toLowerCase();
+  if (!email) throw new Fail("Sign in first", 401);
+  const { data: m } = await db.from("members").select("member_id,active").eq("email", email).maybeSingle();
+  if (!m?.active) throw new Fail("Not a SING Desk member", 403);
+  return m.member_id as string;
+}
+// find the project whose share (client) or vshare (vendor) token matches; tokens are compared in full
+async function byToken(field: "share" | "vshare", t: string) {
+  const { data, error } = await db.from("docs").select("id,data,rev").eq("kind", "event").eq("deleted", false).eq(`data->${field}->>token`, t).limit(1);
+  if (error) throw new Fail("Lookup failed", 500);
+  if (!data?.length) throw new Fail("This link is not valid any more. Ask SING for a new one.", 404);
+  return data[0] as { id: string; data: any; rev: number };
+}
+// write a changed project back the same way the app does: next revision + history row
+async function saveEvent(row: { id: string; data: any; rev: number }, who: string) {
+  const { data, error } = await db.from("docs").update({ data: row.data, rev: row.rev + 1, updated_at: new Date().toISOString(), updated_by: who })
+    .eq("kind", "event").eq("id", row.id).eq("rev", row.rev).select("rev");
+  if (error || !data?.length) throw new Fail("Someone was editing at the same moment. Please try again.", 409);
+  await db.from("doc_history").insert({ kind: "event", id: row.id, rev: row.rev + 1, data: row.data, deleted: false, changed_by: who });
+}
+const iso = () => new Date().toISOString();
+
+async function client(u: URL) {
+  const t = u.searchParams.get("t"); if (!okTok(t)) throw new Fail("Not a valid link", 404);
+  const r = await byToken("share", t!); return json({ ok: true, view: r.data.share.view ?? null });
+}
+async function vendor(u: URL) {
+  const t = u.searchParams.get("t"), i = u.searchParams.get("i") ?? ""; if (!okTok(t)) throw new Fail("Not a valid link", 404);
+  const r = await byToken("vshare", t!), v = r.data.vshare.items?.[i]; if (!v) throw new Fail("This link is not valid any more. Ask SING for a new one.", 404);
+  const it = (r.data.items ?? []).find((x: any) => x.id === i);
+  return json({ ok: true, view: { ...v, confirmed: it?.vconf?.at ?? null, w9: !!it?.w9file } });
+}
+async function vconfirm(req: Request) {
+  const b = await req.json().catch(() => ({})); if (!okTok(b.t)) throw new Fail("Not a valid link", 404);
+  for (let k = 0; k < 3; k++) {
+    const r = await byToken("vshare", b.t), it = (r.data.items ?? []).find((x: any) => x.id === b.i);
+    if (!it || !r.data.vshare.items?.[b.i]) throw new Fail("This link is not valid any more.", 404);
+    it.vconf = { at: iso(), note: String(b.note ?? "").slice(0, 500) };
+    if (it.status !== "booked") it.status = "booked";
+    try { await saveEvent(r, "vendor:" + (r.data.vshare.items[b.i].name ?? "")); return json({ ok: true }); } catch (e) { if (!(e instanceof Fail) || e.code !== 409) throw e; }
+  }
+  throw new Fail("Please try again in a moment.", 409);
+}
+async function w9(req: Request) {
+  const f = await req.formData(), t = String(f.get("t") ?? ""), i = String(f.get("i") ?? ""), file = f.get("file");
+  if (!okTok(t)) throw new Fail("Not a valid link", 404);
+  if (!(file instanceof File) || file.size > 15 * 1024 * 1024) throw new Fail("Choose a PDF or photo under 15 MB.");
+  if (!/pdf|image\//.test(file.type)) throw new Fail("The W-9 must be a PDF or a photo.");
+  const r0 = await byToken("vshare", t), v = r0.data.vshare.items?.[i]; if (!v) throw new Fail("This link is not valid any more.", 404);
+  const path = `events/${r0.id}/w9-${crypto.randomUUID().slice(0, 8)}-${file.name.replace(/[^\w.\- ]+/g, "_").slice(-60)}`;
+  const up = await db.storage.from("files").upload(path, file, { contentType: file.type, upsert: false });
+  if (up.error) throw new Fail("Upload failed. Please try again.", 500);
+  for (let k = 0; k < 3; k++) {
+    const r = await byToken("vshare", t), it = (r.data.items ?? []).find((x: any) => x.id === i);
+    if (it) it.w9file = path;
+    (r.data.files ??= []).unshift({ id: crypto.randomUUID().slice(0, 8), name: `W-9 · ${v.name ?? ""}`, path, size: file.size, kind: "W-9 / 1099", by: "", at: iso().slice(0, 10) });
+    try {
+      await saveEvent(r, "vendor:" + (v.name ?? ""));
+      if (it?.vendor) { // mark the contact's W-9 as received
+        const { data: vd } = await db.from("docs").select("data,rev").eq("kind", "vendor").eq("id", it.vendor).maybeSingle();
+        if (vd && !vd.data.w9) { vd.data.w9 = true; await db.from("docs").update({ data: vd.data, rev: vd.rev + 1, updated_at: iso(), updated_by: "vendor" }).eq("kind", "vendor").eq("id", it.vendor).eq("rev", vd.rev);
+          await db.from("doc_history").insert({ kind: "vendor", id: it.vendor, rev: vd.rev + 1, data: vd.data, deleted: false, changed_by: "vendor" }); }
+      }
+      return json({ ok: true });
+    } catch (e) { if (!(e instanceof Fail) || e.code !== 409) throw e; }
+  }
+  throw new Fail("Please try again in a moment.", 409);
+}
+
+// Ticket Tailor: events + tickets sold + money taken (orders total minus refunds), in dollars
+async function tt(req: Request) {
+  await member(req);
+  const key = Deno.env.get("TT_API_KEY"); if (!key) throw new Fail("Ticket Tailor is not connected yet.", 409);
+  const H = { Authorization: "Basic " + btoa(key + ":"), Accept: "application/json" };
+  const all = async (path: string) => { const out: any[] = []; let after = "";
+    for (let p = 0; p < 50; p++) { const r = await fetch(`https://api.tickettailor.com/v1/${path}${path.includes("?") ? "&" : "?"}limit=100${after ? "&starting_after=" + after : ""}`, { headers: H });
+      if (!r.ok) throw new Fail("Ticket Tailor: " + r.status, 502); const j = await r.json(); out.push(...(j.data ?? [])); if ((j.data ?? []).length < 100) break; after = j.data[j.data.length - 1].id; }
+    return out; };
+  const evs = (await all("events")).filter((e: any) => new Date(e.start?.iso ?? e.start?.date ?? 0).getTime() > Date.now() - 120 * 864e5);
+  const res = [];
+  for (const e of evs) {
+    const orders = await all(`orders?event_id=${e.id}`), good = orders.filter((o: any) => o.status === "completed");
+    const cents = good.reduce((a: number, o: any) => a + (o.total ?? 0) - (o.refund_amount ?? 0), 0);
+    const tix = good.reduce((a: number, o: any) => a + (o.issued_tickets ?? []).filter((x: any) => x.status !== "voided").length, 0);
+    res.push({ id: e.id, name: e.name, date: (e.start?.date ?? "").slice(0, 10), sold: tix || e.total_issued_tickets || 0, money: Math.round(cents) / 100, currency: e.currency ?? "usd", url: e.url ?? "" });
+  }
+  return json({ ok: true, at: iso(), events: res });
+}
+
+// Morning email: each member's overdue + today + this week, from the snapshot the app keeps in settings doc "digest"
+async function digest(req: Request) {
+  if (!Deno.env.get("DIGEST_KEY") || req.headers.get("x-desk-key") !== Deno.env.get("DIGEST_KEY")) throw new Fail("Forbidden", 403);
+  const RK = Deno.env.get("RESEND_API_KEY"), FROM = Deno.env.get("MAIL_FROM") ?? "SING Desk <desk@singentertainment.net>";
+  if (!RK) throw new Fail("Email is not connected yet (RESEND_API_KEY).", 409);
+  const { data: s } = await db.from("docs").select("data").eq("kind", "settings").eq("id", "digest").maybeSingle();
+  const snap = s?.data?.v ?? s?.data ?? {}, today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const wk = new Date(Date.parse(today + "T12:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
+  const { data: ms } = await db.from("members").select("email,member_id,name").eq("active", true);
+  const e = (x: string) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+  let sent = 0;
+  for (const m of ms ?? []) {
+    const list: any[] = (snap.members?.[m.member_id] ?? []).filter((t: any) => t.due < wk);
+    const late = list.filter((t) => t.due < today), now = list.filter((t) => t.due === today), soon = list.filter((t) => t.due > today);
+    const shows = (snap.shows ?? []).filter((x: any) => x.date >= today && x.date < wk);
+    if (!list.length && !shows.length) continue;
+    const sec = (h: string, l: any[], c = "#06142b") => l.length ? `<h3 style="margin:22px 0 6px;font:600 15px Arial;color:${c}">${h} · ${l.length}</h3>` + l.map((t) => `<div style="padding:8px 0;border-top:1px solid #e6eaf0;font:14px Arial;color:#06142b">${e(t.t)}<br><span style="color:#56657b;font-size:12px">${e(t.ev)}${t.due !== today ? " · " + e(t.due) : ""}</span></div>`).join("") : "";
+    const html = `<div style="max-width:560px;margin:auto;padding:24px;background:#fff"><img src="${APP}/icons/email-logo.png" alt="SING" height="36"><h2 style="font:700 22px Arial;color:#06142b;margin:18px 0 4px">Good morning, ${e(m.name)}</h2><p style="font:14px Arial;color:#56657b;margin:0">Here is your day.</p>
+      ${shows.map((x: any) => `<div style="margin-top:14px;background:#06142b;color:#fff;border-radius:12px;padding:12px 16px;font:14px Arial"><b>${e(x.name)}</b> · ${e(x.date)}</div>`).join("")}
+      ${sec("Overdue", late, "#b3261e")}${sec("Today", now)}${sec("This week", soon)}
+      <p style="margin-top:26px"><a href="${APP}/#today" style="background:#f4cd5e;color:#06142b;text-decoration:none;font:600 14px Arial;padding:11px 18px;border-radius:10px">Open My Day</a></p></div>`;
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RK, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [m.email], subject: `My Day: ${late.length ? late.length + " overdue, " : ""}${now.length} today`, html }) });
+    if (r.ok) sent++;
+  }
+  return json({ ok: true, sent });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  const u = new URL(req.url), a = u.searchParams.get("action");
+  try {
+    if (a === "ping") return json({ ok: true, v: 1, tt: !!Deno.env.get("TT_API_KEY"), mail: !!Deno.env.get("RESEND_API_KEY") });
+    if (a === "client" && req.method === "GET") return await client(u);
+    if (a === "vendor" && req.method === "GET") return await vendor(u);
+    if (a === "vconfirm" && req.method === "POST") return await vconfirm(req);
+    if (a === "w9" && req.method === "POST") return await w9(req);
+    if (a === "tt-events") return await tt(req);
+    if (a === "digest" && req.method === "POST") return await digest(req);
+    return json({ ok: false, error: "Unknown action" }, 404);
+  } catch (e) {
+    const f = e instanceof Fail ? e : new Fail("Something went wrong", 500);
+    if (!(e instanceof Fail)) console.error(e);
+    return json({ ok: false, error: f.message }, f.code);
+  }
+});

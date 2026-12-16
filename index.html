@@ -508,6 +508,28 @@ body.dropping::after{content:'Drop to add to this project\2019s files';position:
 .ptop .stages::-webkit-scrollbar{display:none}.ptop .stages button{flex:none;background:#fff;border:1px solid var(--line2);border-radius:999px;height:34px;padding:0 14px;white-space:nowrap}.ptop .stages button.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:none}
 .pmoney{display:none!important}}
 .md-note{font-size:13px;color:var(--mut);margin:0 0 4px}.md-free .ag{cursor:default}.ag-empty a{color:var(--navy);font-weight:600}
+.roles{margin-bottom:16px}.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sd-btn{text-decoration:none;display:inline-flex;align-items:center;font-weight:600;padding:0 14px!important}.sd-btn.hot{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--navy)!important}
+.sd .crumb{display:inline-block;margin-bottom:12px;color:var(--mut);text-decoration:none;font-size:14px}
+.sd-hero{background:var(--navy);color:#fff;border-radius:20px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;margin-bottom:16px}
+.sd-hero h1{color:#fff;margin:8px 0 2px;font-size:26px}.sd-hero p{margin:0;color:#c9d3e3}.sd-addr{display:inline-block;margin-top:8px;color:var(--gold);text-decoration:none;font-size:14px}.sd-warn{color:#ffb4a8!important;margin-top:8px!important}
+.sd-now{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;display:grid;gap:2px;align-content:start}.sd-now small{color:var(--gold);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}.sd-now b{font-size:19px}.sd-now>span{color:#c9d3e3;font-size:13px}
+.sd-next{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);font-size:14px}.sd-next small{color:#c9d3e3;font-weight:600;margin-right:4px}
+.sd-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}.sd-side{display:grid;gap:16px}
+.sd-edit{margin-left:auto;color:var(--navy);font-weight:600;text-decoration:none}
+.sd-r{display:grid;grid-template-columns:20px 74px minmax(0,1fr);gap:10px;align-items:start;padding:11px 0;border-top:1px solid #edf0f5;margin:0;font-weight:400;cursor:pointer}.sd-r:first-of-type{border-top:0}
+.sd-r input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--navy)}.sd-r time{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.sd-r.now{background:#fff6dc;margin:0 -12px;padding:11px 12px;border-radius:10px;border-top-color:transparent}.sd-r.done .ag-t b,.sd-r.done time{color:#8794a8;text-decoration:line-through}
+.sd-v{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #edf0f5}.sd-v:first-of-type{border-top:0}.sd-v .ag-t{flex:1}.sd-v.here .ag-t b{color:var(--grn)}
+.ag-t em.ok{color:var(--grn);font-style:normal;font-weight:600}
+.sd-ib{width:36px;height:36px;min-height:0;border-radius:50%;border:1px solid var(--line2);background:#fff;display:grid;place-items:center;padding:0;flex:none;text-decoration:none;color:var(--navy)}
+.sd-ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.sd-ib.wa{color:#128c4a}
+@media(max-width:860px){.sd-hero,.sd-cols{grid-template-columns:minmax(0,1fr)}.sd-hero{padding:18px}}
+.askl{max-width:560px}.ask-r{display:flex;gap:8px;align-items:center;padding:11px 0;border-top:1px solid #edf0f5}.ask-r .ag-t{flex:1}.ask-r em{color:var(--amb);font-style:normal}.ask-r .wa{color:#0f7a40;border-color:#b9dfc8}
+.askbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff6dc;border:1px solid #f1dfa6;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.shr{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px 16px;margin:12px 0 16px}
+.shr>div:first-child,.shr.off{display:grid;gap:2px}.shr b{font-size:14.5px}.shr span{font-size:13px;color:var(--mut)}.shr.off{background:#f5f7fb;border-style:dashed}
+.shr .pill-sel{max-width:280px}
 </style>
 
 <div class="app">
@@ -858,10 +880,10 @@ const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u||'');
 const host=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /dropbox/.test(h)?'Dropbox':/drive\.google|docs\.google/.test(h)?'Google Drive':/wetransfer|we\.tl/.test(h)?'WeTransfer':/youtu/.test(h)?'YouTube':/vimeo/.test(h)?'Vimeo':h}catch(e){return''}};
 const numIn=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?0:n},moneyIn=x=>x||x===0&&x!==''?'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2}):'';
 const ownSel=(attrs,val,label='Unassigned')=>`<select class="own" ${attrs} aria-label="Who is handling this"><option value="">${label}</option>${(D.team||[]).map(m=>`<option value="${m.id}" ${m.id==val?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
-function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(i.owner==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
+function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(itemOwner(e,i)==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
  (D.tasks||[]).forEach(g=>{if(g.owner==mid&&!g.done)tasks.push({g,x:{t:g.t,due:dt(g.date),state:dt(g.date)<TODAY?'late':'later'}})});tasks.sort((a,b)=>a.x.due-b.x.due);return{items,tasks}}
 const NAV=[['today','My Day'],['events','Projects'],['calendar','Calendar'],['money','Money'],['inbox','Inbox'],['venues','Directory']];
-function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')))||(k=='venues'&&r.startsWith('contacts'));
+function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')||r.startsWith('show-')))||(k=='venues'&&r.startsWith('contacts'));
  document.getElementById('topnav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}${k=='inbox'&&unread?`<b>${unread}</b>`:''}</a>`).join('');
  const more=['money','venues','contacts','templates','team','settings','new'].some(k=>r.startsWith(k));
  const T=([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${k=='inbox'&&unread?`<i>${unread}</i>`:''}</span><span>${l}</span></a>`;
@@ -904,12 +926,20 @@ const PLAN=[
 {id:'conf',t:'Confirm every vendor: arrival time, day-of contact, parking',L:3},
 {id:'payv',t:'Pay every vendor in full',L:-3,auto:e=>{const f=fin(e);return f.cost>0&&f.owe<=0}},
 {id:'wrap',t:'Wrap-up: photos and video to the client, thank-yous, close the sheet',L:-10}];
+/* who does what: every task gets an owner by its kind. Order: assigned by hand > project People role > company default (Settings) */
+const ROLES=[['money','Contract, payments and W-9s','ilan'],['venue','Venue, walkthrough and headcount','ilan'],['prod','Production and vendors','moshe'],['talent','Run of show, talent and security','chaim'],['mkt','Marketing, photo and video','eli']];
+const TCAT={contract:'money',venue:'venue',build:'prod',ask:'prod',prod:'prod',food:'prod',photo:'mkt',promo:'mkt',w9:'money',half:'money',walk:'venue',vidc:'mkt',ros:'talent',sec:'talent',sched:'prod',vid:'mkt',count:'venue',bal:'money',payv:'money',conf:'prod',wrap:'mkt'};
+const RKW={money:/money|contract|pay|financ|w-?9/i,venue:/venue/i,prod:/production|vendor/i,talent:/talent|run of show|security/i,mkt:/market|photo|video|promo/i};
+const catOfTask=(id,t)=>TCAT[id]||(/pay|invoice|deposit|contract|w-?9|1099|\$/i.test(t)?'money':/venue|walkthrough|headcount/i.test(t)?'venue':/photo|video|promo|flyer|\bads?\b|social|ticket/i.test(t)?'mkt':/run of show|singer|talent|rehears|security|\bmc\b/i.test(t)?'talent':'prod');
+function roleOwner(e,cat){const c=cfg();if(c.autoAssign===false)return'';const t=(e.team||[]).find(x=>x.resp&&RKW[cat]&&RKW[cat].test(x.resp));if(t)return t.m;
+ const r=(c.roles||{})[cat],d=r!==undefined?r:(ROLES.find(x=>x[0]==cat)||[])[2]||'';return(D.team||[]).some(m=>m.id==d)?d:''}
+const itemOwner=(e,i)=>i.owner||roleOwner(e,i.svc=='Venue'?'venue':'prod');
 function plan(e){const ev=dt(e.date);let cr=dt(e.created||(SEED.events.find(x=>x.id==e.id)||{}).created||iso(TODAY));if(cr>ev)cr=ev;
  const span=Math.round((ev-cr)/DAY),td=e.tdone||[];
  const list=PLAN.filter(p=>!p.types||p.types.includes(e.type)).map(p=>{const done=p.step!=null?e.steps.includes(p.step):p.auto?p.auto(e):td.includes(p.id);if(done===null)return null;
   const lead=p.L<0?p.L:p.L<=14?Math.min(p.L,span):Math.min(span,14+(p.L-14)*Math.min(1,Math.max(0,span-14)/(MAXL-14)));
-  return{...p,done:!!done,due:norm(ev-Math.round(lead)*DAY),owner:(e.towners||{})[p.id]||''}}).filter(Boolean)
-  .concat((e.custom||[]).map(c=>({id:c.id,t:c.t,due:dt(c.date),done:td.includes(c.id),custom:true,owner:(e.towners||{})[c.id]||''})));
+  const own=(e.towners||{})[p.id];return{...p,done:!!done,due:norm(ev-Math.round(lead)*DAY),owner:own||roleOwner(e,catOfTask(p.id,p.t)),autoOwn:!own}}).filter(Boolean)
+  .concat((e.custom||[]).map(c=>({id:c.id,t:c.t,due:dt(c.date),done:td.includes(c.id),custom:true,owner:(e.towners||{})[c.id]||roleOwner(e,catOfTask(c.id,c.t)),autoOwn:!(e.towners||{})[c.id]})));
  list.forEach(x=>x.state=x.done?'done':x.due<TODAY?'late':x.due<TODAY+7*DAY?'soon':'later');
  return{list:list.sort((a,b)=>a.due-b.due),cr,ev}}
 function nextLine(e){const p=plan(e).list.filter(x=>!x.done);if(!p.length)return'';const late=p.filter(x=>x.state=='late').length,n=p[0];
@@ -972,9 +1002,10 @@ function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date
 /* availability requests (the Ask button) */
 function ask(e,i){const w=who(i);if(!w)return false;const v={...evars(e),vendor:nameOf(i),service:i.svc},t=cfg().tpl.ask,to=mailOf(i),su=fill(t.su,v);
  compose(to,su,fill(t.body,v));i.status='requested';i.asked=iso(TODAY);delete i.rem;logMail(e,'ask',to,su);return true}
-function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed');
- document.getElementById('layer').innerHTML=`<div class="modal" data-close><div><h2>Ask every chosen vendor</h2><p class="mut">Each button opens one email in Gmail from ${esc(cfg().mailbox)}. Press Send in Gmail, then come back for the next.</p>
- ${l.map(i=>`<div class="chk"><span style="flex:1"><b>${esc(i.svc)}</b> · ${esc(who(i)?who(i).name:'')}<br><span class="sm mut">${esc(mailOf(i)||'No email on file')}</span></span><button class="sm pri" data-askone="${i.id}">Open email</button></div>`).join('')||'<p class="mut">No vendors waiting to be asked. Choose a vendor on an item first.</p>'}
+function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed'),done=e.items.filter(i=>i.vendor&&i.status=='requested'&&i.asked==iso(TODAY));
+ document.getElementById('layer').innerHTML=`<div class="modal" data-close><div class="askl"><h2>Send booking requests</h2><p class="mut">One tap per vendor: email opens in Gmail from ${esc(cfg().mailbox)}, WhatsApp opens the chat with the message written. Send it, then come back for the next.</p>
+ ${l.map(i=>{const m=mailOf(i),ph=waNum(phoneOf(i));return`<div class="ask-r"><div class="ag-t"><b>${esc(who(i)?who(i).name:'')}</b><span>${esc(i.svc)}${!m&&!ph?' · <em>no email or phone on file</em>':''}</span></div>${m?`<button class="sm" data-askone="${i.id}">Email</button>`:''}${ph?`<button class="sm wa" data-wa="${i.id}" data-wakeep="1">WhatsApp</button>`:''}</div>`}).join('')||'<p class="ag-empty">Nobody left to ask. Pick a vendor on an item first.</p>'}
+ ${done.length?`<p class="md-note" style="margin-top:12px">Asked today: ${done.map(i=>esc(who(i)?who(i).name:i.svc)).join(', ')}</p>`:''}
  <div class="row" style="margin-top:16px"><button data-close>Done</button></div></div></div>`}
 
 /* invoices: kept on the event (e.invoices); payments in e.pay can point at one with p.inv */
@@ -1142,7 +1173,7 @@ function moneyView(){const L=D.events.slice().sort((a,b)=>a.date.localeCompare(b
 function plTab(e,f){const items=e.items.filter(i=>i.fee||icost(i)||paidTo(e,i)),ins=e.pay.filter(p=>p.dir=='in'),outs=e.pay.filter(p=>p.dir=='out'),pi=S.payItem,mg=f.price?Math.round(f.profit/f.price*100):0;
  const nm=i=>who(i)?who(i).name:i.vname||'';
  return`<div class="money"><div><small>${TIX(e)?'Revenue so far':'Contract value'}</small><span class="num">${$(f.price)}</span></div><div><small>Total cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${mg}%</small><span class="num" style="color:${f.profit<0?'var(--red)':'var(--grn)'}">${$(f.profit)}</span></div><div><small>Deposits received</small><span class="num">${$(f.dep)}</span></div><div><small>Money in</small><span class="num">${$(f.inn)}</span></div><div><small>Money out</small><span class="num">${$(f.out)}</span></div><div><small>${TIX(e)?'Cash position':'Client still owes'}</small><span class="num" style="color:${TIX(e)?(f.cash<0?'var(--red)':'inherit'):'var(--red)'}">${$(TIX(e)?f.cash:f.due)}</span></div><div><small>We still owe vendors</small><span class="num" style="color:var(--amb)">${$(f.owe)}</span></div></div>
- <div class="panel" style="margin-bottom:20px"><div class="cfrow" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div><label for="m-model">How we earn on this</label><select id="m-model" data-emodel><option value="client" ${TIX(e)?'':'selected'}>Client pays us a contract</option><option value="ticketed" ${TIX(e)?'selected':''}>We produce it: tickets and sponsors</option></select></div>
+ ${TIX(e)?ttPanel(e):''} <div class="panel" style="margin-bottom:20px"><div class="cfrow" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div><label for="m-model">How we earn on this</label><select id="m-model" data-emodel><option value="client" ${TIX(e)?'':'selected'}>Client pays us a contract</option><option value="ticketed" ${TIX(e)?'selected':''}>We produce it: tickets and sponsors</option></select></div>
  <div><label for="m-contract">${TIX(e)?'Revenue target':'Contract total'}</label><input id="m-contract" type="number" data-econtract value="${e.contract||''}" placeholder="${TIX(e)?'optional':'= client prices '+$(f.lines)}"></div>${TIX(e)?`<div><label for="m-tix">Tickets sold</label><input id="m-tix" type="number" data-etix value="${e.tixSold||''}" placeholder="0"></div>`:''}<div><label>Break-even</label><div class="num" style="padding:10px 0">${f.inn>=f.cost?'Covered':$(f.cost-f.inn)+' to go'}</div></div></div></div>
  <h2 style="margin-bottom:10px">Who we pay</h2><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Vendor</th><th class="n">Cost</th><th class="n">Client</th><th class="n">Paid</th><th class="n">Left</th><th>Status</th><th></th></tr></thead><tbody>
  ${items.map(i=>{const c=icost(i),p=paidTo(e,i),st=payState(e,i);return`<tr><td data-l="Item"><b>${esc(i.svc)}</b>${i.note?`<div class="sm mut">${esc(i.note)}</div>`:''}</td><td data-l="Vendor">${esc(nm(i))||'<span class="unk">Not chosen</span>'}</td><td data-l="Cost" class="n">${i.fee?'—':$(c)}${!i.fee&&!i.cost&&i.est?' <span class="sm mut">est.</span>':''}</td><td data-l="Client" class="n">${$(sell(e,i))}</td><td data-l="Paid" class="n">${p?$(p):'—'}</td><td data-l="Left" class="n">${i.fee?'—':c-p>.5?$(c-p):'—'}</td><td data-l="Status"><span class="stamp ${st[1]}">${st[0]}</span></td><td data-l="">${i.fee||c-p<=.5&&c?'':`<button class="sm" data-payitem="${i.id}">Pay…</button>`}</td></tr>
@@ -1291,14 +1322,14 @@ function myDay() {
   const shows = D.events.filter(e => { const d = dt(e.date); return d >= TODAY && d < TODAY + 14 * DAY; }).sort((a, b) => dt(a.date) - dt(b.date));
   const chase = mine ? workOf(me).items.filter(({e}) => dt(e.date) >= TODAY && dt(e.date) < TODAY + 45 * DAY) : [];
   const hr = new Date().getHours(), hi = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (M0 && mine ? ', ' + esc(M0.name) : '');
-  const row = t => { const c = t.kind == 'g' ? '#56657b' : evCol(t.e), when = t.due < TODAY ? `<em>${Math.round((TODAY - t.due) / DAY)}d late</em>` : t.due == TODAY ? '' : fmtD(iso(t.due)).dow + ' ' + fmtS(t.due);
+  const row = t => { const c = t.kind == 'g' ? '#56657b' : evCol(t.e), when = t.due < TODAY ? `<em>${Math.round((TODAY - t.due) / DAY)}d late</em>` : t.due == TODAY ? '' : fmtS(t.due);
     return t.kind == 'g' ? `<label class="ag"><input type="checkbox" data-gtask="${t.g.id}"><div class="ag-t"><b>${esc(t.g.t)}</b><span><i style="--c:${c}"></i>General${when ? ' · ' + when : ''}</span></div>${mine ? '' : ownSel(`data-gown="${t.g.id}"`, t.g.owner)}</label>`
       : `<label class="ag"><input type="checkbox" data-task="${t.x.id}" data-ev="${t.e.id}" ${t.x.auto ? 'disabled' : ''}><div class="ag-t"><b>${esc(t.x.t)}</b><span><i style="--c:${c}"></i><a href="#ev-${t.e.id}">${esc(t.e.name)}</a>${when ? ' · ' + when : ''}${t.x.auto ? ' · ticks itself' : ''}</span></div>${mine ? '' : ownSel(`data-town="${t.x.id}" data-ev="${t.e.id}"`, t.x.owner)}</label>`; };
   const sec = (title, list, empty, cls) => list.length || empty ? `<section class="card md-sec ${cls || ''}"><div class="md-st"><h3>${title}</h3>${list.length ? `<span>${list.length}</span>` : ''}</div>${list.map(row).join('') || `<p class="ag-empty">${empty}</p>`}</section>` : '';
   return `<div class="md"><div class="md-h"><div><small>${fmtD(iso(TODAY)).full}</small><h1>${hi}</h1></div>
    <div class="seg"><button class="${mine ? 'on' : ''}" data-dayall="0">My tasks</button><button class="${mine ? '' : 'on'}" data-dayall="1">Everyone</button></div></div>
    <div class="md-sum"><div class="${late.length ? 'bad' : ''}"><b>${late.length}</b><span>Overdue</span></div><div><b>${today.length}</b><span>Today</span></div><div><b>${soon.length}</b><span>This week</span></div>${mine ? `<div><b>${chase.length}</b><span>Vendors to chase</span></div>` : `<div><b>${shows.length}</b><span>Shows in 2 weeks</span></div>`}</div>
-   ${shows.length ? `<div class="md-shows">${shows.map(e => { const n = Math.round((dt(e.date) - TODAY) / DAY); return `<a class="md-show" href="#ev-${e.id}"><span class="ag-tag">${n == 0 ? 'Today' : n == 1 ? 'Tomorrow' : 'In ' + n + ' days'}</span><b>${esc(e.name)}</b><span>${fmtD(e.date).dow}, ${fmtD(e.date).mon} ${fmtD(e.date).day}${V(e.venue) ? ' · ' + esc(V(e.venue).name) : ''}</span></a>`; }).join('')}</div>` : ''}
+   ${shows.length ? `<div class="md-shows">${shows.map(e => { const n = Math.round((dt(e.date) - TODAY) / DAY); return `<a class="md-show" href="#${n <= 1 ? 'show' : 'ev'}-${e.id}"><span class="ag-tag">${n == 0 ? 'Today' : n == 1 ? 'Tomorrow' : 'In ' + n + ' days'}</span><b>${esc(e.name)}</b><span>${fmtD(e.date).dow}, ${fmtD(e.date).mon} ${fmtD(e.date).day}${V(e.venue) ? ' · ' + esc(V(e.venue).name) : ''}</span></a>`; }).join('')}</div>` : ''}
    <form id="mdform" class="md-add"><input id="md-text" placeholder="Add a task for today…" aria-label="New task for today" required><button class="pri" type="submit">Add</button></form>
    <div class="md-cols"><div>${sec('Overdue', late, '', 'late')}${sec('Today', today, late.length ? 'Nothing else due today.' : 'Nothing due today. Nice.')}${sec('This week', soon, '')}${free.length ? `<section class="card md-sec md-free"><div class="md-st"><h3>Nobody assigned yet</h3><span>${free.length}</span></div><p class="md-note">Due this week with no one on them. Pick a name to hand one out, or take it yourself.</p>${free.slice(0, 8).map(t => { const c = t.kind == 'g' ? '#56657b' : evCol(t.e), when = t.due < TODAY ? `<em>${Math.round((TODAY - t.due) / DAY)}d late</em>` : t.due == TODAY ? 'today' : fmtD(iso(t.due)).dow;
       return `<div class="ag"><div class="ag-t"><b>${esc(t.kind == 'g' ? t.g.t : t.x.t)}</b><span><i style="--c:${c}"></i>${t.kind == 'g' ? 'General' : `<a href="#ev-${t.e.id}">${esc(t.e.name)}</a>`} · ${when}</span></div>${t.kind == 'g' ? ownSel(`data-gown="${t.g.id}"`, '', 'Assign') : ownSel(`data-town="${t.x.id}" data-ev="${t.e.id}"`, '', 'Assign')}</div>`; }).join('')}${free.length > 8 ? `<p class="ag-empty"><a href="#" data-dayall="1">See all ${free.length} under Everyone ›</a></p>` : ''}</section>` : ''}</div>
@@ -1323,6 +1354,102 @@ function closeSheet() { const s = document.querySelector('.modal.sheet'); if (!s
   document.addEventListener('touchmove', ev => { if (y0 == null) return; dy = Math.max(0, ev.touches[0].clientY - y0); p.style.transform = `translateY(${dy}px)`; }, {passive: true});
   document.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; if (dy > 70) closeSheet(); else { p.style.transition = 'transform .2s'; p.style.transform = ''; } });
 })();
+
+/* Show-day mode: one phone screen for the day itself. Now / next on the run of show, everyone's number, who has arrived */
+const t12 = t => { if (!t) return ''; const [h, m] = t.split(':'); const H = +h; return (H % 12 || 12) + ':' + m + (H < 12 ? ' AM' : ' PM'); };
+const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function arriveOf(e, i) { const r = (e.ros || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')), n = normN(nameOf(i)), s = normN(i.svc);
+  const hit = r.find(x => { const w = normN((x.who || '') + ' ' + (x.what || '')); return n && w.includes(n) || s && w.includes(s); }) || r.find(x => x.kind == 'Load-in'); return hit ? hit.time : ''; }
+function confirmText(e, i) { const v = V(e.venue), a = arriveOf(e, i);
+  return `Hi ${nameOf(i) || ''}, this is ${(M(meId()) || {}).name || 'SING'} from SING Entertainment. Confirming ${i.svc} for ${e.name} on ${fmtD(e.date).full}${v ? ' at ' + v.name + (v.addr ? ', ' + v.addr : '') : ''}.${a ? ' Please arrive by ' + t12(a) + '.' : ''} ${S.pub ? ' Please confirm here: ' + vendorLink(e, i) : ' Reply here to confirm.'} Thank you!`; }
+function showDay(id) { const e = E(id); if (!e) return '<p class="mut">Project not found.</p>';
+  const r = (e.ros || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')), v = V(e.venue), isToday = dt(e.date) == TODAY, nw = nowHM();
+  const nowI = isToday ? r.reduce((k, x, j) => x.time && x.time <= nw ? j : k, -1) : -1, nxt = r[nowI + 1], ci = e.checkin || {};
+  const booked = e.items.filter(i => i.status == 'booked' && !i.fee && (who(i) || i.vname)), inn = booked.filter(i => ci[i.id]).length;
+  const tasks = plan(e).list.filter(x => !x.done && x.due <= TODAY + DAY), days = Math.round((dt(e.date) - TODAY) / DAY);
+  const call = p => { const d = String(p || '').replace(/[^\d+]/g, ''); return d ? `<a class="sd-ib" href="tel:${esc(d)}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>` : ''; };
+  return `<div class="sd"><a class="crumb" href="#ev-${e.id}">← ${esc(e.name)}</a>
+  <div class="sd-hero"><div><span class="ag-tag">${isToday ? 'Show day' : days > 0 ? 'In ' + days + (days == 1 ? ' day' : ' days') : 'Past show'}</span><h1>${esc(e.name)}</h1><p>${fmtD(e.date).full}</p>
+   ${v ? `<a class="sd-addr" href="https://maps.apple.com/?q=${encodeURIComponent((v.name || '') + ' ' + (v.addr || ''))}" target="_blank" rel="noopener">${esc(v.name)}${v.addr ? ' · ' + esc(v.addr) : ''} ↗</a>` : '<p class="sd-warn">No venue set</p>'}</div>
+   <div class="sd-now">${isToday && nowI >= 0 ? `<small>Now</small><b>${esc(r[nowI].what)}</b><span>since ${t12(r[nowI].time)}</span>` : `<small>${r.length ? 'First' : 'Run of show'}</small><b>${r.length ? esc(r[0].what) : 'Not written yet'}</b><span>${r.length ? t12(r[0].time) : ''}</span>`}
+   ${nxt && nowI >= 0 ? `<div class="sd-next"><small>Next</small> ${t12(nxt.time)} · ${esc(nxt.what)}</div>` : ''}</div></div>
+  <div class="sd-cols"><section class="card md-sec"><div class="md-st"><h3>Run of show</h3><span>${r.length}</span><a class="sm sd-edit" href="#ev-${e.id}">Edit</a></div>
+   ${r.map((x, j) => `<label class="sd-r ${x.done ? 'done' : ''} ${j == nowI ? 'now' : ''}"><input type="checkbox" data-rosdone="${x.id}" ${x.done ? 'checked' : ''}><time>${t12(x.time)}</time><div class="ag-t"><b>${esc(x.what)}</b>${x.who || x.note ? `<span>${esc([x.who, x.note].filter(Boolean).join(' · '))}</span>` : ''}</div></label>`).join('') || '<p class="ag-empty">No run of show yet. Add it on the project\'s Schedule tab.</p>'}</section>
+  <div class="sd-side"><section class="card md-sec"><div class="md-st"><h3>Vendors</h3><span>${inn} of ${booked.length} here</span></div>
+   ${booked.map(i => { const w = who(i), ph = phoneOf(i), a = arriveOf(e, i), here = ci[i.id]; return `<div class="sd-v ${here ? 'here' : ''}"><div class="ag-t"><b>${esc(nameOf(i) || i.svc)}</b><span>${normN(i.svc) == normN(nameOf(i)) ? '' : esc(i.svc)}${a ? (normN(i.svc) == normN(nameOf(i)) ? '' : ' · ') + 'arrive ' + t12(a) : ''}${here ? ' · <em class="ok">here ' + esc(here) + '</em>' : i.vconf ? ' · <em class="ok">confirmed</em>' : ''}${i.w9file ? ' · W-9 in' : ''}</span></div>
+    ${call(ph)}${waNum(ph) ? `<button class="sd-ib wa" data-sdwa="${i.id}" aria-label="WhatsApp ${esc(nameOf(i))}"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19.1z"/></svg></button>` : ''}${S.pub && !here ? `<button class="sd-ib" data-vlink="${i.id}" aria-label="Copy confirm link" title="Copy confirm link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>` : ''}<button class="sm ${here ? '' : 'pri'}" data-checkin="${i.id}">${here ? 'Undo' : 'Arrived'}</button></div>`; }).join('') || '<p class="ag-empty">No booked vendors yet.</p>'}
+   ${booked.some(i => waNum(phoneOf(i))) ? `<p class="md-note" style="margin-top:8px">The WhatsApp button sends a ready confirmation with the date, address and arrival time.</p>` : ''}</section>
+   <section class="card md-sec"><div class="md-st"><h3>Client and venue</h3></div>
+    <div class="sd-v"><div class="ag-t"><b>${esc(e.contact || e.client || 'Client')}</b><span>${esc(e.client || '')}${e.email ? ' · ' + esc(e.email) : ''}</span></div>${call(e.phone)}${e.email ? `<a class="sd-ib" href="mailto:${esc(e.email)}" aria-label="Email">✉</a>` : ''}</div>
+    ${v ? `<div class="sd-v"><div class="ag-t"><b>${esc(v.name)}</b><span>${esc(String(v.ct || '').split(';')[0])}</span></div>${call(String(v.ph || '').split(/[;(]/)[0])}</div>` : ''}</section>
+   ${tasks.length ? `<section class="card md-sec"><div class="md-st"><h3>Still open</h3><span>${tasks.length}</span></div>${tasks.map(x => `<label class="ag"><input type="checkbox" data-task="${x.id}" data-ev="${e.id}" ${x.auto ? 'disabled' : ''}><div class="ag-t"><b>${esc(x.t)}</b><span>${M(x.owner) ? esc(M(x.owner).name) : 'Unassigned'}${x.due < TODAY ? ' · <em>late</em>' : ''}</span></div></label>`).join('')}</section>` : ''}
+  </div></div></div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-checkin],[data-sdwa]'); if (!b) return; const e = E(route().slice(5)); if (!e) return; ev.preventDefault();
+  if (b.dataset.checkin) { const c = e.checkin = e.checkin || {}; if (c[b.dataset.checkin]) delete c[b.dataset.checkin]; else c[b.dataset.checkin] = t12(nowHM()); save(); render(); }
+  else { const i = e.items.find(x => x.id == b.dataset.sdwa); if (i) { whatsapp(phoneOf(i), confirmText(e, i)); logMail(e, 'wa', phoneOf(i), 'Show-day confirmation'); } } });
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.rosdone === undefined) return; const e = E(route().slice(5)); if (!e) return;
+  const x = (e.ros || []).find(r => r.id == t.dataset.rosdone); if (x) { x.done = t.checked; save(); render(); } });
+
+/* Links for people outside the team (client page, vendor confirm) + the morning-email snapshot + Ticket Tailor.
+   They need the `desk` server function; the app pings it and switches these buttons on by itself once it answers. */
+S.pub = null;
+const tok = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const pubUrl = q => location.origin + '/p.html?' + q;
+async function pubPing() { if (!LIVE || !CFG.url) return; try { const r = await fetch(CFG.url + '/functions/v1/desk?action=ping'); const j = await r.json(); if (j && j.ok) { S.pub = j; render(); } } catch (_) {} }
+setTimeout(pubPing, 1500);
+function clientView(e) { const f = fin(e), v = V(e.venue), c = cfg();
+  return {name: e.name, date: fmtD(e.date).full, venue: v ? v.name : '', addr: v ? v.addr || '' : '', guests: e.guests || 0, client: e.contact || e.client || '',
+    total: TIX(e) ? 0 : f.price, paid: f.inn, balance: TIX(e) ? 0 : f.due,
+    invoices: (e.invoices || []).filter(x => !x.void).map(x => ({no: x.no, date: x.date, due: x.due, amt: invTot(x), state: invState(e, x), paid: paidOn(e, x), link: x.qbo && x.qbo.link || ''})).filter(x => x.state != 'draft'),
+    items: e.items.filter(i => !i.fee).map(i => ({svc: i.svc, ok: i.status == 'booked'})),
+    co: {name: c.co.name, email: c.co.email, phone: c.co.phone, pay: c.pay || ''}};
+}
+function vendorView(e, i) { const v = V(e.venue), c = cfg();
+  return {name: nameOf(i) || '', svc: i.svc, event: e.name, date: fmtD(e.date).full, venue: v ? v.name : '', addr: v ? v.addr || '' : '', amount: icost(i) || 0, arrive: t12(arriveOf(e, i)),
+    contact: (M(itemOwner(e, i)) || {}).name || c.co.name, email: c.co.email, phone: c.co.phone || ''};
+}
+function shareClient(e) { e.share = e.share || {token: tok(), at: iso(TODAY)}; e.share.view = clientView(e); save(); return pubUrl('c=' + e.share.token); }
+function vendorLink(e, i) { e.vshare = e.vshare || {token: tok(), items: {}}; e.vshare.items = e.vshare.items || {}; e.vshare.items[i.id] = vendorView(e, i); save(); return pubUrl('v=' + e.vshare.token + '&i=' + i.id); }
+function digestSnap() { const m = {}, add = (k, x) => (m[k] = m[k] || []).push(x), wk = TODAY + 8 * DAY;
+  D.events.forEach(e => plan(e).list.forEach(x => { if (!x.done && x.owner && x.due < wk) add(x.owner, {t: x.t, ev: e.name, due: iso(x.due)}); }));
+  (D.tasks || []).forEach(g => { if (!g.done && g.owner && dt(g.date) < wk) add(g.owner, {t: g.t, ev: 'General', due: g.date}); });
+  return {members: m, shows: D.events.filter(e => dt(e.date) >= TODAY && dt(e.date) < wk).map(e => ({name: e.name, date: e.date}))}; }
+// keep what outsiders see (and the morning email) in step with the desk, checked once a minute
+function pubRefresh() { if (!LIVE || !ME) return; let ch = false;
+  D.events.forEach(e => { if (e.share) { const v = clientView(e); if (JSON.stringify(v) != JSON.stringify(e.share.view)) { e.share.view = v; ch = true; } }
+    if (e.vshare && e.vshare.items) Object.keys(e.vshare.items).forEach(id => { const i = e.items.find(x => x.id == id); if (!i) return; const v = vendorView(e, i); if (JSON.stringify(v) != JSON.stringify(e.vshare.items[id])) { e.vshare.items[id] = v; ch = true; } }); });
+  const d = digestSnap(), g = D.digest || {}; if (JSON.stringify(d) != JSON.stringify({members: g.members, shows: g.shows})) { D.digest = {...d, at: new Date().toISOString()}; ch = true; }
+  if (ch) save(); }
+setInterval(pubRefresh, 60000); setTimeout(pubRefresh, 8000);
+async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg || 'Link copied'); } catch (_) { prompt('Copy this link', t); } }
+function shareBar(e) {
+  if (!S.pub) return `<div class="shr off"><b>Private client link</b><span>Turns on once the server piece is installed. Until then this page is a preview for the team.</span></div>`;
+  const on = !!e.share;
+  return `<div class="shr"><div><b>${on ? 'Client link is live' : 'Share this page with the client'}</b><span>${on ? 'They see what you see here: totals, invoices with a Pay button, what is confirmed. It updates by itself.' : 'Creates a private link only the client has. No sign-in needed.'}</span></div>
+   <div class="row"><button class="sm pri" data-shr="copy">${on ? 'Copy link' : 'Create link'}</button>${on ? `<button class="sm" data-shr="text">Text it</button><button class="sm" data-shr="mail">Email it</button><button class="sm ghost" data-shr="off">Turn off</button>` : ''}</div></div>`; }
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-shr],[data-vlink],[data-ttsync],[data-ttpick]'); if (!b) return; ev.preventDefault();
+  const e = cur() || E(route().replace(/^client-/, '')); if (!e) return; const d = b.dataset;
+  if (d.shr == 'off') { delete e.share; save(); render(); toast('Client link turned off'); return; }
+  if (d.shr) { const u = shareClient(e); render();
+    if (d.shr == 'copy') copyText(u, 'Client link copied');
+    if (d.shr == 'text') location.href = 'sms:' + (e.phone ? String(e.phone).replace(/[^\d+]/g, '') : '') + '?&body=' + encodeURIComponent(`Here is your event page for ${e.name}: ${u}`);
+    if (d.shr == 'mail') compose(e.email || '', 'Your event page: ' + e.name, `Hi ${evars(e).client},\n\nHere is your private page for ${e.name}. It shows what is confirmed, your invoices and how to pay:\n${u}\n\nThank you,\n${cfg().co.name}`);
+    return; }
+  if (d.vlink) { const i = e.items.find(x => x.id == d.vlink); if (i) copyText(vendorLink(e, i), 'Confirm link copied: send it to ' + (nameOf(i) || 'the vendor')); return; }
+  if (d.ttsync !== undefined) { ttSync(e); return; }
+  if (d.ttpick !== undefined) { e.tt = d.ttpick; render(); ttSync(e); } });
+document.addEventListener('change', ev => { if (ev.target.id != 'tt-pick') return; const e = cur(); if (!e) return; e.tt = ev.target.value; save(); if (e.tt) ttSync(e); else render(); });
+async function ttList() { const s = (await SB.auth.getSession()).data.session; const r = await fetch(CFG.url + '/functions/v1/desk?action=tt-events', {headers: {Authorization: 'Bearer ' + (s ? s.access_token : ''), apikey: CFG.key}});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Ticket Tailor did not answer'); S.ttEvents = j.events; S.ttAt = j.at; return j.events; }
+async function ttSync(e) { try { setStatus('Syncing tickets…', 'busy'); const l = await ttList(), x = e.tt && l.find(v => v.id == e.tt);
+    if (x) { e.tixSold = x.sold; e.pay = e.pay || []; let p = e.pay.find(q => q.id == 'tt-' + x.id); if (!p) { p = {id: 'tt-' + x.id, dir: 'in', who: 'Ticket Tailor', cat: 'Tickets', method: 'Card'}; e.pay.push(p); }
+      Object.assign(p, {amt: x.money, memo: `Ticket Tailor: ${x.sold} tickets (synced ${fmtS(TODAY)})`, date: iso(TODAY)}); e.ttAt = new Date().toISOString(); save(); toast(`${x.sold} tickets · ${$(x.money)} from Ticket Tailor`); }
+    setStatus('Saved', 'ok'); render(); } catch (err) { setStatus('Sync failed', 'err'); toast(err.message); } }
+function ttPanel(e) { if (!S.pub || !S.pub.tt) return `<div class="shr off"><b>Ticket Tailor</b><span>${S.pub ? 'Add the Ticket Tailor API key on the server to pull ticket sales in here.' : 'Ticket sales sync turns on once the server piece is installed.'}</span></div>`;
+  const l = S.ttEvents || [];
+  return `<div class="shr"><div><b>Ticket Tailor</b><span>${e.tt ? `${e.tixSold || 0} tickets sold${e.ttAt ? ' · synced ' + new Date(e.ttAt).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''}. Sales count as money in.` : 'Link this show to its Ticket Tailor event to pull in ticket sales.'}</span></div>
+   <div class="row">${l.length ? `<select id="tt-pick" class="pill-sel" aria-label="Ticket Tailor event"><option value="">Pick the event…</option>${l.map(x => `<option value="${x.id}" ${x.id == e.tt ? 'selected' : ''}>${esc(x.name)} · ${esc(x.date)}</option>`).join('')}</select>` : ''}<button class="sm ${e.tt ? 'pri' : ''}" data-ttsync>${e.tt ? 'Sync now' : l.length ? 'Refresh list' : 'Load events'}</button></div></div>`; }
 /*@feat-end*/
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1395,13 +1522,13 @@ ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(
  return`<div class="phead"><a href="#events" class="crumb">← Projects</a>
  <div class="ph-row"><div style="min-width:0"><h1>${esc(e.name)}</h1>
   <p class="ph-meta"><span>${esc(d.full)}${e.dateTbc?' <span class="chip amb">date to confirm</span>':''}</span><span>${esc(v?v.name:'No venue yet')}</span>${e.guests?`<span>${e.guests} guests</span>`:''}<span>${esc(e.client)}</span></p></div>
-  <div class="ph-ctl"><select id="stage" class="pill-sel st-${esc(String(e.stage).toLowerCase())}" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select>${ownSel('id="lead" class="pill-sel ghost"',e.lead,'No lead').replace('<select class="own" id="lead" class="pill-sel ghost"','<select class="own pill-sel ghost" id="lead"')}<a href="#client-${e.id}" class="ph-link">Client view ↗</a></div></div>
+  <div class="ph-ctl"><select id="stage" class="pill-sel st-${esc(String(e.stage).toLowerCase())}" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select>${ownSel('id="lead" class="pill-sel ghost"',e.lead,'No lead').replace('<select class="own" id="lead" class="pill-sel ghost"','<select class="own pill-sel ghost" id="lead"')}<a href="#show-${e.id}" class="pill-sel sd-btn ${dt(e.date)-TODAY<=7*DAY&&dt(e.date)>=TODAY?'hot':''}">Show day</a><a href="#client-${e.id}" class="ph-link">Client view ↗</a></div></div>
  ${S.tab=="money"?"":`<div class="pstat"><div><small>Client price</small><b>${$(f.price)}</b></div><div><small>Our cost</small><b>${$(f.cost)}</b></div><div><small>Profit${f.price?' · '+Math.round(f.profit/f.price*100)+'%':''}</small><b class="${f.profit<0?'neg':'pos'}">${$(f.profit)}</b></div><div><small>Client owes</small><b class="${f.due>0?'owe':''}">${$(f.due)}</b></div><div><small>Show</small><b>${dleft}</b></div><div><small>Vendors booked</small><b>${nb} of ${bk.length}</b>${itemBar(e)}</div></div>`}</div>
  <nav class="ptabs" aria-label="Project sections">${SECS.map(([k,l,leaf])=>`<button class="${cur[0]==k?'on':''}" data-tab="${leaf[0]}">${l}${k=='chat'&&CNT.chat?`<span class="tb">${CNT.chat}</span>`:''}</button>`).join('')}</nav>
  ${cur[2].length>1||S.tab=='team'?`<div class="psub">${(S.tab=='team'?['overview','team']:cur[2]).map(k=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${LBL[k]}${badge(k)}</button>`).join('')}</div>`:''}
  <div class="pbody">${TABS[S.tab](e,f)}</div>`},
 client(id){const e=E(id);if(!e)return'';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- return`<div class="client"><a href="#ev-${e.id}" class="sm mut">← Back to the team view</a><div class="top" style="margin-top:10px"><div><span class="mut sm">Your event with SING Entertainment</span><h1>${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(v?v.name+', '+v.area:e.area)} · ${e.guests} guests</p></div></div>
+ return`<div class="client"><a href="#ev-${e.id}" class="sm mut">← Back to the team view</a>${shareBar(e)}<div class="top" style="margin-top:10px"><div><span class="mut sm">Your event with SING Entertainment</span><h1>${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(v?v.name+', '+v.area:e.area)} · ${e.guests} guests</p></div></div>
  <div class="money"><div><small>Total</small><span class="num">${$(f.price)}</span></div><div><small>Paid</small><span class="num">${$(f.inn)}</span></div><div><small>Balance</small><span class="num">${$(f.due)}</span></div></div>
  <h2 style="margin:10px 0">What's included</h2>${e.items.map(i=>`<div class="chk"><span style="flex:1">${esc(i.svc)}${i.status=='booked'&&who(i)?` <span class="mut">· ${esc(who(i).name)}</span>`:''}</span>${i.status=='booked'?'<span class="stamp s-booked">Confirmed</span>':'<span class="stamp mut">Being arranged</span>'}</div>`).join('')}
  <p class="mut sm" style="margin-top:18px">Questions? Reply to any email from our team. This is the page your client would get a private link to.</p></div>`},
@@ -1418,7 +1545,9 @@ inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.
 
 money(){return moneyView()},
 settings(){const c=cfg();
- return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>${pkPanel()}${qboPanel()}
+ return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>${pkPanel()}${qboPanel()}<div class="panel roles"><h3 style="margin:0 0 4px">Who handles what</h3><p class="sm mut" style="margin:0 0 12px">Tasks go to these people automatically, so My Day fills itself. A project's own People roles come first, and anything you assign by hand stays.</p>
+ <label class="chk" style="font-weight:500;margin:0 0 10px"><input type="checkbox" data-cfgb="autoAssign" ${c.autoAssign!==false?'checked':''}> Assign tasks automatically</label>
+ <div class="rgrid">${ROLES.map(([k,l,d])=>`<div><label>${l}</label>${ownSel(`data-cfg="roles.${k}"`,(c.roles||{})[k]??d,'Nobody')}</div>`).join('')}</div></div>
  <div class="setg"><div class="panel"><h3 style="margin-bottom:12px">On every invoice</h3><div style="display:grid;gap:12px">
  <div><label for="s-co">Company name</label><input id="s-co" data-cfg="co.name" value="${esc(c.co.name)}"></div>
  <div><label for="s-addr">Address</label><textarea id="s-addr" data-cfg="co.addr" rows="3" placeholder="Street&#10;City, State ZIP">${esc(c.co.addr)}</textarea></div>
@@ -1489,17 +1618,17 @@ plan(e){const{list,cr,ev}=plan(e),W=7*DAY,evw=wk(ev),nowk=wk(TODAY);
  ${body}
  <form id="taskform" class="form" style="margin-top:20px"><div style="grid-column:span 2"><label for="tk-text">Add a task to this timeline</label><input id="tk-text" placeholder="e.g. Send seating chart to the venue" required></div><div><label for="tk-date">Due</label><input id="tk-date" type="date" value="${iso(TODAY+7*DAY)}" required></div><div style="align-self:end"><button class="pri" type="submit">Add</button></div></form>
  <p class="sm mut">Tasks marked "ticks itself" complete on their own when the matching items are booked or payments come in.</p>`},
-items(e){return`<div class="scroll itwrap"><table class="stack itbl"><thead><tr><th>Item</th><th>Vendor</th><th>Handled by</th><th class="n">Estimate</th><th class="n">Final cost</th><th class="n">Client price</th><th>Status</th><th></th></tr></thead><tbody>
+items(e){const nAsk=e.items.filter(i=>i.vendor&&i.status=='needed').length;return`${nAsk?`<div class="askbar"><span><b>${nAsk} vendor${nAsk>1?'s':''}</b> picked but not asked yet</span><button class="sm pri" data-act="askall">Send requests</button></div>`:''}<div class="scroll itwrap"><table class="stack itbl"><thead><tr><th>Item</th><th>Vendor</th><th>Handled by</th><th class="n">Estimate</th><th class="n">Final cost</th><th class="n">Client price</th><th>Status</th><th></th></tr></thead><tbody>
  ${e.items.map(i=>{const pool=i.svc=='Venue'?D.venues.slice():D.vendors.filter(v=>v.svc==catOf(i.svc)||v.id==i.vendor);pool.sort((a,b)=>(b.area==e.area)-(a.area==e.area));const ph=phoneOf(i);
  return`<tr><td data-l="Item"><b>${esc(i.svc)}</b>${i.qty>1?` <span class="sm mut">×${i.qty}</span>`:''}${i.fee?' <span class="stamp s-gold">Our fee</span>':''}${i.note?`<div class="sm mut" style="max-width:260px">${esc(i.note)}</div>`:''}</td>
  <td data-l="Vendor">${i.fee?'<span class="sm mut">SING</span>':`<select data-vend="${i.id}" class="${i.vendor||i.vname?'':'empty'}" style="min-width:150px"><option value="">${i.vname&&!i.vendor?esc(i.vname):'Pick a vendor'}</option>${pool.map(v=>`<option value="${v.id}" ${v.id==i.vendor?'selected':''}>${esc(v.name)}${v.area==e.area?' ★':v.area&&v.area!='Location to confirm'?' · '+esc(v.area):''}</option>`).join('')}</select>`}</td>
- <td data-l="Handled by">${ownSel(`data-iown="${i.id}"`,i.owner)}</td>
+ <td data-l="Handled by">${ownSel(`data-iown="${i.id}"`,itemOwner(e,i))}</td>
  <td data-l="Estimate" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-est="${i.id}" value="${i.est?moneyIn(i.est):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Estimate">`}</td>
  <td data-l="Final cost" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-cost="${i.id}" value="${i.cost?moneyIn(i.cost):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Final cost">`}</td>
  <td data-l="Client price" class="n"><input type="text" inputmode="decimal" data-price="${i.id}" value="${i.price!=null&&i.price!==''?moneyIn(i.price):''}" placeholder="${icost(i)||i.fee?moneyIn(Math.round(sell(e,i))):'—'}" style="width:104px;text-align:right" aria-label="Client price"></td>
  <td data-l="Status">${i.fee?'':stamp(i.status)}</td>
  <td data-l="" style="width:170px"><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${!i.fee&&i.vendor&&i.status=='needed'?`<button class="sm" data-ask="${i.id}">Ask</button>`:''}${!i.fee&&ph&&i.status!='booked'?`<button class="sm" data-wa="${i.id}" title="WhatsApp ${esc(ph)}">WhatsApp</button>`:''}${!i.fee&&(i.vendor||i.vname)&&i.status!='booked'?`<button class="sm pri" data-book="${i.id}">Book</button>`:''}<button class="sm ghost" data-rm="${i.id}" aria-label="Remove item">✕</button></div></td></tr>`}).join('')}</tbody></table></div>
- <div class="row" style="margin-top:14px"><select id="additem" style="width:auto">${services().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="additem-name" placeholder="or type any item" style="width:190px"><button data-act="additem">Add item</button>${e.items.length?'':`<button class="pri" data-act="fill">Fill from the ${esc(e.type)} standard list</button>`}<button class="ghost" data-act="askall">Ask every chosen vendor</button></div>
+ <div class="row" style="margin-top:14px"><select id="additem" style="width:auto">${services().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="additem-name" placeholder="or type any item" style="width:190px"><button data-act="additem">Add item</button>${e.items.length?'':`<button class="pri" data-act="fill">Fill from the ${esc(e.type)} standard list</button>`}</div>
  <p class="sm mut">★ = works in ${esc(e.area)}. Final cost is what the vendor agreed; until there is one, the estimate counts. Client price is blank when it is our cost plus the ${e.markup}% markup (<input type="number" id="markup" value="${e.markup}" style="width:64px;padding:3px 6px" aria-label="Markup">%). "Ask" emails the vendor; "Book" sends a booking confirmation by email or WhatsApp.</p>`},
 billing(e,f){const c=cfg(),invs=(e.invoices||[]).slice().reverse(),pi=S.payInv;
  return`<div class="grid2"><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Invoices</h2><span class="sm mut">Numbered for the whole company, e.g. ${esc(invNo())} next${(qboEnsure(),'')}</span></div>${qboOn()&&invs.some(x=>x.qbo&&!x.void)?`<div class="row" style="margin:-2px 0 10px"><button class="sm" data-act="qbo-pay">Check QuickBooks payments</button></div>`:''}
@@ -1532,8 +1661,8 @@ steps(e){return STEPS.map((s,i)=>`<label class="chk ${e.steps.includes(i)?'done'
 
 function route(){return location.hash.slice(1)||'today'}
 function render(){const r=route();nav(r);const m=document.getElementById('main');
- m.innerHTML='<div class="page">'+(r.startsWith('ev-')?VIEWS.ev(r.slice(3)):r.startsWith('client-')?VIEWS.client(r.slice(7)):(VIEWS[r]||VIEWS.events)())+'</div>';const ms=document.getElementById('msgs');if(ms)ms.scrollTop=ms.scrollHeight}
-const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
+ m.innerHTML='<div class="page">'+(r.startsWith('ev-')?VIEWS.ev(r.slice(3)):r.startsWith('show-')?showDay(r.slice(5)):r.startsWith('client-')?VIEWS.client(r.slice(7)):(VIEWS[r]||VIEWS.events)())+'</div>';const ms=document.getElementById('msgs');if(ms)ms.scrollTop=ms.scrollHeight}
+const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):r.startsWith('show-')?E(r.slice(5)):null};
 
 
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-fuopen],[data-invqbo],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
@@ -1571,7 +1700,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.payitem!==undefined){S.payItem=ds.payitem;render();return}
  if(ds.prm){if(S.prmAsk!=ds.prm){S.prmAsk=ds.prm;setTimeout(()=>S.prmAsk='',4000);return toast('Press ✕ again to delete this payment')}e.pay=e.pay.filter(p=>p.id!=ds.prm);S.prmAsk='';toast('Payment deleted')}
  if(ds.bookvia){const[via,iid]=ds.bookvia.split('|'),it=e&&e.items.find(i=>i.id==iid);if(it){doBook(e,it,via);save();render()}return}
- if(ds.wa){const it=e.items.find(i=>i.id==ds.wa),v=bookVars(e,it),t=cfg().tpl.ask;whatsapp(phoneOf(it),fill(t.body,v));if(it.status=='needed'){it.status='requested';it.asked=iso(TODAY)}logMail(e,'wa',phoneOf(it),fill(t.su,v))}
+ if(ds.wa){const it=e.items.find(i=>i.id==ds.wa),v=bookVars(e,it),t=cfg().tpl.ask;whatsapp(phoneOf(it),fill(t.body,v));if(it.status=='needed'){it.status='requested';it.asked=iso(TODAY)}logMail(e,'wa',phoneOf(it),fill(t.su,v));if(ds.wakeep){save();askList(e);render();return}}
  if(ds.act=='imp-go'){runImport();return}
  if(ds.act=='imp-no'){S.imp=null;render();return}
  if(ds.askone){const it=e&&e.items.find(i=>i.id==ds.askone);if(it&&ask(e,it)){save();askList(e);render()}return}
