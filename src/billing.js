@@ -9,8 +9,9 @@ const CFGD={co:{name:'SING Entertainment',addr:'',phone:'',email:'office@singent
   vend:{su:'Following up: {service} on {date}',body:'Hi {vendor},\n\nJust following up on our note about {service} for {event} on {date}. Could you let us know your availability and price?\n\nThank you,\n{sender}\nSING Entertainment'},
   inv:{su:'Invoice {invoice} from SING Entertainment: {event}',body:'Hi {client},\n\nAttached is invoice {invoice} for {event} on {date}. Amount due: {amount}, by {due}.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
   invrem:{su:'Reminder: invoice {invoice}, {balance} due',body:'Hi {client},\n\nA friendly reminder that invoice {invoice} for {event} has {balance} outstanding. It was due {due}. If you have already sent payment, thank you, and please ignore this note.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
+  book:{su:'Booking confirmed: {service} for {event}, {date}',body:'Hi {vendor},\n\nThis confirms SING Entertainment is booking you for {service} at {event} on {date} at {venue}, for {amount}.\n\nPlease send your invoice and a signed W-9 to this email. We will follow up with the schedule and day-of details.\n\nThank you,\n{sender}\nSING Entertainment'},
   w9:{su:'W-9 needed: {event}',body:'Hi {vendor},\n\nThanks for working with us on {event}. Before we can send payment we need a signed W-9 on file. Please reply with it attached.\n\nThank you,\n{sender}\nSING Entertainment'}}};
-const TPLN={ask:['Availability request','To a vendor or venue, from the Ask button'],vend:['Vendor follow-up','When a vendor has not answered'],inv:['Invoice email','Goes with the invoice PDF'],invrem:['Payment reminder','When an invoice is past due'],w9:['W-9 request','To a booked vendor with no W-9 on file']};
+const TPLN={ask:['Availability request','To a vendor or venue, from the Ask button'],vend:['Vendor follow-up','When a vendor has not answered'],inv:['Invoice email','Goes with the invoice PDF'],invrem:['Payment reminder','When an invoice is past due'],book:['Booking confirmation','When you press Book on an item'],w9:['W-9 request','To a booked vendor with no W-9 on file']};
 const REMN={inv:['Payment reminders','To the client once an invoice is past due. Stops by itself when the invoice is paid.','invrem'],vend:['Vendor follow-ups','When a vendor has not answered an availability request. Stops by itself once their price is entered or the status changes.','vend'],w9:['W-9 requests','To booked vendors with no W-9 on file. Stops by itself once the W-9 is marked received.','w9']};
 function cfg(){const c=D.cfg||{},m=(a,b)=>({...a,...(b||{})});
  return{...CFGD,...c,co:m(CFGD.co,c.co),rem:Object.fromEntries(Object.keys(CFGD.rem).map(k=>[k,m(CFGD.rem[k],(c.rem||{})[k])])),tpl:Object.fromEntries(Object.keys(CFGD.tpl).map(k=>[k,m(CFGD.tpl[k],(c.tpl||{})[k])]))}}
@@ -32,7 +33,7 @@ function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date
 function ask(e,i){const w=who(i);if(!w)return false;const v={...evars(e),vendor:nameOf(i),service:i.svc},t=cfg().tpl.ask,to=mailOf(i),su=fill(t.su,v);
  compose(to,su,fill(t.body,v));i.status='requested';i.asked=iso(TODAY);delete i.rem;logMail(e,'ask',to,su);return true}
 function askList(e){const l=e.items.filter(i=>i.vendor&&i.status=='needed');
- document.getElementById('layer').innerHTML=`<div class="modal" data-close><div onclick="event.stopPropagation()"><h2>Ask every chosen vendor</h2><p class="mut">Each button opens one email in Gmail from ${esc(cfg().mailbox)}. Press Send in Gmail, then come back for the next.</p>
+ document.getElementById('layer').innerHTML=`<div class="modal" data-close><div><h2>Ask every chosen vendor</h2><p class="mut">Each button opens one email in Gmail from ${esc(cfg().mailbox)}. Press Send in Gmail, then come back for the next.</p>
  ${l.map(i=>`<div class="chk"><span style="flex:1"><b>${esc(i.svc)}</b> · ${esc(who(i)?who(i).name:'')}<br><span class="sm mut">${esc(mailOf(i)||'No email on file')}</span></span><button class="sm pri" data-askone="${i.id}">Open email</button></div>`).join('')||'<p class="mut">No vendors waiting to be asked. Choose a vendor on an item first.</p>'}
  <div class="row" style="margin-top:16px"><button data-close>Done</button></div></div></div>`}
 
@@ -44,7 +45,7 @@ const INVST={draft:['Not sent',''],sent:['Sent','s-quoted'],overdue:['Overdue','
 function invNo(){const y=new Date().getFullYear(),n=D.events.flatMap(e=>e.invoices||[]).map(x=>String(x.no||'')).filter(x=>x.startsWith(y+'-')).map(x=>+x.split('-')[1]||0);return y+'-'+String(Math.max(0,...n)+1).padStart(3,'0')}
 function newInvoice(e,kind,o){const f=fin(e),c=cfg();let lines;
  if(kind=='deposit'){const p=+o.pct||c.dep;lines=[{d:`Deposit (${p}%) for ${e.name}, ${longD(e.date)}`,amt:r2(f.price*p/100)}]}
- else if(kind=='itemized'){lines=e.items.filter(i=>i.cost).map(i=>({d:i.svc+(i.qty>1?' x'+i.qty:''),amt:r2(sell(e,i))}));if(f.inn)lines.push({d:'Less payments received',amt:-r2(f.inn)})}
+ else if(kind=='itemized'){lines=e.items.filter(i=>sell(e,i)>0).map(i=>({d:i.svc+(i.qty>1?' x'+i.qty:''),amt:r2(sell(e,i))}));if(f.inn)lines.push({d:'Less payments received',amt:-r2(f.inn)})}
  else lines=[{d:o.desc||e.name,amt:r2(+o.amt||0)}];
  const inv={id:'v'+uid(),no:invNo(),kind,date:iso(TODAY),due:o.due||iso(TODAY+c.terms*DAY),lines,sent:'',void:false};
  if(invTot(inv)<=0)return toast(kind=='custom'?'Enter an amount':'Nothing to invoice yet: add prices to the items first'),null;
