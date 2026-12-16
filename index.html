@@ -115,6 +115,26 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#3344
 .modal>div{background:#fff;border-radius:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px}
 .inv{font-variant-numeric:tabular-nums}
 .tabbar{display:none}
+.sw input{width:auto;min-height:0;box-shadow:none;padding:0;margin:0}
+.board2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px;align-items:start}.bcol{display:grid;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis>div{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:14px 16px;box-shadow:0 1px 3px rgba(7,18,38,.08)}
+.kpis b{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpis span{font-size:12px;color:var(--mut)}.kpis em{color:var(--red);font-style:normal;font-weight:600}
+.chat .msgs{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 2px 4px;scroll-behavior:smooth}.chat.full .msgs{height:60vh}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}.msg.me{align-self:flex-end;flex-direction:row-reverse;text-align:right}
+.bub{background:var(--soft);border:1px solid var(--line);padding:9px 13px;border-radius:16px 16px 16px 4px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.msg.me .bub{background:var(--navy);color:#fff;border-color:var(--navy);border-radius:16px 16px 4px 16px}.msg.me .bub a{color:var(--gold)}
+.ment{color:var(--blu)}.msg.me .ment{color:var(--gold)}.linkbtn{border:0;background:none;padding:0;min-height:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}
+.person{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.person:last-of-type{border-bottom:0}
+.pav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0d2550,#1f5fbf);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.ibtn{display:inline-grid;place-items:center;min-width:34px;height:34px;min-height:34px;padding:0 8px;border-radius:10px;border:1px solid var(--line2);background:#fff;text-decoration:none;font-size:14px;font-weight:600;color:var(--navy2)}.ibtn.wa{color:#128c4b}
+.mini-files{display:grid;gap:8px}.mf{display:flex;gap:12px;align-items:center}.mf .fi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--fc);color:#fff;font-weight:750;font-size:11px;flex:none}
+.ros{display:grid;gap:8px}.rosrow{display:grid;grid-template-columns:120px minmax(0,1fr) 130px 130px 40px;gap:10px;align-items:start;background:#fff;border:1px solid var(--line2);border-left:4px solid var(--gold);border-radius:14px;padding:10px 12px}
+.rosrow input,.rosrow select{min-height:36px;padding:6px 10px;font-size:14px}.ros-what{font-weight:600}.ros-note{margin-top:6px;font-size:13px!important;color:var(--mut)}
+.modal.top{place-items:start center;padding-top:12vh}.srch{width:min(640px,100%);background:#fff;border-radius:22px;padding:16px;max-height:76vh;overflow:auto}.srch input{font-size:18px;padding:14px 16px}
+.sres{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 6px;text-align:left}.sres:hover{background:var(--soft)}
+.sbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;margin-right:10px}.sbtn:hover{background:rgba(255,255,255,.18)}
+@media(max-width:1000px){.board2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rosrow{grid-template-columns:96px minmax(0,1fr) 40px}.rosrow select,.rosrow input[data-ros$="|who"]{grid-column:2}}
 .fu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .fu.due{border-left-color:var(--navy2)}.fu-a{display:grid;gap:8px;justify-items:end}
 .fu-a input{width:56px;min-height:30px;padding:3px 8px;font-size:13px;border-radius:8px;text-align:center}
@@ -295,7 +315,7 @@ table{font-size:14px}th,td{padding:8px 6px}
 <path d="M66.0768 47.5586H70.1932V48.6761H67.6357V49.8102H69.8269V50.9193H67.6357V52.1931H70.1932V53.3106H66.0768V47.5586Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M71.003 53.3106V47.5586H72.4797L74.5017 50.8212V47.5586H75.8979V53.3106H74.4935L72.3992 49.9332V53.3106H71.003Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M79.5922 48.7742V53.3106H78.0251V48.7742H76.4827V47.5586H81.1428V48.7742H79.5922Z" fill="white" style="fill:white;fill-opacity:1;"/>
-</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><a href="#new"><button class="gold">New inquiry</button></a></div></header>
+</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><button class="sbtn" data-act="search" aria-label="Search">Search <span style="opacity:.6">/</span></button><a href="#new"><button class="gold">New inquiry</button></a></div></header>
   <main class="main" id="main"></main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
@@ -530,7 +550,7 @@ const ownSel=(attrs,val,label='Unassigned')=>`<select class="own" ${attrs} aria-
 function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(i.owner==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
  (D.tasks||[]).forEach(g=>{if(g.owner==mid&&!g.done)tasks.push({g,x:{t:g.t,due:dt(g.date),state:dt(g.date)<TODAY?'late':'later'}})});tasks.sort((a,b)=>a.x.due-b.x.due);return{items,tasks}}
 const NAV=[['events','Projects'],['calendar','Calendar'],['money','Money'],['team','Team'],['inbox','Inbox'],['venues','Venues'],['contacts','Contacts'],['templates','Standard lists'],['settings','Settings']];
-function nav(r){let unread=D.inbox.filter(m=>!m.done).length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
+function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
  document.getElementById('topnav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}${k=='inbox'&&unread?`<b>${unread}</b>`:''}</a>`).join('');
  document.getElementById('tabbar').innerHTML=[['events','Projects'],['calendar','Calendar'],['money','Money'],['new','New'],['inbox','Inbox'+(unread?' '+unread:'')],['venues','Venues'],['contacts','Contacts']].map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('')}
 function stamp(s){return`<span class="stamp s-${s}">${{needed:'Needed',requested:'Asked',quoted:'Quoted',booked:'Booked'}[s]}</span>`}
@@ -696,7 +716,6 @@ function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requeste
  <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
  <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
  <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
-
 /* ---- Money: per-project P&L, who is paid, deposits, company money page, bookings, project import ---- */
 const icost=i=>i.fee?0:(+i.cost||+i.est||0);
 const sell=(e,i)=>i.fee?(+i.price||0):(i.price!=null&&i.price!==''?+i.price:icost(i)*(1+(+e.markup||0)/100));
@@ -719,7 +738,7 @@ function bookModal(e,i){const v=bookVars(e,i),t=cfg().tpl.book,em=mailOf(i),ph=p
 function doBook(e,i,via){const v=bookVars(e,i),t=cfg().tpl.book,su=fill(t.su,v),body=fill(t.body,v);i.status='booked';i.bookedAt=iso(TODAY);
  if(via=='email'){compose(mailOf(i),su,body);logMail(e,'book',mailOf(i),su)}else if(via=='wa'){whatsapp(phoneOf(i),body);logMail(e,'wa',phoneOf(i),su)}
  document.getElementById('layer').innerHTML='';toast(i.svc+' booked')}
-const KN2={ask:'Availability request',vend:'Vendor follow-up',inv:'Invoice',invrem:'Payment reminder',w9:'W-9 request',book:'Booking confirmation',wa:'WhatsApp'};
+const KN2={ros:'Run of show',ask:'Availability request',vend:'Vendor follow-up',inv:'Invoice',invrem:'Payment reminder',w9:'W-9 request',book:'Booking confirmation',wa:'WhatsApp'};
 
 /* project import: merges a prepared file of projects + contacts without touching anything else */
 const normN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -767,6 +786,64 @@ function plTab(e,f){const items=e.items.filter(i=>i.fee||icost(i)||paidTo(e,i)),
  ${outs.map(p=>{const i=e.items.find(x=>x.id==p.item);return`<tr><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td><td data-l="To">${esc(p.who)}<div class="sm mut">${esc([p.method,p.by?'paid by '+p.by:''].filter(Boolean).join(' · '))}</div></td><td data-l="For">${esc(i?i.svc:p.memo||'')}${i&&p.memo?`<div class="sm mut">${esc(p.memo)}</div>`:''}</td><td data-l="Amount" class="n" style="font-weight:600">${$2(+p.amt)}</td><td data-l=""><button class="sm ghost" data-prm="${p.id}" aria-label="Delete payment">✕</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nothing paid out yet.</td></tr>'}</tbody></table></div>
  <form id="outform" class="form" style="margin-top:12px"><div><label for="o-item">For item</label><select id="o-item"><option value="">Other expense</option>${e.items.filter(i=>!i.fee).map(i=>`<option value="${i.id}">${esc(i.svc)}${nm(i)?' · '+esc(nm(i)):''}</option>`).join('')}</select></div><div><label for="o-who">To</label><input id="o-who" placeholder="Vendor"></div><div><label for="o-amt">Amount</label><input id="o-amt" type="number" step="0.01" required></div><div><label for="o-method">Method</label><select id="o-method">${METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label for="o-date">Date</label><input id="o-date" type="date" value="${iso(TODAY)}"></div><div><label for="o-memo">Note</label><input id="o-memo"></div><div style="align-self:end"><button class="pri" type="submit">Add money out</button></div></form></div></div>
  <p class="sm mut" style="margin-top:14px">W-9s missing: ${esc(e.items.filter(i=>i.status=='booked').map(i=>C(i.vendor)).filter(c=>c&&!c.w9).map(c=>c.name).join(', ')||'none')}</p>`}
+/* ---- Project board: overview hub, project chat, contacts, run of show, project calendar, search ----
+   Chat messages are stored one per record (D.inbox with kind:'chat') so two people typing at once never clash. */
+const chatOf=e=>D.inbox.filter(m=>m.kind=='chat'&&m.ev==e.id).sort((a,b)=>a.at.localeCompare(b.at));
+const ago=t=>{const s=(Date.now()-new Date(t))/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length>48?u.slice(0,45)+'…':u}</a>`).replace(/@(\w+)/g,(m,n)=>(D.team||[]).some(x=>x.name.toLowerCase()==n.toLowerCase())?`<b class="ment">@${n}</b>`:m);
+function chatBox(e,full){const ms=chatOf(e),me=ME&&ME.id;
+ return`<div class="panel chat ${full?'full':''}"><div class="row" style="justify-content:space-between"><h3>Project chat</h3><span class="sm mut">${ms.length} message${ms.length==1?'':'s'}</span></div>
+ <div class="msgs" id="msgs">${ms.map(m=>{const w=M(m.by);return`<div class="msg ${m.by==me?'me':''}">${m.by==me?'':av(m.by)}<div><div class="bub">${linkify(m.t)}</div><div class="sm mut">${w?esc(w.name)+' · ':''}${ago(m.at)}${m.by==me?` · <button class="linkbtn" data-chatrm="${m.id}">delete</button>`:''}</div></div></div>`}).join('')||'<p class="sm mut" style="text-align:center;margin:30px 0">No messages yet. Start the conversation: type @ and a name to get someone\'s attention.</p>'}</div>
+ <form id="chatform" class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="chat-t" placeholder="Message the team about ${esc(e.name)}…" autocomplete="off" aria-label="Message"><button class="pri" type="submit">Send</button></form></div>`}
+function contactsOf(e){const out=[];if(e.client||e.contact)out.push({name:e.contact||e.client,role:'Client · '+e.client,email:e.email,phone:e.phone,auto:1});
+ e.items.forEach(i=>{if(i.fee)return;const w=who(i);if(!w&&!i.vname)return;if(i.status!='booked'&&i.status!='quoted')return;out.push({name:w?w.name:i.vname,role:i.svc+(i.status=='booked'?' · booked':' · quoted'),email:mailOf(i),phone:phoneOf(i),auto:1})});
+ const by=new Map();out.forEach(c=>{const k=normN(c.name),o=by.get(k);if(!o){by.set(k,{...c,roles:[c.role]});return}o.roles.push(c.role);o.email=o.email||c.email;o.phone=o.phone||c.phone});
+ return[...by.values()].map(c=>({...c,role:c.roles.length>2?c.roles[0].split(' · ')[0]+' + '+(c.roles.length-1)+' more lines':c.roles.join(' / ')})).concat((e.people||[]).map(p=>({...p,own:1})))}
+function personRow(c){const wa=waNum(c.phone);return`<div class="person"><div class="pav">${esc((c.name||'?')[0].toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="sm mut">${esc(c.role||'')}</div></div>
+ <div class="row" style="flex-wrap:nowrap;gap:6px">${c.email?`<a class="ibtn" href="mailto:${esc(c.email)}" title="${esc(c.email)}" aria-label="Email ${esc(c.name)}">✉</a>`:''}${c.phone?`<a class="ibtn" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}" title="${esc(c.phone)}" aria-label="Call ${esc(c.name)}">☏</a>`:''}${wa?`<a class="ibtn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(c.name)}">WA</a>`:''}${c.own?`<button class="ibtn" data-pplrm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button>`:''}</div></div>`}
+function overviewTab(e,f){const v=V(e.venue),p=plan(e).list,done=p.filter(x=>x.done).length,late=p.filter(x=>x.state=='late').length,next=p.filter(x=>!x.done).slice(0,4),days=Math.round((dt(e.date)-TODAY)/DAY),bk=e.items.filter(i=>!i.fee),nb=bk.filter(i=>i.status=='booked').length,fs=(e.files||[]).slice(0,4),ppl=contactsOf(e);
+ const fld=(k,l,type='text',extra='')=>`<div><label for="ef-${k}">${l}</label><input id="ef-${k}" type="${type}" data-einfo="${k}" value="${esc(e[k]??'')}" ${extra}></div>`;
+ return`<div class="board2"><div class="bcol">
+ <div class="kpis"><div><b>${days>0?days:days==0?'Today':'Done'}</b><span>${days>0?'days to go':days==0?'show day':Math.abs(days)+' days ago'}</span></div><div><b>${p.length?Math.round(done/p.length*100):0}%</b><span>plan done${late?` · <em>${late} late</em>`:''}</span></div><div><b>${nb}/${bk.length}</b><span>vendors booked</span></div><div><b>${$(f.profit)}</b><span>projected profit</span></div></div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3>Project details</h3>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span>':''}</div>
+ <div class="form">${fld('name','Project name')}${fld('client','Client')}${fld('contact','Client contact')}${fld('email','Client email','email')}${fld('phone','Client phone','tel')}<div><label for="ef-type">Type</label><select id="ef-type" data-einfo="type">${TYPES.map(t=>`<option ${t==e.type?'selected':''}>${t}</option>`).join('')}</select></div>
+ ${fld('date','Show date','date')}<div><label class="sw" style="margin-top:30px"><input type="checkbox" data-edtbc ${e.dateTbc?'checked':''}> Date not confirmed</label></div>${fld('doors','Doors / start time','time')}${fld('guests','Guests / capacity','number')}
+ <div><label for="ef-venue">Venue</label><select id="ef-venue" data-einfo="venue"><option value="">Not picked</option>${D.venues.map(x=>`<option value="${x.id}" ${x.id==e.venue?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label for="ef-area">Area</label><select id="ef-area" data-einfo="area">${AREAS.map(a=>`<option ${a==e.area?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+ ${fld('tix','Ticket link (Ticket Tailor)','url','placeholder="https://www.tickettailor.com/events/…"')}</div>
+ <label for="ef-about" style="margin-top:14px">About this project</label><textarea id="ef-about" data-einfo="about" rows="4" placeholder="The brief: what the client wants, the vibe, must-haves, sensitivities…">${esc(e.about||'')}</textarea>
+ ${okUrl(e.tix)?`<p class="sm" style="margin:10px 0 0"><a href="${esc(e.tix)}" target="_blank" rel="noopener noreferrer">Open ticket page ↗</a>${e.tixSold?` · ${e.tixSold} sold`:''}</p>`:''}</div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>People on this project</h3><span class="sm mut">${ppl.length}</span></div>${ppl.map(personRow).join('')||'<p class="sm mut">No one yet.</p>'}
+ <form id="pplform" class="form" style="margin-top:12px"><div><label for="pp-name">Name</label><input id="pp-name" required></div><div><label for="pp-role">Role</label><input id="pp-role" placeholder="e.g. Venue manager"></div><div><label for="pp-phone">Phone</label><input id="pp-phone" type="tel"></div><div><label for="pp-email">Email</label><input id="pp-email" type="email"></div><div style="align-self:end"><button class="pri" type="submit">Add person</button></div></form>
+ <p class="sm mut" style="margin:8px 0 0">The client and every quoted or booked vendor show up here by themselves.</p></div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Files, media and links</h3><button class="sm" data-tab="files">All ${(e.files||[]).length} ›</button></div>
+ ${fs.length?`<div class="mini-files">${fs.map(x=>{const K=FKINDS.find(k=>k[0]==x.kind)||FKINDS[6];return`<div class="mf"><span class="fi" style="--fc:${K[1]}">${K[2]}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><br><span class="sm mut">${esc(x.kind)}</span></span>${x.path?`<button class="sm" data-fopen="${esc(x.path)}">Open</button>`:okUrl(x.url)?`<a class="sm" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:''}</div>`}).join('')}</div>`:'<p class="sm mut">Nothing yet. Upload contracts, riders and photos, or paste Dropbox and Drive links on the Files tab.</p>'}</div>
+ </div><div class="bcol">${chatBox(e)}
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Up next</h3><button class="sm" data-tab="plan">Timeline ›</button></div>${next.map(x=>`<div class="tline" data-tab="plan"><span>${esc(x.t)}<br><span class="sm mut">${M(x.owner)?esc(M(x.owner).name):'Unassigned'}</span></span><span class="sm" style="white-space:nowrap;${x.state=='late'?'color:var(--red);font-weight:600':''}">${x.state=='late'?'Late · ':''}${fmtS(x.due)}</span></div>`).join('')||'<p class="sm mut">Every task is done.</p>'}</div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Sticky notes</h3><button class="sm" data-tab="notes">All ${e.notes.length} ›</button></div>${e.notes.slice(-3).reverse().map(n=>`<div class="sticky" style="min-height:0;margin-bottom:8px"><p>${esc(n.t)}</p><div class="sm mut" style="margin-top:6px">— ${esc(n.by)}</div></div>`).join('')||'<p class="sm mut">No notes yet.</p>'}</div></div></div>`}
+
+/* run of show: the day-of schedule, load-in to load-out */
+const ROSK=['Load-in','Sound check','Doors','Show','Break','Speech','Meal','Load-out','Other'];
+function rosTab(e){const r=(e.ros||[]).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')),fmtT=t=>{if(!t)return'';const[h,m]=t.split(':');const H=+h;return(H%12||12)+':'+m+(H<12?' AM':' PM')};
+ return`<div class="row" style="justify-content:space-between;margin-bottom:14px"><p class="mut" style="margin:0">Show day, minute by minute: load-in, sound check, doors, every cue, load-out. Send it to every booked vendor in one go.</p>
+ <div class="row"><button data-act="ros-mail">Email to vendors</button><button data-act="ros-wa">Copy for WhatsApp</button><button data-act="ros-print">Print</button></div></div>
+ <div class="ros">${r.map(x=>`<div class="rosrow ${x.done?'done':''}"><input type="time" data-ros="${x.id}|time" value="${esc(x.time||'')}" aria-label="Time"><div><input data-ros="${x.id}|what" value="${esc(x.what||'')}" aria-label="What happens" class="ros-what"><input data-ros="${x.id}|note" value="${esc(x.note||'')}" placeholder="Notes, cue, mic, video…" aria-label="Notes" class="ros-note"></div>
+ <select data-ros="${x.id}|kind" aria-label="Kind">${ROSK.map(k=>`<option ${k==x.kind?'selected':''}>${k}</option>`).join('')}</select><input data-ros="${x.id}|who" value="${esc(x.who||'')}" placeholder="Who" aria-label="Who" style="width:130px"><button class="sm ghost" data-rosrm="${x.id}" aria-label="Remove">✕</button></div>`).join('')||'<p class="mut">No run of show yet. Add the first line below, e.g. 2:00 PM Load-in.</p>'}</div>
+ <form id="rosform" class="form" style="margin-top:14px"><div><label for="ro-time">Time</label><input id="ro-time" type="time" required></div><div style="grid-column:span 2"><label for="ro-what">What happens</label><input id="ro-what" placeholder="e.g. Band sound check" required></div><div><label for="ro-kind">Kind</label><select id="ro-kind">${ROSK.map(k=>`<option>${k}</option>`).join('')}</select></div><div><label for="ro-who">Who</label><input id="ro-who" placeholder="e.g. Pulse, Chaim"></div><div style="align-self:end"><button class="pri" type="submit">Add</button></div></form>
+ ${r.length?`<p class="sm mut">${r.length} lines · ${fmtT(r[0].time)} to ${fmtT(r[r.length-1].time)}</p>`:''}`}
+function rosText(e){const r=(e.ros||[]).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')),fmtT=t=>{if(!t)return'--';const[h,m]=t.split(':');const H=+h;return(H%12||12)+':'+m+(H<12?' AM':' PM')};
+ return`RUN OF SHOW: ${e.name}\n${fmtD(e.date).full}${V(e.venue)?' · '+V(e.venue).name:''}\n\n`+r.map(x=>`${fmtT(x.time)}  ${x.what}${x.who?' ('+x.who+')':''}${x.note?'\n        '+x.note:''}`).join('\n')+`\n\nQuestions: ${cfg().mailbox}`}
+
+/* search across everything: press / or Ctrl/Cmd+K */
+function searchModal(){document.getElementById('layer').innerHTML=`<div class="modal top" data-close><div class="srch"><input id="srch" placeholder="Search projects, vendors, venues, people, notes…" autocomplete="off" aria-label="Search"><div id="srch-r"></div><p class="sm mut" style="margin:10px 2px 0">Tip: press / anywhere to search</p></div></div>`;const i=document.getElementById('srch');i.focus();i.oninput=()=>searchRun(i.value)}
+function searchRun(q){q=normN(q);const box=document.getElementById('srch-r');if(!box)return;if(q.length<2){box.innerHTML='';return}const hit=s=>normN(s).includes(q),R=[];
+ D.events.forEach(e=>{if(hit(e.name)||hit(e.client)||hit(e.contact))R.push([`ev-${e.id}`,'Project',e.name,fmtD(e.date).full]);
+  e.items.forEach(i=>{const w=who(i);if(hit(i.svc)&&q.length>3||w&&hit(w.name)||hit(i.vname))R.push([`ev-${e.id}`,'Line',i.svc+(w?' · '+w.name:i.vname?' · '+i.vname:''),e.name])});
+  (e.notes||[]).forEach(n=>{if(hit(n.t))R.push([`ev-${e.id}`,'Note',n.t.slice(0,80),e.name])});(e.people||[]).forEach(p=>{if(hit(p.name))R.push([`ev-${e.id}`,'Person',p.name,(p.role||'')+' · '+e.name])})});
+ D.vendors.forEach(v=>{if(hit(v.name)||hit(v.email))R.push(['contacts:'+v.svc,'Contact',v.name,v.svc])});D.venues.forEach(v=>{if(hit(v.name)||hit(v.ct))R.push(['venues:'+v.area,'Venue',v.name,v.area])});
+ chatSearch(q,hit,R);
+ box.innerHTML=R.slice(0,30).map(([go,k,t,s])=>`<button class="sres" data-sgo="${esc(go)}"><span class="stamp">${k}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(t)}</b><br><span class="sm mut">${esc(s)}</span></span></button>`).join('')||'<p class="sm mut" style="margin:12px 4px">Nothing found.</p>'}
+function chatSearch(q,hit,R){D.inbox.filter(m=>m.kind=='chat'&&hit(m.t)).slice(-10).forEach(m=>{const e=E(m.ev);if(e)R.push([`ev-${e.id}`,'Chat',m.t.slice(0,80),e.name+' · '+(M(m.by)?M(m.by).name:'')])})}
+addEventListener('keydown',ev=>{if((ev.key=='/'&&!editing())||(ev.key=='k'&&(ev.metaKey||ev.ctrlKey))){if(document.getElementById('srch'))return;ev.preventDefault();searchModal()}if(ev.key=='Escape'&&document.querySelector('#layer .modal'))document.getElementById('layer').innerHTML=''});
 
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
@@ -793,13 +870,13 @@ team(){return`<div class="top"><div><h1>Team</h1><p>Who leads what, who is reach
   <div class="tsec">Reaching out to</div>${w.items.map(({e,i})=>`<div class="tline" data-go="ev-${e.id}"><span>${esc(i.svc)}${who(i)?' · '+esc(who(i).name):''}<br><span class="sm mut">${esc(e.name)}</span></span>${stamp(i.status)}</div>`).join('')||'<p class="sm mut">Nobody to chase.</p>'}
   <div class="tsec">Next tasks</div>${w.tasks.slice(0,6).map(({e,x})=>`<div class="tline" ${e?`data-go="ev-${e.id}"`:''}><span>${esc(x.t)}<br><span class="sm mut">${e?esc(e.name):'General'}</span></span><span class="sm" style="white-space:nowrap;${x.state=='late'?'color:var(--red);font-weight:600':''}">${x.state=='late'?'Overdue · ':''}${fmtS(x.due)}</span></div>`).join('')||'<p class="sm mut">All caught up.</p>'}${w.tasks.length>6?`<p class="sm mut">+ ${w.tasks.length-6} more on the calendar</p>`:''}</div>`}).join('')}</div>`},
 
-calendar(){const y=S.cal.y,m=S.cal.m,first=new Date(y,m,1,12),start=norm(first.getTime()-first.getDay()*DAY),items=calItems(),sel=S.cal.sel;
+calendar(inEv){if(inEv&&S.calEvFor!=inEv.id){S.calEvFor=inEv.id;const d=new Date(dt(inEv.date));if(!S.calEvSet){}S.cal.y=d.getFullYear();S.cal.m=d.getMonth();S.cal.sel=inEv.date}const keep=S.calEv;if(inEv)S.calEv=inEv.id;const y=S.cal.y,m=S.cal.m,first=new Date(y,m,1,12),start=norm(first.getTime()-first.getDay()*DAY),items=calItems(),sel=S.cal.sel;
  const cells=[...Array(42)].map((_,i)=>{const t=norm(start+i*DAY),k=iso(t),d=new Date(t),l=items[k]||[];
   return`<div class="day ${d.getMonth()!=m?'out':''} ${t==TODAY?'today':''} ${k==sel?'sel':''}" data-day="${k}"><span class="dn">${d.getDate()}</span>
   ${l.slice(0,3).map(x=>`<div class="ci ${x.kind=='ev'?'ev':''} ${x.x&&x.x.done||x.g&&x.g.done?'done':''} ${x.x&&x.x.state=='late'?'late':''}" style="--c:${x.c}">${esc(x.t)}</div>`).join('')}${l.length>3?`<div class="more">+${l.length-3} more</div>`:''}
   <div class="dots">${l.slice(0,5).map(x=>`<i style="--c:${x.kind=='ev'?'#06142b':x.c}"></i>`).join('')}</div></div>`}).join('');
  const sl=items[sel]||[],sd=new Date(dt(sel));
- return`<div class="top"><div><h1>Calendar</h1><p>Every show date and every task across all projects. Pick a day to add a task.</p></div>
+ const out=(()=>{return`<div class="top"><div><h1>Calendar</h1><p>Every show date and every task across all projects. Pick a day to add a task.</p></div>
  <div class="row"><select id="cal-who" style="width:auto" aria-label="Person"><option value="">Everyone</option>${D.team.map(m=>`<option value="${m.id}" ${S.calWho==m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select><select id="cal-ev" style="width:auto" aria-label="Project"><option value="">All projects</option>${D.events.map(e=>`<option value="${e.id}" ${S.calEv==e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div></div>
  <div class="cal-wrap"><div class="cal"><div class="cal-head"><h2>${first.toLocaleString('en-US',{month:'long',year:'numeric'})}</h2><div class="row"><button class="sm" data-calnav="-1" aria-label="Previous month">‹</button><button class="sm" data-calnav="0">Today</button><button class="sm" data-calnav="1" aria-label="Next month">›</button></div></div>
  <div class="dow">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${d}</span>`).join('')}</div><div class="days">${cells}</div></div>
@@ -810,7 +887,7 @@ calendar(){const y=S.cal.y,m=S.cal.m,first=new Date(y,m,1,12),start=norm(first.g
  <form id="calform" style="display:grid;gap:10px"><div><label for="cf-text">New task</label><input id="cf-text" placeholder="e.g. Call the caterer about the menu" required></div>
  <div class="row cfrow"><div><label for="cf-date">Date</label><input id="cf-date" type="date" value="${sel}" required></div><div><label for="cf-who">Who</label>${ownSel('id="cf-who"',S.calWho)}</div><div class="wide"><label for="cf-ev">Project</label><select id="cf-ev"><option value="">General</option>${D.events.map(e=>`<option value="${e.id}" ${S.calEv==e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div></div>
  <button class="pri" type="submit">Add to calendar</button></form>
- <div class="leg"><span><i style="--c:#06142b"></i>Show day</span>${D.events.map(e=>`<span><i style="--c:${evCol(e)}"></i>${esc(e.name)}</span>`).join('')}<span><i style="--c:#56657b"></i>General</span></div></aside></div>`},
+ <div class="leg"><span><i style="--c:#06142b"></i>Show day</span>${D.events.map(e=>`<span><i style="--c:${evCol(e)}"></i>${esc(e.name)}</span>`).join('')}<span><i style="--c:#56657b"></i>General</span></div></aside></div>`})();if(inEv)S.calEv=keep;return inEv?out.replace(/^<div class="top">[\s\S]*?<\/div><\/div>\s*<div class="cal-wrap">/,'<div class="cal-wrap">'):out},
 
 new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,r)=>a+r.cost,0),price=cost*1.2;
  const vs=D.venues.filter(v=>v.area==q.area),lo=rows.reduce((a,r)=>a+r.lo,0)*1.2,hi=rows.reduce((a,r)=>a+r.hi,0)*1.2,unpriced=rows.filter(r=>!r.cost).length;
@@ -828,7 +905,7 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
  <div class="scroll" style="margin-top:14px"><table><tbody>${rows.map(r=>`<tr><td>${esc(r.svc)}${r.qty>1?` <span class="mut sm">×${r.qty}</span>`:''}<div class="mut sm">${esc(r.src)}</div></td><td class="n">${$(r.cost*1.2)}</td></tr>`).join('')}</tbody></table></div></div></div>`},
 
 ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- const tabs=[['items','Items & vendors'],['plan','Timeline'],['team','Team ('+(e.team||[]).length+')'],['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & media ('+(e.files||[]).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
+ const tabs=[['overview','Overview'],['items','Items & vendors'],['plan','Timeline'],['cal','Calendar'],['ros','Run of show ('+(e.ros||[]).length+')'],['team','Team ('+(e.team||[]).length+')'],['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & links ('+(e.files||[]).length+')'],['chat','Chat ('+chatOf(e).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
  return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span> ':''}${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)} · ${e.guests} guests · ${esc(e.client)}</p></div>
  <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-tab="billing">Invoices</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
  ${S.tab=="money"?"":`<div class="money"><div><small>Client price</small><span class="num">${$(f.price)}</span></div><div><small>Our cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${f.price?Math.round(f.profit/f.price*100):0}%</small><span class="num" style="color:var(--grn)">${$(f.profit)}</span></div><div><small>Client owes</small><span class="num" style="color:var(--red)">${$(f.due)}</span></div></div>`}
@@ -848,7 +925,7 @@ inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.
  <div class="sec-h"><h2>Coming up</h2></div>${up.map(fuRow).join('')||'<p class="mut">No reminders scheduled.</p>'}
  ${off.length?`<details><summary>Stopped, paused or finished · ${off.length}</summary><div style="margin-top:10px">${off.map(fuRow).join('')}</div></details>`:''}
  <div class="sec-h"><h2>Sent from the app</h2><span class="sm mut">last 25</span></div>${sent.length?`<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>What</th><th>To</th><th>Project</th><th>By</th></tr></thead><tbody>${sent.map(m=>`<tr><td data-l="When" style="white-space:nowrap">${esc(new Date(m.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</td><td data-l="What">${esc(KN[m.kind]||m.kind)}<div class="sm mut">${esc(m.su)}</div></td><td data-l="To">${esc(m.to||'(not filled in)')}</td><td data-l="Project"><a href="#ev-${m.e.id}">${esc(m.e.name)}</a></td><td data-l="By">${esc(M(m.by)?M(m.by).name:'')}</td></tr>`).join('')}</tbody></table></div><p class="sm mut">Logged when the email was opened in Gmail.</p>`:'<p class="mut">Nothing sent yet. Use Ask on a project item, or email an invoice.</p>'}
- ${D.inbox.length?`<div class="sec-h"><h2>Older replies</h2></div>`+D.inbox.slice().reverse().map(m=>{const e=E(m.ev),it=e&&e.items.find(i=>i.id==m.item);return`<div class="mail ${m.done?'':'new'}"><div class="row" style="justify-content:space-between"><b>${esc(m.from)}</b><span class="sm mut">${esc(m.when)}</span></div><div class="sm">Re: ${esc(e?e.name:'')} · ${esc(it?it.svc:'')}</div><pre>${esc(m.body)}</pre>
+ ${D.inbox.some(m=>m.kind!='chat')?`<div class="sec-h"><h2>Older replies</h2></div>`+D.inbox.filter(m=>m.kind!='chat').reverse().map(m=>{const e=E(m.ev),it=e&&e.items.find(i=>i.id==m.item);return`<div class="mail ${m.done?'':'new'}"><div class="row" style="justify-content:space-between"><b>${esc(m.from)}</b><span class="sm mut">${esc(m.when)}</span></div><div class="sm">Re: ${esc(e?e.name:'')} · ${esc(it?it.svc:'')}</div><pre>${esc(m.body)}</pre>
  <div class="row"><span class="chip">Found: ${m.avail?'available':'not available'}${m.price?' · '+$(m.price):''}</span>${m.done?'<span class="sm mut">Applied to the event</span>':`<button class="sm pri" data-apply="${m.id}">Apply to event</button>`}<a class="sm" href="#ev-${m.ev}">Open event</a></div></div>`}).join(''):''}`},
 
 money(){return moneyView()},
@@ -892,6 +969,10 @@ templates(){const t=S.tpl,rows=D.templates[t]||[],lo=rows.reduce((a,r)=>a+rng(r[
 };
 
 const TABS={
+overview(e,f){return overviewTab(e,f)},
+chat(e){return chatBox(e,true)},
+ros(e){return rosTab(e)},
+cal(e){return VIEWS.calendar(e)},
 team(e){const on=m=>(e.team||[]).find(t=>t.m==m);
  return`<p class="mut" style="margin:0 0 14px">Who is on this project and what each person owns. Items and tasks are assigned on the Items and Timeline tabs.</p><div class="tgrid">${D.team.map(m=>{const t=on(m.id),its=e.items.filter(i=>i.owner==m.id),tks=plan(e).list.filter(x=>x.owner==m.id&&!x.done),late=tks.filter(x=>x.state=='late').length;
   return`<div class="panel tcard ${t?'':'off'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="row" style="flex-wrap:nowrap">${av(m.id,'lg')}<div><b>${esc(m.name)}</b>${e.lead==m.id?'<div class="sm" style="color:var(--gold2);font-weight:600">Project lead</div>':''}</div></div>
@@ -960,11 +1041,11 @@ steps(e){return STEPS.map((s,i)=>`<label class="chk ${e.steps.includes(i)?'done'
 
 function route(){return location.hash.slice(1)||'events'}
 function render(){const r=route();nav(r);const m=document.getElementById('main');
- m.innerHTML='<div class="page">'+(r.startsWith('ev-')?VIEWS.ev(r.slice(3)):r.startsWith('client-')?VIEWS.client(r.slice(7)):(VIEWS[r]||VIEWS.events)())+'</div>'}
+ m.innerHTML='<div class="page">'+(r.startsWith('ev-')?VIEWS.ev(r.slice(3)):r.startsWith('client-')?VIEWS.client(r.slice(7)):(VIEWS[r]||VIEWS.events)())+'</div>';const ms=document.getElementById('msgs');if(ms)ms.scrollTop=ms.scrollHeight}
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
 
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -972,6 +1053,14 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.fkind){S.fkind=ds.fkind;render();return}
  if(ds.fopen){openFile(ds.fopen);return}
  if(ds.signout!==undefined){signOut();return}
+ if(ds.act=='search'){searchModal();return}
+ if(ds.sgo){document.getElementById('layer').innerHTML='';const[g,sub]=ds.sgo.split(':');if(g=='contacts')S.vendSvc=sub;if(g=='venues')S.venueArea=sub;if(g.startsWith('ev-'))S.tab='overview';location.hash=g;render();return}
+ if(ds.chatrm){D.inbox=D.inbox.filter(m=>m.id!=ds.chatrm)}
+ if(ds.pplrm){e.people=(e.people||[]).filter(p=>p.id!=ds.pplrm)}
+ if(ds.rosrm){e.ros=(e.ros||[]).filter(x=>x.id!=ds.rosrm)}
+ if(ds.act=='ros-mail'){const to=[...new Set(e.items.filter(i=>i.status=='booked').map(mailOf).filter(Boolean))];compose(to.join(','),'Run of show: '+e.name+', '+fmtD(e.date).full,rosText(e));logMail(e,'ros',to.join(', '),'Run of show');save();return}
+ if(ds.act=='ros-wa'){try{navigator.clipboard.writeText(rosText(e));toast('Copied. Paste it into WhatsApp')}catch(x){toast('Could not copy')}return}
+ if(ds.act=='ros-print'){const w=window.open('','_blank');if(w){w.document.write('<title>Run of show</title><pre style="font:15px/1.6 Inter,system-ui,sans-serif;white-space:pre-wrap;padding:30px">'+esc(rosText(e))+'</pre>');w.document.close();w.print()}return}
  if(ds.payitem!==undefined){S.payItem=ds.payitem;render();return}
  if(ds.prm){if(S.prmAsk!=ds.prm){S.prmAsk=ds.prm;setTimeout(()=>S.prmAsk='',4000);return toast('Press ✕ again to delete this payment')}e.pay=e.pay.filter(p=>p.id!=ds.prm);S.prmAsk='';toast('Payment deleted')}
  if(ds.bookvia){const[via,iid]=ds.bookvia.split('|'),it=e&&e.items.find(i=>i.id==iid);if(it){doBook(e,it,via);save();render()}return}
@@ -1015,6 +1104,9 @@ document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f
  if(ds.cfg!==undefined){let v=t.value;if(t.type=='number')v=Math.max(+t.min||0,Math.min(+t.max||1e9,+v||0));setCfg(ds.cfg,v);save();if(t.type=='number')render();return}
  if(ds.cfgb!==undefined){setCfg(ds.cfgb,t.checked);save();render();return}
  if(ds.fevery||ds.fmax){const{o}=fuObj(ds.fevery||ds.fmax);if(o){o.rem={...(o.rem||{n:0,last:''}),[ds.fevery?'every':'max']:Math.max(1,+t.value||1)};save();render()}return}
+ if(ds.einfo&&e){let v=t.value;if(ds.einfo=='guests')v=+v||0;if(ds.einfo=='name'&&!v.trim())return render();e[ds.einfo]=v;if(ds.einfo=='venue'){const vi=e.items.find(i=>i.svc=='Venue');if(vi)vi.vendor=v}save();if(['date','venue','name','type','area'].includes(ds.einfo))render();return}
+ if(ds.edtbc!==undefined&&e){e.dateTbc=t.checked;save();render();return}
+ if(ds.ros&&e){const[id,k]=ds.ros.split('|'),x=(e.ros||[]).find(r=>r.id==id);if(x){x[k]=t.value;save();if(k=='time')render()}return}
  if(ds.est&&e){const i=e.items.find(x=>x.id==ds.est);i.est=+t.value||0;save();render();return}
  if(ds.price&&e){const i=e.items.find(x=>x.id==ds.price);if(t.value==='')delete i.price;else i.price=+t.value;save();render();return}
  if(ds.emodel!==undefined&&e){e.model=t.value;save();render();return}
@@ -1048,6 +1140,9 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
   items:est(q.type,q.area,+q.guests,q.venue).map(r=>({id:uid(),svc:r.svc,vendor:r.svc=='Venue'?(q.venue||((D.venues.find(v=>v.name==r.src)||{}).id||'')):'',qty:r.qty,cost:0,status:'needed'}))};
   if(!ne.venue)ne.venue=(ne.items.find(i=>i.svc=='Venue')||{}).vendor||'';D.events.push(ne);save();S.tab='items';location.hash='ev-'+ne.id;toast('Event created with the '+q.type+' list');return}
  if(id=='payform'){const pv=document.getElementById('p-inv'),inv=pv&&g('p-dir')=='in'?pv.value:'';e.pay.push({id:uid(),dir:g('p-dir'),who:g('p-who'),amt:+g('p-amt')||0,memo:g('p-memo'),date:iso(TODAY),...(inv?{inv}:{})})}
+ if(id=='chatform'){const t=g('chat-t');if(!t)return;D.inbox.push({id:'m'+Date.now().toString(36)+uid(),kind:'chat',ev:e.id,by:(ME&&ME.id)||'',t,at:new Date().toISOString(),done:true});save();render();const c=document.getElementById('chat-t');if(c)c.focus();return}
+ if(id=='pplform'){(e.people=e.people||[]).push({id:uid(),name:g('pp-name'),role:g('pp-role'),phone:g('pp-phone'),email:g('pp-email')});toast('Added')}
+ if(id=='rosform'){(e.ros=e.ros||[]).push({id:uid(),time:g('ro-time'),what:g('ro-what'),kind:g('ro-kind'),who:g('ro-who')})}
  if(id=='payitemform'){const it=e.items.find(i=>i.id==S.payItem),a=+g('pi-amt')||0;if(it&&a>0){e.pay.push({id:uid(),dir:'out',who:(who(it)?who(it).name:it.vname)||it.svc,amt:a,date:g('pi-date')||iso(TODAY),method:g('pi-method'),by:g('pi-by'),item:it.id});toast('Payment to '+((who(it)||{}).name||it.vname||it.svc)+' recorded')}S.payItem=''}
  if(id=='inform'){const a=+g('i-amt')||0,iv=document.getElementById('i-inv');if(a>0){e.pay.push({id:uid(),dir:'in',who:g('i-who'),amt:a,cat:g('i-cat'),date:g('i-date')||iso(TODAY),memo:g('i-memo'),...(iv&&iv.value?{inv:iv.value}:{})});toast('Money in recorded')}}
  if(id=='outform'){const a=+g('o-amt')||0,iid=g('o-item'),it=e.items.find(i=>i.id==iid);if(a>0){e.pay.push({id:uid(),dir:'out',who:g('o-who')||(it?(who(it)?who(it).name:it.vname)||it.svc:''),amt:a,method:g('o-method'),date:g('o-date')||iso(TODAY),memo:g('o-memo'),...(it?{item:it.id}:{})});toast('Money out recorded')}}
@@ -1061,7 +1156,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
  if(id=='fileform'){const u=g('f-url');if(!okUrl(u)){toast('Paste a full link starting with https://');return}(e.files=e.files||[]).unshift({id:uid(),name:g('f-name'),url:u,kind:g('f-kind'),by:g('f-by'),at:new Date().toISOString().slice(0,10)});S.fkind='All';toast('Link added')}
  if(id=='noteform'&&g('n-text')){e.notes.push({id:uid(),t:g('n-text'),by:(ME&&ME.name)||'You'})}
  save();render()});
-addEventListener('hashchange',()=>{S.fkind='All';if(route().startsWith('ev-'))S.tab=S.tab||'items';render();document.getElementById('main').scrollTop=0});
+addEventListener('hashchange',()=>{S.fkind='All';if(route().startsWith('ev-')){const id=route().slice(3);if(S.lastEv!=id){S.lastEv=id;S.tab='overview'}}render();document.getElementById('main').scrollTop=0});
 S.cal.sel=iso(TODAY);if(LIVE){document.body.classList.add('locked');startLive()}else render();showOpener();
 }
 </script>

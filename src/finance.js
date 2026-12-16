@@ -20,7 +20,7 @@ function bookModal(e,i){const v=bookVars(e,i),t=cfg().tpl.book,em=mailOf(i),ph=p
 function doBook(e,i,via){const v=bookVars(e,i),t=cfg().tpl.book,su=fill(t.su,v),body=fill(t.body,v);i.status='booked';i.bookedAt=iso(TODAY);
  if(via=='email'){compose(mailOf(i),su,body);logMail(e,'book',mailOf(i),su)}else if(via=='wa'){whatsapp(phoneOf(i),body);logMail(e,'wa',phoneOf(i),su)}
  document.getElementById('layer').innerHTML='';toast(i.svc+' booked')}
-const KN2={ask:'Availability request',vend:'Vendor follow-up',inv:'Invoice',invrem:'Payment reminder',w9:'W-9 request',book:'Booking confirmation',wa:'WhatsApp'};
+const KN2={ros:'Run of show',ask:'Availability request',vend:'Vendor follow-up',inv:'Invoice',invrem:'Payment reminder',w9:'W-9 request',book:'Booking confirmation',wa:'WhatsApp'};
 
 /* project import: merges a prepared file of projects + contacts without touching anything else */
 const normN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
