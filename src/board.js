@@ -76,3 +76,94 @@ function vcmpSet(e,k,id,raw){const r=e.vcmp.rows[k];if(!r)return;const v=String(
 /* venues: edit any field in place, so the app (not the spreadsheet) is the venue master list */
 function venueEdit(v){return`<details><summary>Edit venue</summary><div class="form" style="margin-top:10px">${[['name','Name'],['addr','Address'],['ct','Contact person'],['em','Email'],['ph','Phone']].concat(VF).map(([k,l])=>`<div${['other','li','eq','food'].includes(k)?' style="grid-column:1/-1"':''}><label>${l}</label>${['other','li','eq','food','pr','cap'].includes(k)?`<textarea rows="2" data-vf="${esc(v.id)}|${k}">${esc(v[k]||'')}</textarea>`:`<input data-vf="${esc(v.id)}|${k}" value="${esc(v[k]||'')}">`}</div>`).join('')}
  <div><label>Area</label><select data-vf="${esc(v.id)}|area">${AREAS.map(a=>`<option ${a==v.area?'selected':''}>${esc(a)}</option>`).join('')}</select></div></div></details>`}
+
+/* drag-and-drop: drop files or links anywhere on a project page; they land in its Files tab */
+const fGuess = n => { n = (n || '').toLowerCase();
+  return /\.(jpe?g|png|heic|gif|webp)\b/.test(n) || /photo|pics?\b/.test(n) ? 'Photos'
+    : /\.(mov|mp4|m4v|avi)\b/.test(n) || /video|vimeo|youtu/.test(n) ? 'Video'
+    : /w-?9|1099/.test(n) ? 'W-9 / 1099'
+    : /contract|agreement|signed/.test(n) ? 'Contract'
+    : /rider|tech|stage.?plot|input.?list/.test(n) ? 'Rider / tech pack'
+    : /promo|flyer|poster|graphic|logo|\.(ai|psd|svg)\b/.test(n) ? 'Promo / graphics' : 'Other'; };
+const linkName = u => { try { const x = new URL(u), p = decodeURIComponent(x.pathname.split('/').filter(Boolean).pop() || '');
+  return p && !/^[\w-]{14,}$/.test(p) && !/^(view|edit|s|d|file)$/i.test(p) ? p.replace(/[_+]/g, ' ') : x.hostname.replace(/^www\./, '') + ' link'; } catch (_) { return u; } };
+function addLinks(e, urls) {
+  const ok = urls.filter(okUrl); e.files = e.files || []; let n = 0;
+  ok.forEach(u => { if (e.files.some(f => f.url == u)) return; const nm = linkName(u); n++;
+    e.files.unshift({id: uid(), name: nm, url: u, kind: fGuess(nm + ' ' + u), by: (ME && ME.id) || '', at: new Date().toISOString().slice(0, 10)}); });
+  if (n) save(); return n;
+}
+async function addDropped(e, files, text) {
+  if (files.length) {
+    if (!LIVE || !ME) { toast('Dropped files are stored once you are signed in. Links work right now.'); return; }
+    S.tab = 'files'; for (const f of files) await uploadFile(e, f, f.name, fGuess(f.name), ''); return;
+  }
+  const urls = (text || '').split(/\s+/).filter(x => /^https?:\/\//i.test(x)), n = addLinks(e, urls);
+  if (n) { S.tab = 'files'; S.fkind = 'All'; render(); toast(n == 1 ? 'Link added to Files' : n + ' links added to Files'); }
+  else if (urls.length) toast('That link is already in Files'); else toast('Drop a file or a link');
+}
+let dragN = 0;
+const dragOk = ev => cur() && ev.dataTransfer && [...ev.dataTransfer.types].some(t => t == 'Files' || t == 'text/uri-list');
+const dropOff = () => { dragN = 0; document.body.classList.remove('dropping'); };
+document.addEventListener('dragenter', ev => { if (!dragOk(ev)) return; ev.preventDefault(); dragN++; document.body.classList.add('dropping'); });
+document.addEventListener('dragleave', () => { if (!dragN) return; if (--dragN <= 0) dropOff(); });
+document.addEventListener('dragover', ev => { if (dragOk(ev)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } });
+document.addEventListener('drop', ev => { const e = cur(), on = document.body.classList.contains('dropping'); dropOff(); if (!e || !ev.dataTransfer) return;
+  if (!on && ev.target.closest && ev.target.closest('input,textarea')) return;
+  ev.preventDefault(); addDropped(e, [...(ev.dataTransfer.files || [])], ev.dataTransfer.getData('text/uri-list') || ev.dataTransfer.getData('text/plain')); });
+document.addEventListener('paste', ev => { const e = cur(); if (!e || S.tab != 'files' || (ev.target.closest && ev.target.closest('input,textarea'))) return;
+  const t = ev.clipboardData && ev.clipboardData.getData('text/plain'), fs = [...((ev.clipboardData && ev.clipboardData.files) || [])];
+  if (fs.length || /https?:\/\//i.test(t || '')) { ev.preventDefault(); addDropped(e, fs, t); } });
+document.addEventListener('change', ev => { const t = ev.target, e = cur(); if (!e) return;
+  if (t.id == 'u-pick') { addDropped(e, [...t.files], ''); t.value = ''; }
+  else if (t.dataset && t.dataset.fkset) { const f = (e.files || []).find(x => x.id == t.dataset.fkset); if (f) { f.kind = t.value; save(); render(); } } });
+
+/* My Day: the home screen. My own overdue, today and this-week tasks across every project; "Everyone" shows the whole team's */
+const meId = () => (ME && ME.id) || (() => { try { return localStorage.getItem('singdesk-me') || ''; } catch (_) { return ''; } })();
+function dayTasks(mine) {
+  const me = meId(), out = [];
+  D.events.forEach(e => plan(e).list.forEach(x => { if (!x.done && (!mine || x.owner == me)) out.push({kind: 'x', e, x, due: x.due}); }));
+  (D.tasks || []).forEach(g => { if (!g.done && (!mine || g.owner == me)) out.push({kind: 'g', g, due: dt(g.date)}); });
+  return out.sort((a, b) => a.due - b.due);
+}
+function myDay() {
+  const me = meId(), M0 = (D.team || []).find(m => m.id == me), mine = S.dayAll ? false : true, wk = TODAY + 7 * DAY;
+  if (!me) return `<div class="md"><div class="md-h"><div><small>${fmtD(iso(TODAY)).full}</small><h1>My Day</h1></div></div>
+   <div class="card md-who"><h3>Who are you?</h3><p class="mut sm">Pick your name once and My Day shows your own tasks first.</p><div class="row">${(D.team || []).map(m => `<button data-meset="${m.id}">${esc(m.name)}</button>`).join('')}</div></div></div>`;
+  const all = dayTasks(mine), late = all.filter(t => t.due < TODAY), today = all.filter(t => t.due == TODAY), soon = all.filter(t => t.due > TODAY && t.due < wk);
+  const free = mine ? dayTasks(false).filter(t => t.due < wk && !(t.kind == 'g' ? t.g.owner : t.x.owner) && !(t.x && t.x.auto)) : [];
+  const shows = D.events.filter(e => { const d = dt(e.date); return d >= TODAY && d < TODAY + 14 * DAY; }).sort((a, b) => dt(a.date) - dt(b.date));
+  const chase = mine ? workOf(me).items.filter(({e}) => dt(e.date) >= TODAY && dt(e.date) < TODAY + 45 * DAY) : [];
+  const hr = new Date().getHours(), hi = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (M0 && mine ? ', ' + esc(M0.name) : '');
+  const row = t => { const c = t.kind == 'g' ? '#56657b' : evCol(t.e), when = t.due < TODAY ? `<em>${Math.round((TODAY - t.due) / DAY)}d late</em>` : t.due == TODAY ? '' : fmtD(iso(t.due)).dow + ' ' + fmtS(t.due);
+    return t.kind == 'g' ? `<label class="ag"><input type="checkbox" data-gtask="${t.g.id}"><div class="ag-t"><b>${esc(t.g.t)}</b><span><i style="--c:${c}"></i>General${when ? ' · ' + when : ''}</span></div>${mine ? '' : ownSel(`data-gown="${t.g.id}"`, t.g.owner)}</label>`
+      : `<label class="ag"><input type="checkbox" data-task="${t.x.id}" data-ev="${t.e.id}" ${t.x.auto ? 'disabled' : ''}><div class="ag-t"><b>${esc(t.x.t)}</b><span><i style="--c:${c}"></i><a href="#ev-${t.e.id}">${esc(t.e.name)}</a>${when ? ' · ' + when : ''}${t.x.auto ? ' · ticks itself' : ''}</span></div>${mine ? '' : ownSel(`data-town="${t.x.id}" data-ev="${t.e.id}"`, t.x.owner)}</label>`; };
+  const sec = (title, list, empty, cls) => list.length || empty ? `<section class="card md-sec ${cls || ''}"><div class="md-st"><h3>${title}</h3>${list.length ? `<span>${list.length}</span>` : ''}</div>${list.map(row).join('') || `<p class="ag-empty">${empty}</p>`}</section>` : '';
+  return `<div class="md"><div class="md-h"><div><small>${fmtD(iso(TODAY)).full}</small><h1>${hi}</h1></div>
+   <div class="seg"><button class="${mine ? 'on' : ''}" data-dayall="0">My tasks</button><button class="${mine ? '' : 'on'}" data-dayall="1">Everyone</button></div></div>
+   <div class="md-sum"><div class="${late.length ? 'bad' : ''}"><b>${late.length}</b><span>Overdue</span></div><div><b>${today.length}</b><span>Today</span></div><div><b>${soon.length}</b><span>This week</span></div>${mine ? `<div><b>${chase.length}</b><span>Vendors to chase</span></div>` : `<div><b>${shows.length}</b><span>Shows in 2 weeks</span></div>`}</div>
+   ${shows.length ? `<div class="md-shows">${shows.map(e => { const n = Math.round((dt(e.date) - TODAY) / DAY); return `<a class="md-show" href="#ev-${e.id}"><span class="ag-tag">${n == 0 ? 'Today' : n == 1 ? 'Tomorrow' : 'In ' + n + ' days'}</span><b>${esc(e.name)}</b><span>${fmtD(e.date).dow}, ${fmtD(e.date).mon} ${fmtD(e.date).day}${V(e.venue) ? ' · ' + esc(V(e.venue).name) : ''}</span></a>`; }).join('')}</div>` : ''}
+   <form id="mdform" class="md-add"><input id="md-text" placeholder="Add a task for today…" aria-label="New task for today" required><button class="pri" type="submit">Add</button></form>
+   <div class="md-cols"><div>${sec('Overdue', late, '', 'late')}${sec('Today', today, late.length ? 'Nothing else due today.' : 'Nothing due today. Nice.')}${sec('This week', soon, '')}${free.length ? `<section class="card md-sec md-free"><div class="md-st"><h3>Nobody assigned yet</h3><span>${free.length}</span></div><p class="md-note">Due this week with no one on them. Pick a name to hand one out, or take it yourself.</p>${free.slice(0, 8).map(t => { const c = t.kind == 'g' ? '#56657b' : evCol(t.e), when = t.due < TODAY ? `<em>${Math.round((TODAY - t.due) / DAY)}d late</em>` : t.due == TODAY ? 'today' : fmtD(iso(t.due)).dow;
+      return `<div class="ag"><div class="ag-t"><b>${esc(t.kind == 'g' ? t.g.t : t.x.t)}</b><span><i style="--c:${c}"></i>${t.kind == 'g' ? 'General' : `<a href="#ev-${t.e.id}">${esc(t.e.name)}</a>`} · ${when}</span></div>${t.kind == 'g' ? ownSel(`data-gown="${t.g.id}"`, '', 'Assign') : ownSel(`data-town="${t.x.id}" data-ev="${t.e.id}"`, '', 'Assign')}</div>`; }).join('')}${free.length > 8 ? `<p class="ag-empty"><a href="#" data-dayall="1">See all ${free.length} under Everyone ›</a></p>` : ''}</section>` : ''}</div>
+   ${mine && chase.length ? `<div>${`<section class="card md-sec"><div class="md-st"><h3>Vendors to chase</h3><span>${chase.length}</span></div>${chase.slice(0, 12).map(({e, i}) => `<a class="ag ag-link" href="#ev-${e.id}"><div class="ag-t"><b>${esc(i.svc)}${who(i) ? ' · ' + esc(who(i).name) : i.vname ? ' · ' + esc(i.vname) : ''}</b><span><i style="--c:${evCol(e)}"></i>${esc(e.name)}</span></div>${stamp(i.status)}</a>`).join('')}${chase.length > 12 ? `<p class="ag-empty">+ ${chase.length - 12} more</p>` : ''}</section>`}</div>` : ''}</div>
+   ${mine ? `<p class="md-foot">Showing tasks assigned to ${M0 ? esc(M0.name) : 'you'}. ${ME && ME.id ? '' : `<a href="#" data-meset="">Not ${M0 ? esc(M0.name) : 'you'}?</a>`}</p>` : ''}</div>`;
+}
+document.addEventListener('submit', ev => { if (ev.target.id != 'mdform') return; ev.preventDefault(); ev.stopImmediatePropagation();
+  const t = document.getElementById('md-text').value.trim(); if (!t) return;
+  (D.tasks = D.tasks || []).push({id: 'g' + uid(), t, date: iso(TODAY), done: false, owner: S.dayAll ? '' : meId()}); save(); render(); toast('Added to today');
+  setTimeout(() => { const i = document.getElementById('md-text'); if (i) i.focus(); }, 30); }, true);
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-dayall],[data-meset]'); if (!b) return; ev.preventDefault();
+  if (b.dataset.dayall !== undefined) S.dayAll = b.dataset.dayall == '1';
+  else { try { b.dataset.meset ? localStorage.setItem('singdesk-me', b.dataset.meset) : localStorage.removeItem('singdesk-me'); } catch (_) {} }
+  render(); });
+
+/* bottom sheet: slides up, drag it down (or tap outside) to close */
+function closeSheet() { const s = document.querySelector('.modal.sheet'); if (!s) return; const p = s.firstElementChild;
+  p.style.transition = 'transform .22s cubic-bezier(.3,.6,.4,1)'; p.style.transform = 'translateY(105%)'; s.classList.add('closing');
+  setTimeout(() => { if (s.isConnected) document.getElementById('layer').innerHTML = ''; }, 220); }
+(() => { let y0 = null, dy = 0, p = null;
+  document.addEventListener('touchstart', ev => { const s = ev.target.closest('.modal.sheet>div'); if (!s) return; if (s.scrollTop > 0 && !ev.target.closest('.grab')) return; p = s; y0 = ev.touches[0].clientY; dy = 0; p.style.transition = 'none'; }, {passive: true});
+  document.addEventListener('touchmove', ev => { if (y0 == null) return; dy = Math.max(0, ev.touches[0].clientY - y0); p.style.transform = `translateY(${dy}px)`; }, {passive: true});
+  document.addEventListener('touchend', () => { if (y0 == null) return; y0 = null; if (dy > 70) closeSheet(); else { p.style.transition = 'transform .2s'; p.style.transform = ''; } });
+})();
