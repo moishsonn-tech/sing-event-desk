@@ -118,12 +118,13 @@ function sendFollowup(key){const{k,e,o}=fuObj(key);if(!o)return;const c=cfg(),t=
  else{v={...v,vendor:o.name};to=emails(o.email)[0]||''}
  const su=fill(t.su,v);compose(to,su,fill(t.body,v));const r=o.rem={...(o.rem||{n:0,last:''})};r.n=(r.n||0)+1;r.last=iso(TODAY);logMail(e,k=='inv'?'invrem':k,to,su)}
 const fuKey=x=>x.k+'|'+x.e.id+'|'+x.o.id;
-function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requested'],w9:['W-9','s-gold']}[x.k],key=fuKey(x),late=x.due&&x.next<TODAY;
- return`<div class="fu ${x.due?'due':''}"><div class="fu-m"><div class="row" style="gap:8px"><span class="stamp ${K[1]}">${K[0]}</span><b>${esc(x.who)}</b><span class="sm mut">${esc(x.e.name)}</span></div>
- <div class="sm" style="margin-top:4px">${esc(x.label)} · ${esc(x.to||'no email on file')}</div>
- <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
- <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
- <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
+function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requested'],w9:['W-9','s-gold']}[x.k],key=fuKey(x),late=x.due&&x.next<TODAY,open=S.fuOpen==key;
+ const when=x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next '+fmtS(x.next));
+ return`<div class="fu2 ${x.due?'due':''}"><div class="fu2-m"><span class="stamp ${K[1]}">${K[0]}</span><div style="min-width:0"><div class="fu2-t"><b>${esc(x.who)}</b><span>${esc(x.e.name)}</span></div>
+ <div class="fu2-s">${esc(x.label)}${x.to?'':' · <span style="color:var(--amb)">no email on file</span>'} · ${when}${x.r.n?' · sent '+x.r.n+' of '+x.max:''}</div></div></div>
+ <div class="fu2-a">${x.due?`<button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}<button class="sm ghost" data-fuopen="${key}" aria-expanded="${open}">${open?'Close':'More'}</button></div>
+ ${open?`<div class="fu2-x">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.due?`<button class="sm" data-fskip="${key}">Skip once</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm" data-fstop="${key}">Stop reminders</button>`}
+  <label class="inl sm">Remind every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"> times</label></div>`:''}</div>`}
 
 /* ---- QuickBooks Online: invoices go out from QuickBooks with a Pay online link (card / bank),
    and payments made there come back into the project. The keys and tokens live only in the

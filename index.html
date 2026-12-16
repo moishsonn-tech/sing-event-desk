@@ -415,6 +415,27 @@ button.ghost.sm,.card-h .ghost{border-color:transparent;background:none;color:va
 .money>div+div{border-left:1px solid #edf0f5!important}
 .money small{font-size:12px}.money .num{font-size:20px!important;font-weight:650;letter-spacing:-.01em;margin-top:4px}
 @media(max-width:760px){.money{grid-template-columns:repeat(2,minmax(0,1fr))}.money>div:nth-child(odd){border-left:0!important}.money>div:nth-child(n+3){border-top:1px solid #edf0f5!important}}
+.fu2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 16px;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:13px 16px;margin-bottom:8px}
+.fu2.due{border-left:3px solid var(--navy)}
+.fu2-m{display:flex;gap:12px;align-items:flex-start;min-width:0}.fu2-m .stamp{flex:none;margin-top:1px}
+.fu2-t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.fu2-t b{font-size:14.5px}.fu2-t span{font-size:13px;color:var(--mut)}
+.fu2-s{font-size:13px;color:var(--mut);margin-top:2px}
+.fu2-a{display:flex;gap:6px;align-items:center}
+.fu2-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid #edf0f5}
+.fu2-x input{width:56px;height:30px;min-height:0;padding:2px 6px;margin:0 4px}
+@media(max-width:760px){.fu2{grid-template-columns:1fr}.fu2-a{justify-content:flex-end}}
+@media(max-width:760px){
+ .itbl tr{grid-template-columns:1fr 1fr;gap:4px 14px;padding:14px 16px!important}
+ .itbl td{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:2px 0!important;min-width:0}
+ .itbl td::before{font-size:11.5px;margin-bottom:1px}
+ .itbl td[data-l="Item"]{grid-column:1/-1;margin-bottom:4px}.itbl td[data-l="Item"]::before{display:none}
+ .itbl td[data-l="Status"]{align-items:flex-start}.itbl td[data-l="Status"]:not(:has(.stamp)){display:none}
+ .itbl td[data-l=""]{grid-column:1/-1;margin-top:6px}.itbl td[data-l=""]::before{display:none}.itbl td[data-l=""] .row{justify-content:flex-start!important}
+ .itbl select,.itbl input{width:100%!important;max-width:none;height:36px;text-align:left!important}
+ .itbl td:last-child .ghost{opacity:1}
+}
+@media(max-width:760px){.itbl td,.itbl td.n{text-align:left!important}.itbl td::before{align-self:flex-start}.itbl td[data-l="Item"]{align-items:flex-start}.itbl td[data-l="Item"] .stamp{margin-top:4px}
+ .itbl td[data-l=""]{position:absolute;top:8px;right:8px;left:auto;width:auto!important;margin:0!important;grid-column:auto!important}.itbl td[data-l=""] .row{width:auto}.itbl tr{position:relative}}
 </style>
 
 <div class="app">
@@ -945,12 +966,13 @@ function sendFollowup(key){const{k,e,o}=fuObj(key);if(!o)return;const c=cfg(),t=
  else{v={...v,vendor:o.name};to=emails(o.email)[0]||''}
  const su=fill(t.su,v);compose(to,su,fill(t.body,v));const r=o.rem={...(o.rem||{n:0,last:''})};r.n=(r.n||0)+1;r.last=iso(TODAY);logMail(e,k=='inv'?'invrem':k,to,su)}
 const fuKey=x=>x.k+'|'+x.e.id+'|'+x.o.id;
-function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requested'],w9:['W-9','s-gold']}[x.k],key=fuKey(x),late=x.due&&x.next<TODAY;
- return`<div class="fu ${x.due?'due':''}"><div class="fu-m"><div class="row" style="gap:8px"><span class="stamp ${K[1]}">${K[0]}</span><b>${esc(x.who)}</b><span class="sm mut">${esc(x.e.name)}</span></div>
- <div class="sm" style="margin-top:4px">${esc(x.label)} · ${esc(x.to||'no email on file')}</div>
- <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
- <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
- <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
+function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requested'],w9:['W-9','s-gold']}[x.k],key=fuKey(x),late=x.due&&x.next<TODAY,open=S.fuOpen==key;
+ const when=x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next '+fmtS(x.next));
+ return`<div class="fu2 ${x.due?'due':''}"><div class="fu2-m"><span class="stamp ${K[1]}">${K[0]}</span><div style="min-width:0"><div class="fu2-t"><b>${esc(x.who)}</b><span>${esc(x.e.name)}</span></div>
+ <div class="fu2-s">${esc(x.label)}${x.to?'':' · <span style="color:var(--amb)">no email on file</span>'} · ${when}${x.r.n?' · sent '+x.r.n+' of '+x.max:''}</div></div></div>
+ <div class="fu2-a">${x.due?`<button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}<button class="sm ghost" data-fuopen="${key}" aria-expanded="${open}">${open?'Close':'More'}</button></div>
+ ${open?`<div class="fu2-x">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.due?`<button class="sm" data-fskip="${key}">Skip once</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm" data-fstop="${key}">Stop reminders</button>`}
+  <label class="inl sm">Remind every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"> times</label></div>`:''}</div>`}
 
 /* ---- QuickBooks Online: invoices go out from QuickBooks with a Pay online link (card / bank),
    and payments made there come back into the project. The keys and tokens live only in the
@@ -1215,7 +1237,7 @@ client(id){const e=E(id);if(!e)return'';const d=fmtD(e.date),f=fin(e),v=V(e.venu
 
 inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.why),off=fu.filter(x=>x.why),c=cfg();
  const sent=D.events.flatMap(e=>(e.mail||[]).map(m=>({...m,e}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,25),KN=KN2;
- return`<div class="top"><div><h1>Inbox &amp; follow-ups</h1><p>Emails open ready to go in Gmail as ${esc(c.mailbox)}. Reminders come due here on the schedule in <a href="#settings">Settings</a>; nothing is sent until someone presses Send.</p></div><a href="#settings"><button>Reminder settings</button></a></div>
+ return`<div class="top"><div><h1>Inbox &amp; follow-ups</h1><p>Reminders and emails waiting to go out. Nothing is sent until you press Send.</p></div><a href="#settings"><button>Reminder settings</button></a></div>
  <div class="sec-h"><h2>Due now${due.length?' · '+due.length:''}</h2></div>${due.map(fuRow).join('')||'<p class="mut">Nothing due. You are caught up.</p>'}
  <div class="sec-h"><h2>Coming up</h2></div>${up.map(fuRow).join('')||'<p class="mut">No reminders scheduled.</p>'}
  ${off.length?`<details><summary>Stopped, paused or finished · ${off.length}</summary><div style="margin-top:10px">${off.map(fuRow).join('')}</div></details>`:''}
@@ -1299,7 +1321,7 @@ plan(e){const{list,cr,ev}=plan(e),W=7*DAY,evw=wk(ev),nowk=wk(TODAY);
 items(e){return`<div class="scroll itwrap"><table class="stack itbl"><thead><tr><th>Item</th><th>Vendor</th><th>Handled by</th><th class="n">Estimate</th><th class="n">Final cost</th><th class="n">Client price</th><th>Status</th><th></th></tr></thead><tbody>
  ${e.items.map(i=>{const pool=i.svc=='Venue'?D.venues.slice():D.vendors.filter(v=>v.svc==catOf(i.svc)||v.id==i.vendor);pool.sort((a,b)=>(b.area==e.area)-(a.area==e.area));const ph=phoneOf(i);
  return`<tr><td data-l="Item"><b>${esc(i.svc)}</b>${i.qty>1?` <span class="sm mut">×${i.qty}</span>`:''}${i.fee?' <span class="stamp s-gold">Our fee</span>':''}${i.note?`<div class="sm mut" style="max-width:260px">${esc(i.note)}</div>`:''}</td>
- <td data-l="Vendor">${i.fee?'<span class="sm mut">SING</span>':`<select data-vend="${i.id}" class="${i.vendor?'':'empty'}" style="min-width:150px"><option value="">${i.vname&&!i.vendor?esc(i.vname):'Pick a vendor'}</option>${pool.map(v=>`<option value="${v.id}" ${v.id==i.vendor?'selected':''}>${esc(v.name)}${v.area==e.area?' ★':v.area&&v.area!='Location to confirm'?' · '+esc(v.area):''}</option>`).join('')}</select>`}</td>
+ <td data-l="Vendor">${i.fee?'<span class="sm mut">SING</span>':`<select data-vend="${i.id}" class="${i.vendor||i.vname?'':'empty'}" style="min-width:150px"><option value="">${i.vname&&!i.vendor?esc(i.vname):'Pick a vendor'}</option>${pool.map(v=>`<option value="${v.id}" ${v.id==i.vendor?'selected':''}>${esc(v.name)}${v.area==e.area?' ★':v.area&&v.area!='Location to confirm'?' · '+esc(v.area):''}</option>`).join('')}</select>`}</td>
  <td data-l="Handled by">${ownSel(`data-iown="${i.id}"`,i.owner)}</td>
  <td data-l="Estimate" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-est="${i.id}" value="${i.est?moneyIn(i.est):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Estimate">`}</td>
  <td data-l="Final cost" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-cost="${i.id}" value="${i.cost?moneyIn(i.cost):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Final cost">`}</td>
@@ -1341,7 +1363,7 @@ function render(){const r=route();nav(r);const m=document.getElementById('main')
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
 
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-invqbo],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-fuopen],[data-invqbo],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -1353,6 +1375,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.act=='menu'){document.getElementById('layer').innerHTML=`<div class="modal popm" data-close><div><a class="pm-i" href="#team" data-close><b>Team</b><span>Who leads what · import · backup</span></a><a class="pm-i" href="#templates" data-close><b>Standard lists</b><span>What each event type needs</span></a><a class="pm-i" href="#settings" data-close><b>Settings</b><span>Invoices, reminders, QuickBooks, Face ID</span></a></div></div>`;return}
  if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Directory','Venues and vendor contacts'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
  if(ds.act=='pk-add'){pkAdd();return}
+ if(ds.fuopen!==undefined){S.fuOpen=S.fuOpen==ds.fuopen?'':ds.fuopen;render();return}
  if(ds.act=='info-edit'){S.infoEdit=S.infoEdit==S.lastEv?'':S.lastEv;render();return}
  if(ds.act=='ppl-add'){S.pplAdd=!S.pplAdd;render();return}
  if(ds.act=='qbo-connect'){qboConnect();return}
