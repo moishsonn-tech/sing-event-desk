@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#06142b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SING Desk"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#06142b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SING Desk"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>SING Event Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,6 +115,8 @@ label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#3344
 .modal>div{background:#fff;border-radius:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px}
 .inv{font-variant-numeric:tabular-nums}
 .tabbar{display:none}
+.pk-btn{width:100%;padding:13px;font-size:16px}.lg-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0 4px}.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.pk-ico{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#1f5fbf,#06142b)}
 .sw input{width:auto;min-height:0;box-shadow:none;padding:0;margin:0}
 .board2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px;align-items:start}.bcol{display:grid;gap:20px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis>div{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:14px 16px;box-shadow:0 1px 3px rgba(7,18,38,.08)}
@@ -294,6 +296,39 @@ table{font-size:14px}th,td{padding:8px 6px}
 .dow span{padding:6px 4px;text-align:center}
 .dn{margin:0 auto}
 }
+
+/* ---- glass and phone polish ---- */
+body{background:radial-gradient(1100px 620px at 6% -12%,#dbe7f8 0%,rgba(219,231,248,0) 62%),radial-gradient(900px 520px at 104% 108%,#f5ead0 0%,rgba(245,234,208,0) 58%),#e6ebf2;background-attachment:fixed}
+.topbar{background:linear-gradient(180deg,#0b1d3d 0%,#06142b 100%);box-shadow:0 8px 24px -16px rgba(6,20,43,.7)}
+.panel,.money>div,.kpis>div,.pc,.scroll:has(>table),.file,.cal,.cats{border-color:rgba(185,197,213,.85);box-shadow:0 1px 2px rgba(7,18,38,.06),0 10px 28px -16px rgba(7,18,38,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+.modal{backdrop-filter:blur(6px) saturate(120%);-webkit-backdrop-filter:blur(6px) saturate(120%)}
+.modal>div{box-shadow:0 30px 80px -30px rgba(6,20,43,.6),inset 0 1px 0 #fff}
+.sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:-3px}
+.sheet{place-items:end center;padding:0}.sheet>div{width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px));animation:sheetUp .22s cubic-bezier(.2,.7,.3,1)}
+.grab{width:40px;height:5px;border-radius:3px;background:#c9d3e0;margin:4px auto 10px}
+.sh-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-decoration:none;color:var(--ink);padding:14px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;min-height:0}.sh-i:last-child{border-bottom:0}.sh-i span{font-size:13px;color:var(--mut)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(max-width:760px){
+ .app{grid-template-rows:auto minmax(0,1fr)}
+ .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between}
+ .tb-right{display:flex!important;align-items:center;gap:8px}.tb-right .sync{display:none}.tb-right .sb-t{display:none}
+ .sbtn{margin:0;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;display:grid;place-items:center}.tb-right a button.gold{min-height:40px;padding:6px 14px}
+ .main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ .tabbar{display:flex!important;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;border-radius:999px;padding:5px;gap:2px;
+  background:linear-gradient(180deg,rgba(23,45,86,.78),rgba(6,20,43,.86));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 34px -12px rgba(6,20,43,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+ .tabbar a{flex:1;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px!important;border-radius:999px;border-top:0!important;color:rgba(255,255,255,.7);font-size:10.5px;font-weight:600;transition:background .2s,color .2s}
+ .tabbar a.on{color:#fff;background:linear-gradient(180deg,rgba(244,205,94,.34),rgba(244,205,94,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(244,205,94,.5)}
+ .ti{position:relative;display:block;width:22px;height:22px}.ti svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .ti i{position:absolute;top:-5px;right:-11px;background:var(--gold);color:var(--navy);font-style:normal;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px;line-height:16px;min-width:16px;text-align:center}
+ .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ .top{margin-bottom:16px}.top .row{width:100%}
+ .tabs{margin:16px -16px 16px;padding:0 16px;position:sticky;top:0;z-index:5;background:rgba(230,235,242,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .panel{padding:16px;border-radius:18px}
+ .money .num{font-size:20px}
+ .stack tr{padding:12px 14px!important}
+ input,select,textarea{font-size:16px}
+}
+@media(max-width:760px) and (hover:none){html.ios .tabbar{backdrop-filter:blur(22px)}}
 </style>
 
 <div class="app">
@@ -315,17 +350,17 @@ table{font-size:14px}th,td{padding:8px 6px}
 <path d="M66.0768 47.5586H70.1932V48.6761H67.6357V49.8102H69.8269V50.9193H67.6357V52.1931H70.1932V53.3106H66.0768V47.5586Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M71.003 53.3106V47.5586H72.4797L74.5017 50.8212V47.5586H75.8979V53.3106H74.4935L72.3992 49.9332V53.3106H71.003Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M79.5922 48.7742V53.3106H78.0251V48.7742H76.4827V47.5586H81.1428V48.7742H79.5922Z" fill="white" style="fill:white;fill-opacity:1;"/>
-</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><button class="sbtn" data-act="search" aria-label="Search">Search <span style="opacity:.6">/</span></button><a href="#new"><button class="gold">New inquiry</button></a></div></header>
+</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><button class="sbtn" data-act="search" aria-label="Search"><span class="sb-t">Search </span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><a href="#new"><button class="gold">New inquiry</button></a></div></header>
   <main class="main" id="main"></main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
 <div id="layer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=m=>'$'+Math.round(m).toLocaleString('en-US');
+const $=m=>(Math.round(m)<0?'-':'')+'$'+Math.abs(Math.round(m)).toLocaleString('en-US');
 const uid=()=>Math.random().toString(36).slice(2,8);
 const AREAS=['Brooklyn','Manhattan','Jersey City','Newark','North Jersey','Central Jersey','Long Island','Location to confirm'];
 const TYPES=['Concert','High-end concert','Dinner','Fundraiser','Wedding','Corporate'];
@@ -347,6 +382,7 @@ let D;try{if(!(CFG.url&&window.supabase))D=JSON.parse(localStorage.getItem('sing
 SEED.venues.forEach(v=>v.rental=priceOf(v.pr));
 if(!D)D=JSON.parse(JSON.stringify(SEED));
 const save=()=>{if(LIVE){schedulePush();return}try{localStorage.setItem('singdesk-v4',JSON.stringify(D))}catch(e){}};
+/*@live-start*/
 /* ---- LIVE MODE: Supabase sign-in, shared data, live updates, private files ----
    Off when CFG.url is blank (the Claude artifact and local tests run exactly as before). */
 const LIVE = !!(CFG.url && CFG.key && window.supabase);
@@ -444,14 +480,18 @@ function loginScreen(msg) {
   document.body.append(el);
   const step = S.login || 'email';
   el.innerHTML = `<div class="lg-card">${LOGO}<h1>Event Desk</h1>
-   ${step === 'email' ? `<p>Sign in with your Sing Entertainment email.</p>
-   <form id="lg-email"><label for="lg-e">Email</label><input id="lg-e" type="email" autocomplete="email" required placeholder="name@singentertainment.net" value="${esc(S.loginEmail || '')}"><button class="gold" type="submit">Email me a code</button></form>`
+   ${step === 'email' ? `${pkOK() ? `<button class="gold pk-btn" id="lg-pk" type="button">${pkOnDevice() ? 'Sign in with ' + bioName() : 'Sign in with a passkey'}</button><div class="lg-or"><span>or</span></div>` : ''}<p>Sign in with your Sing Entertainment email.</p>
+   <form id="lg-email"><label for="lg-e">Email</label><input id="lg-e" type="email" autocomplete="email" required placeholder="name@singentertainment.net" value="${esc(S.loginEmail || '')}"><button class="${pkOK() ? '' : 'gold'}" type="submit">Email me a code</button></form>`
    : `<p>We emailed a sign-in code to <b>${esc(S.loginEmail)}</b>. Enter it here.</p>
    <form id="lg-code"><label for="lg-c">Code</label><input id="lg-c" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,8}" maxlength="8"><button class="gold" type="submit">Sign in</button></form>
    <button class="ghost" id="lg-back" type="button">Use a different email</button>`}
    <p class="lg-msg" role="status">${esc(msg || '')}</p></div>`;
   const f = el.querySelector('form'); setTimeout(() => el.querySelector('input')?.focus(), 30);
   el.querySelector('#lg-back')?.addEventListener('click', () => { S.login = 'email'; loginScreen(); });
+  el.querySelector('#lg-pk')?.addEventListener('click', async () => {
+    try { const {error} = await SB.auth.signInWithPasskey(); if (error) return loginScreen(pkErr(error)); pkMark(); }
+    catch (x) { loginScreen('Passkey sign-in was cancelled. Try again, or use an emailed code.'); }
+  });
   f.addEventListener('submit', async ev => {
     ev.preventDefault(); ev.stopPropagation();
     const b = f.querySelector('button'); b.disabled = true;
@@ -463,12 +503,13 @@ function loginScreen(msg) {
     } else {
       const {error} = await SB.auth.verifyOtp({email: S.loginEmail, token: f.querySelector('input').value.trim(), type: 'email'});
       if (error) { b.disabled = false; return loginScreen('That code did not work. Check it, or go back and ask for a new one.'); }
+      if (pkOK() && !pkOnDevice()) S.offerPk = true;
     }
   }, true);
 }
 
 async function startLive() {
-  SB = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  SB = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: {passkey: true}}});
   const go = async session => {
     if (!session) { ME = null; document.body.classList.add('locked'); loginScreen(); return; }
     if (ME && ME.email === session.user.email) return;
@@ -479,7 +520,7 @@ async function startLive() {
       if (!m.data) { await SB.auth.signOut(); S.login = 'email'; return loginScreen('This email is not on the team list.'); }
       ME.id = m.data.member_id; ME.name = m.data.name;
       document.getElementById('login')?.remove(); document.body.classList.remove('locked');
-      listen(); render();
+      listen(); render(); if (S.offerPk) pkOffer();
     } catch (e) { setStatus('Offline', 'err'); loginScreen('Could not reach the server. Check your connection and reload.'); }
   };
   SB.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { location.reload(); return; } setTimeout(() => go(session), 0); });
@@ -504,6 +545,41 @@ async function openFile(path) {
   if (error || !data) { if (w) w.close(); return toast('Could not open that file'); }
   if (w) { w.opener = null; w.location = data.signedUrl; } else location.href = data.signedUrl;
 }
+
+/* passkeys: Face ID / Touch ID instead of an emailed code. Bound to desk.singentertainment.net
+   (Supabase Auth webauthn_rp_id). This browser remembers that it has one, to offer it first next time. */
+const PK_KEY = 'singdesk_passkey_device';
+const pkOK = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && SB && SB.auth && SB.auth.signInWithPasskey);
+const pkOnDevice = () => { try { return localStorage.getItem(PK_KEY) === '1'; } catch (x) { return false; } };
+const pkMark = () => { try { localStorage.setItem(PK_KEY, '1'); } catch (x) {} };
+const isPhone = () => /iPhone|iPad|Android/i.test(navigator.userAgent);
+const bioName = () => isPhone() ? 'Face ID' : /Macintosh/.test(navigator.userAgent) ? 'Touch ID' : 'a passkey';
+const pkErr = e => /not enabled|disabled|webauthn.*(off|not)|unsupported/i.test(e && e.message || '') ? 'Passkeys are not switched on for SING Desk yet. Use an emailed code for now.' : 'Passkey sign-in did not work: ' + (e && e.message || 'try again') + '. You can use an emailed code.';
+function pkOffer() {
+  S.offerPk = false;
+  document.getElementById('layer').innerHTML = `<div class="modal" data-close><div style="max-width:440px;text-align:center"><div class="pk-ico" aria-hidden="true">${isPhone() ? '◉' : '⌘'}</div><h2>Use ${bioName()} next time?</h2>
+   <p class="mut">Skip the emailed code: open SING Desk and sign in with ${bioName()} on this ${isPhone() ? 'phone' : 'computer'}.</p>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="gold" data-act="pk-add">Set up ${bioName()}</button><button class="ghost" data-close>Not now</button></div></div></div>`;
+}
+async function pkAdd() {
+  const {error} = await SB.auth.registerPasskey();
+  if (error) {
+    try { const {data} = await SB.auth.passkey.list(); if ((data || []).length) { pkMark(); document.getElementById('layer').innerHTML = ''; toast(bioName() + ' is already set up for you'); return; } } catch (x) {}
+    return toast(pkErr(error));
+  }
+  pkMark(); document.getElementById('layer').innerHTML = ''; S.pks = null; toast(bioName() + ' is set up on this ' + (isPhone() ? 'phone' : 'computer')); render();
+}
+async function pkLoad() { S.pks = 'busy'; try { const {data, error} = await SB.auth.passkey.list(); S.pks = error ? [] : (data || []).map(p => ({id: p.id, label: p.friendly_name || p.name || 'Passkey', at: p.created_at})); } catch (x) { S.pks = []; } render(); }
+async function pkRemove(id) { const {error} = await SB.auth.passkey.delete({passkeyId: id}); if (error) return toast('Could not remove it: ' + error.message); S.pks = null; toast('Passkey removed'); render(); }
+function pkPanel() {
+  if (!LIVE || !ME) return '';
+  if (S.pks == null && pkOK()) setTimeout(pkLoad, 0);
+  const l = Array.isArray(S.pks) ? S.pks : [];
+  return `<div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0 0 4px">Sign-in for ${esc(ME.name || ME.email)}</h3><p class="sm mut" style="margin:0">${pkOK() ? 'Add ' + bioName() + ' so you never wait for an emailed code. You stay signed in on each device until you sign out.' : 'This browser cannot use passkeys. Sign in with an emailed code.'}</p></div>
+   ${pkOK() ? `<button class="gold" data-act="pk-add">Add ${bioName()}</button>` : ''}</div>
+   ${l.map(p => `<div class="person"><div class="pav">✓</div><div style="flex:1"><b>${esc(p.label)}</b><div class="sm mut">${p.at ? 'Added ' + esc(new Date(p.at).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})) : ''}</div></div><button class="sm ghost" data-pkrm="${esc(p.id)}">Remove</button></div>`).join('')}</div>`;
+}
+/*@live-end*/
 
 const S={calWho:'',tpl:'Concert',tab:'items',cal:{y:new Date().getFullYear(),m:new Date().getMonth(),sel:''},calEv:'',venueArea:'Brooklyn',venueType:'',vendSvc:'Photographer',vendArea:'',stage:'',q:{type:'Concert',area:'Brooklyn',guests:400,date:'2027-03-14',venue:''}};
 const V=id=>D.venues.find(v=>v.id===id), C=id=>D.vendors.find(v=>v.id===id), E=id=>D.events.find(e=>e.id===id);
@@ -552,7 +628,8 @@ function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEac
 const NAV=[['events','Projects'],['calendar','Calendar'],['money','Money'],['team','Team'],['inbox','Inbox'],['venues','Venues'],['contacts','Contacts'],['templates','Standard lists'],['settings','Settings']];
 function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
  document.getElementById('topnav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}${k=='inbox'&&unread?`<b>${unread}</b>`:''}</a>`).join('');
- document.getElementById('tabbar').innerHTML=[['events','Projects'],['calendar','Calendar'],['money','Money'],['new','New'],['inbox','Inbox'+(unread?' '+unread:'')],['venues','Venues'],['contacts','Contacts']].map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}</a>`).join('')}
+ const more=['venues','contacts','templates','team','settings','new'].some(k=>r.startsWith(k));
+ document.getElementById('tabbar').innerHTML=[['events','Projects','M3 7h18M3 12h18M3 17h12'],['calendar','Calendar','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['money','Money','M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.4 5 1.5 5 3.6-2.2 3-5 3-5-1.1-5-3'],['inbox','Inbox','M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2h4l1-2h5']].map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${k=='inbox'&&unread?`<i>${unread}</i>`:''}</span><span>${l}</span></a>`).join('')+`<a href="#" data-act="more" class="${more?'on':''}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span><span>More</span></a>`}
 function stamp(s){return`<span class="stamp s-${s}">${{needed:'Needed',requested:'Asked',quoted:'Quoted',booked:'Booked'}[s]}</span>`}
 function itemBar(e){const n=e.items.length||1,c=s=>e.items.filter(i=>i.status==s).length;
  return`<div class="bar">${[['booked','grn'],['quoted','blu'],['requested','amb'],['needed','red']].map(([s,k])=>`<i style="width:${c(s)/n*100}%;background:var(--${k})"></i>`).join('')}</div>`}
@@ -605,6 +682,7 @@ function vcard(v){return`<article class="panel vc"><div class="vc-h"><div><h3>${
  <dl class="facts">${[['Capacity',v.cap],['Rough price',v.pr],['Union',v.un],['AV included',v.av]].map(([l,x])=>`<div><dt>${l}</dt><dd title="${esc(x)}">${val(x)}</dd></div>`).join('')}</dl>
  <div class="vcontact"><b>${val(v.ct)}</b><div class="sm">${val(v.em)}</div><div class="sm">${val(v.ph)}</div></div>
  <details><summary>Full venue sheet</summary><dl class="sheet">${VF.map(([k,l])=>`<dt>${l}</dt><dd>${val(v[k])}</dd>`).join('')}</dl></details></article>`}
+/*@feat-start*/
 /* ---- Invoices, emails from the office mailbox, follow-up reminders ----
    Emails open ready to send in Gmail as the office mailbox (nothing is sent without a person pressing Send).
    Reminders come due on the schedule in Settings; each one can be stopped, skipped or re-timed on its own. */
@@ -631,9 +709,24 @@ const nameOf=i=>{const w=who(i);if(!w)return'';if(i.svc=='Venue'){const n=String
 const longD=x=>fmtD(x).full.replace(/^\w+, /,'');
 function fill(t,v){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m).replace(/\n{3,}/g,'\n\n')}
 function evars(e){const v=V(e.venue);return{client:(e.contact||e.client||'').split(' ')[0]||'there',event:e.name,date:fmtD(e.date).full,venue:v?v.name:'the venue (to be confirmed)',guests:e.guests,sender:(ME&&ME.name)||'The SING team',pay:cfg().pay}}
-function compose(to,su,body){const c=cfg(),u='https://mail.google.com/mail/?authuser='+encodeURIComponent(c.mailbox)+'&view=cm&fs=1&tf=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
- const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(x){}}else{try{navigator.clipboard.writeText(body)}catch(x){}toast('Pop-up blocked. The email text is copied: paste it into Gmail.')}
+/* Branded email: Gmail's compose link takes plain text only, so the designed SING email (logo, gold rule, footer)
+   is put on the clipboard as rich HTML and Gmail opens with To and Subject filled: one paste and it's ready. */
+const EMAIL_LOGO='https://desk.singentertainment.net/icons/email-logo.png';
+function emailHtml(body){const c=cfg(),paras=String(body||'').split(/\n{2,}/).map(p=>`<p style="margin:0 0 14px">${esc(p).replace(/\n/g,'<br>').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" style="color:#1f5fbf">${u}</a>`)}</p>`).join('');
+ return`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef5;padding:24px 10px;font-family:Helvetica,Arial,sans-serif"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+ <tr><td style="background:#06142b;padding:22px 28px;border-bottom:4px solid #f4cd5e"><img src="${EMAIL_LOGO}" width="96" alt="SING Entertainment" style="display:block;border:0;width:96px;height:auto"></td></tr>
+ <tr><td style="padding:28px 28px 14px;color:#0b1b33;font-size:15px;line-height:1.6">${paras}</td></tr>
+ <tr><td style="padding:16px 28px;background:#f3f6fa;color:#45536a;font-size:12px;line-height:1.5;border-top:1px solid #e3e8f0"><b style="color:#06142b">${esc(c.co.name)}</b>${c.co.phone?' &middot; '+esc(c.co.phone):''} &middot; <a href="mailto:${esc(c.mailbox)}" style="color:#45536a">${esc(c.mailbox)}</a> &middot; <a href="https://${esc(c.co.web)}" style="color:#45536a">${esc(c.co.web)}</a></td></tr></table></td></tr></table>`}
+function compose(to,su,body){const c=cfg(),rich=c.rich!==false&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
+ if(rich){try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([emailHtml(body)],{type:'text/html'}),'text/plain':new Blob([body],{type:'text/plain'})})]).catch(()=>plainCopy(body))}catch(x){plainCopy(body)}}
+ const u='https://mail.google.com/mail/?authuser='+encodeURIComponent(c.mailbox)+'&view=cm&fs=1&tf=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(su)+(rich?'':'&body='+encodeURIComponent(body));
+ const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(x){}}else{plainCopy(body);toast('Pop-up blocked. The email text is copied: paste it into Gmail.')}
+ if(rich&&w)pasteHint();
  if(!to)toast('No email address on file. Fill in the To line in Gmail.')}
+function plainCopy(body){try{navigator.clipboard.writeText(body)}catch(x){}}
+function pasteHint(){const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);let seen=0;try{seen=localStorage.getItem('singdesk_paste_hint')}catch(x){}
+ if(seen)return toast('Branded email copied: paste it into Gmail ('+(mac?'⌘V':'Ctrl+V')+')');try{localStorage.setItem('singdesk_paste_hint','1')}catch(x){}
+ setTimeout(()=>{document.getElementById('layer').innerHTML=`<div class="modal" data-close><div style="max-width:440px;text-align:center"><div class="pk-ico" aria-hidden="true">✉</div><h2>Your branded email is copied</h2><p class="mut">In the Gmail window, click into the message and press <b>${mac?'⌘ V':'Ctrl V'}</b>. The SING logo, text and footer drop in, ready to send.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-close>Got it</button></div><p class="sm mut" style="margin-top:12px">Prefer plain emails? Turn this off in Settings.</p></div></div>`},60)}
 function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date().toISOString(),kind,to,su,by:(ME&&ME.id)||''});if(e.mail.length>200)e.mail.length=200}
 
 /* availability requests (the Ask button) */
@@ -844,7 +937,7 @@ function searchRun(q){q=normN(q);const box=document.getElementById('srch-r');if(
  box.innerHTML=R.slice(0,30).map(([go,k,t,s])=>`<button class="sres" data-sgo="${esc(go)}"><span class="stamp">${k}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(t)}</b><br><span class="sm mut">${esc(s)}</span></span></button>`).join('')||'<p class="sm mut" style="margin:12px 4px">Nothing found.</p>'}
 function chatSearch(q,hit,R){D.inbox.filter(m=>m.kind=='chat'&&hit(m.t)).slice(-10).forEach(m=>{const e=E(m.ev);if(e)R.push([`ev-${e.id}`,'Chat',m.t.slice(0,80),e.name+' · '+(M(m.by)?M(m.by).name:'')])})}
 addEventListener('keydown',ev=>{if((ev.key=='/'&&!editing())||(ev.key=='k'&&(ev.metaKey||ev.ctrlKey))){if(document.getElementById('srch'))return;ev.preventDefault();searchModal()}if(ev.key=='Escape'&&document.querySelector('#layer .modal'))document.getElementById('layer').innerHTML=''});
-
+/*@feat-end*/
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
  const tot=D.events.reduce((a,e)=>{const f=fin(e);a.p+=f.price;a.pr+=f.profit;a.due+=f.due;return a},{p:0,pr:0,due:0});
@@ -906,7 +999,7 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
 
 ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
  const tabs=[['overview','Overview'],['items','Items & vendors'],['plan','Timeline'],['cal','Calendar'],['ros','Run of show ('+(e.ros||[]).length+')'],['team','Team ('+(e.team||[]).length+')'],['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & links ('+(e.files||[]).length+')'],['chat','Chat ('+chatOf(e).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
- return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span> ':''}${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)} · ${e.guests} guests · ${esc(e.client)}</p></div>
+ return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span> ':''}${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)}${e.guests?' · '+e.guests+' guests':''} · ${esc(e.client)}</p></div>
  <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-tab="billing">Invoices</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
  ${S.tab=="money"?"":`<div class="money"><div><small>Client price</small><span class="num">${$(f.price)}</span></div><div><small>Our cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${f.price?Math.round(f.profit/f.price*100):0}%</small><span class="num" style="color:var(--grn)">${$(f.profit)}</span></div><div><small>Client owes</small><span class="num" style="color:var(--red)">${$(f.due)}</span></div></div>`}
  ${itemBar(e)}
@@ -930,7 +1023,7 @@ inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.
 
 money(){return moneyView()},
 settings(){const c=cfg();
- return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>
+ return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>${pkPanel()}
  <div class="setg"><div class="panel"><h3 style="margin-bottom:12px">On every invoice</h3><div style="display:grid;gap:12px">
  <div><label for="s-co">Company name</label><input id="s-co" data-cfg="co.name" value="${esc(c.co.name)}"></div>
  <div><label for="s-addr">Address</label><textarea id="s-addr" data-cfg="co.addr" rows="3" placeholder="Street&#10;City, State ZIP">${esc(c.co.addr)}</textarea></div>
@@ -940,7 +1033,7 @@ settings(){const c=cfg();
  <div class="panel"><h3 style="margin-bottom:4px">Reminders</h3><p class="sm mut" style="margin:0 0 8px">Defaults for every project. Any single reminder can be stopped or re-timed on the Inbox page, and a whole project can be paused on its Invoices tab.</p>
  ${Object.entries(REMN).map(([k,[n,d]])=>{const r=c.rem[k];return`<div class="remrow"><div><label class="sw" style="font-size:15px"><input type="checkbox" data-cfgb="rem.${k}.on" ${r.on?'checked':''}> ${n}</label><div class="sm mut" style="margin-top:2px">${d}</div></div>
  <label class="inl">Every <input type="number" min="1" max="60" data-cfg="rem.${k}.every" value="${r.every}" aria-label="${n}: days between"> days, up to <input type="number" min="1" max="20" data-cfg="rem.${k}.max" value="${r.max}" aria-label="${n}: most to send"></label></div>`}).join('')}
- <div style="margin-top:14px"><label for="s-mb">Send from (Gmail mailbox)</label><input id="s-mb" type="email" data-cfg="mailbox" value="${esc(c.mailbox)}"><div class="sm mut" style="margin-top:6px">Emails open in Gmail as this account. Sign in to it in your browser once.</div></div></div></div>
+ <div style="margin-top:14px"><label class="sw" style="font-size:15px;margin-bottom:12px"><input type="checkbox" data-cfgb="rich" ${c.rich!==false?"checked":""}> Branded emails (SING logo and footer, pasted into Gmail)</label><label for="s-mb">Send from (Gmail mailbox)</label><input id="s-mb" type="email" data-cfg="mailbox" value="${esc(c.mailbox)}"><div class="sm mut" style="margin-top:6px">Emails open in Gmail as this account. Sign in to it in your browser once.</div></div></div></div>
  <h2 style="margin:28px 0 6px">Email wording</h2><p class="sm mut" style="margin:0 0 14px">Words in braces fill in by themselves: {client} {event} {date} {venue} {guests} {vendor} {service} {invoice} {amount} {balance} {due} {pay} {sender}</p>
  <div class="setg">${Object.entries(TPLN).map(([k,[n,d]])=>`<div class="panel tpl"><div class="row" style="justify-content:space-between"><h3>${n}</h3>${D.cfg&&D.cfg.tpl&&D.cfg.tpl[k]?`<button class="sm ghost" data-tplreset="${k}">Reset to default</button>`:''}</div><p class="sm mut" style="margin:2px 0 10px">${d}</p>
  <label for="t-${k}-su">Subject</label><input id="t-${k}-su" data-cfg="tpl.${k}.su" value="${esc(c.tpl[k].su)}"><label for="t-${k}-b" style="margin-top:10px">Message</label><textarea id="t-${k}-b" data-cfg="tpl.${k}.body">${esc(c.tpl[k].body)}</textarea></div>`).join('')}</div>`},
@@ -1045,7 +1138,7 @@ function render(){const r=route();nav(r);const m=document.getElementById('main')
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
 
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -1054,6 +1147,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.fopen){openFile(ds.fopen);return}
  if(ds.signout!==undefined){signOut();return}
  if(ds.act=='search'){searchModal();return}
+ if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Venues','By area'],['contacts','Contacts','Vendors by service'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
+ if(ds.act=='pk-add'){pkAdd();return}
+ if(ds.pkrm){pkRemove(ds.pkrm);return}
  if(ds.sgo){document.getElementById('layer').innerHTML='';const[g,sub]=ds.sgo.split(':');if(g=='contacts')S.vendSvc=sub;if(g=='venues')S.venueArea=sub;if(g.startsWith('ev-'))S.tab='overview';location.hash=g;render();return}
  if(ds.chatrm){D.inbox=D.inbox.filter(m=>m.id!=ds.chatrm)}
  if(ds.pplrm){e.people=(e.people||[]).filter(p=>p.id!=ds.pplrm)}

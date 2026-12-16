@@ -95,14 +95,18 @@ function loginScreen(msg) {
   document.body.append(el);
   const step = S.login || 'email';
   el.innerHTML = `<div class="lg-card">${LOGO}<h1>Event Desk</h1>
-   ${step === 'email' ? `<p>Sign in with your Sing Entertainment email.</p>
-   <form id="lg-email"><label for="lg-e">Email</label><input id="lg-e" type="email" autocomplete="email" required placeholder="name@singentertainment.net" value="${esc(S.loginEmail || '')}"><button class="gold" type="submit">Email me a code</button></form>`
+   ${step === 'email' ? `${pkOK() ? `<button class="gold pk-btn" id="lg-pk" type="button">${pkOnDevice() ? 'Sign in with ' + bioName() : 'Sign in with a passkey'}</button><div class="lg-or"><span>or</span></div>` : ''}<p>Sign in with your Sing Entertainment email.</p>
+   <form id="lg-email"><label for="lg-e">Email</label><input id="lg-e" type="email" autocomplete="email" required placeholder="name@singentertainment.net" value="${esc(S.loginEmail || '')}"><button class="${pkOK() ? '' : 'gold'}" type="submit">Email me a code</button></form>`
    : `<p>We emailed a sign-in code to <b>${esc(S.loginEmail)}</b>. Enter it here.</p>
    <form id="lg-code"><label for="lg-c">Code</label><input id="lg-c" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,8}" maxlength="8"><button class="gold" type="submit">Sign in</button></form>
    <button class="ghost" id="lg-back" type="button">Use a different email</button>`}
    <p class="lg-msg" role="status">${esc(msg || '')}</p></div>`;
   const f = el.querySelector('form'); setTimeout(() => el.querySelector('input')?.focus(), 30);
   el.querySelector('#lg-back')?.addEventListener('click', () => { S.login = 'email'; loginScreen(); });
+  el.querySelector('#lg-pk')?.addEventListener('click', async () => {
+    try { const {error} = await SB.auth.signInWithPasskey(); if (error) return loginScreen(pkErr(error)); pkMark(); }
+    catch (x) { loginScreen('Passkey sign-in was cancelled. Try again, or use an emailed code.'); }
+  });
   f.addEventListener('submit', async ev => {
     ev.preventDefault(); ev.stopPropagation();
     const b = f.querySelector('button'); b.disabled = true;
@@ -114,12 +118,13 @@ function loginScreen(msg) {
     } else {
       const {error} = await SB.auth.verifyOtp({email: S.loginEmail, token: f.querySelector('input').value.trim(), type: 'email'});
       if (error) { b.disabled = false; return loginScreen('That code did not work. Check it, or go back and ask for a new one.'); }
+      if (pkOK() && !pkOnDevice()) S.offerPk = true;
     }
   }, true);
 }
 
 async function startLive() {
-  SB = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  SB = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: {passkey: true}}});
   const go = async session => {
     if (!session) { ME = null; document.body.classList.add('locked'); loginScreen(); return; }
     if (ME && ME.email === session.user.email) return;
@@ -130,7 +135,7 @@ async function startLive() {
       if (!m.data) { await SB.auth.signOut(); S.login = 'email'; return loginScreen('This email is not on the team list.'); }
       ME.id = m.data.member_id; ME.name = m.data.name;
       document.getElementById('login')?.remove(); document.body.classList.remove('locked');
-      listen(); render();
+      listen(); render(); if (S.offerPk) pkOffer();
     } catch (e) { setStatus('Offline', 'err'); loginScreen('Could not reach the server. Check your connection and reload.'); }
   };
   SB.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { location.reload(); return; } setTimeout(() => go(session), 0); });
@@ -154,4 +159,38 @@ async function openFile(path) {
   const {data, error} = await SB.storage.from('files').createSignedUrl(path, 300);
   if (error || !data) { if (w) w.close(); return toast('Could not open that file'); }
   if (w) { w.opener = null; w.location = data.signedUrl; } else location.href = data.signedUrl;
+}
+
+/* passkeys: Face ID / Touch ID instead of an emailed code. Bound to desk.singentertainment.net
+   (Supabase Auth webauthn_rp_id). This browser remembers that it has one, to offer it first next time. */
+const PK_KEY = 'singdesk_passkey_device';
+const pkOK = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && SB && SB.auth && SB.auth.signInWithPasskey);
+const pkOnDevice = () => { try { return localStorage.getItem(PK_KEY) === '1'; } catch (x) { return false; } };
+const pkMark = () => { try { localStorage.setItem(PK_KEY, '1'); } catch (x) {} };
+const isPhone = () => /iPhone|iPad|Android/i.test(navigator.userAgent);
+const bioName = () => isPhone() ? 'Face ID' : /Macintosh/.test(navigator.userAgent) ? 'Touch ID' : 'a passkey';
+const pkErr = e => /not enabled|disabled|webauthn.*(off|not)|unsupported/i.test(e && e.message || '') ? 'Passkeys are not switched on for SING Desk yet. Use an emailed code for now.' : 'Passkey sign-in did not work: ' + (e && e.message || 'try again') + '. You can use an emailed code.';
+function pkOffer() {
+  S.offerPk = false;
+  document.getElementById('layer').innerHTML = `<div class="modal" data-close><div style="max-width:440px;text-align:center"><div class="pk-ico" aria-hidden="true">${isPhone() ? '◉' : '⌘'}</div><h2>Use ${bioName()} next time?</h2>
+   <p class="mut">Skip the emailed code: open SING Desk and sign in with ${bioName()} on this ${isPhone() ? 'phone' : 'computer'}.</p>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="gold" data-act="pk-add">Set up ${bioName()}</button><button class="ghost" data-close>Not now</button></div></div></div>`;
+}
+async function pkAdd() {
+  const {error} = await SB.auth.registerPasskey();
+  if (error) {
+    try { const {data} = await SB.auth.passkey.list(); if ((data || []).length) { pkMark(); document.getElementById('layer').innerHTML = ''; toast(bioName() + ' is already set up for you'); return; } } catch (x) {}
+    return toast(pkErr(error));
+  }
+  pkMark(); document.getElementById('layer').innerHTML = ''; S.pks = null; toast(bioName() + ' is set up on this ' + (isPhone() ? 'phone' : 'computer')); render();
+}
+async function pkLoad() { S.pks = 'busy'; try { const {data, error} = await SB.auth.passkey.list(); S.pks = error ? [] : (data || []).map(p => ({id: p.id, label: p.friendly_name || p.name || 'Passkey', at: p.created_at})); } catch (x) { S.pks = []; } render(); }
+async function pkRemove(id) { const {error} = await SB.auth.passkey.delete({passkeyId: id}); if (error) return toast('Could not remove it: ' + error.message); S.pks = null; toast('Passkey removed'); render(); }
+function pkPanel() {
+  if (!LIVE || !ME) return '';
+  if (S.pks == null && pkOK()) setTimeout(pkLoad, 0);
+  const l = Array.isArray(S.pks) ? S.pks : [];
+  return `<div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0 0 4px">Sign-in for ${esc(ME.name || ME.email)}</h3><p class="sm mut" style="margin:0">${pkOK() ? 'Add ' + bioName() + ' so you never wait for an emailed code. You stay signed in on each device until you sign out.' : 'This browser cannot use passkeys. Sign in with an emailed code.'}</p></div>
+   ${pkOK() ? `<button class="gold" data-act="pk-add">Add ${bioName()}</button>` : ''}</div>
+   ${l.map(p => `<div class="person"><div class="pav">✓</div><div style="flex:1"><b>${esc(p.label)}</b><div class="sm mut">${p.at ? 'Added ' + esc(new Date(p.at).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})) : ''}</div></div><button class="sm ghost" data-pkrm="${esc(p.id)}">Remove</button></div>`).join('')}</div>`;
 }

@@ -23,7 +23,7 @@ if LIVE:
     src = src.replace("const CFG={url:'',key:''};", "const CFG=" + json.dumps({"url": cfg["url"], "key": cfg["key"]}) + ";", 1)
     a0 = src.index("const SEED={"); a1 = src.index("]};", src.index("\nteam:", a0)) + 3
     src = src[:a0] + "const SEED={venues:[],vendors:[],templates:{},events:[],inbox:[],team:[]};" + src[a1:]
-    src = src.replace("<script>", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n<script>', 1)
+    src = src.replace("<script>", '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>\n<script>', 1)
 
 if not LIVE:
     start = src.index("venues:[") + len("venues:")
@@ -73,9 +73,9 @@ page = (
     '<meta name="mobile-web-app-capable" content="yes">'
     '<meta name="apple-mobile-web-app-title" content="SING Desk">'
     '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
-    '<link rel="manifest" href="manifest.webmanifest">'
-    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
-    '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">'
+    '<link rel="manifest" href="manifest.webmanifest?v=2">'
+    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">'
+    '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">'
     "<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>"
     "</head><body>\n" + body + "\n</body></html>\n"
 )

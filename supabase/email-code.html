@@ -1,7 +1,18 @@
-<div style="font-family:Inter,Helvetica,Arial,sans-serif;max-width:460px;margin:0 auto;padding:28px;color:#071226">
-  <div style="background:#06142b;color:#fff;border-radius:14px;padding:18px 22px;font-weight:800;font-size:20px;letter-spacing:.04em">SING <span style="color:#f4cd5e">EVENT DESK</span></div>
-  <p style="font-size:16px;margin:24px 0 8px">Your sign-in code:</p>
-  <p style="font-size:34px;font-weight:800;letter-spacing:.18em;margin:0 0 20px">{{ .Token }}</p>
-  <p style="font-size:14px;color:#45536a;margin:0 0 6px">Type it into the Event Desk app. It works once and expires in an hour.</p>
-  <p style="font-size:14px;color:#45536a;margin:0">Didn't ask for this? Ignore this email. Nobody can sign in without the code.</p>
-</div>
+<!-- SING Event Desk sign-in code email. Paste into Supabase: Authentication > Emails > Templates > Magic Link (subject: "Your SING Event Desk code: {{ .Token }}"). -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef5;padding:32px 12px;font-family:Helvetica,Arial,sans-serif">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(6,20,43,.12)">
+      <tr><td style="background:#06142b;background-image:linear-gradient(135deg,#12306a,#06142b);padding:26px 30px;border-bottom:4px solid #f4cd5e">
+        <img src="https://desk.singentertainment.net/icons/email-logo.png" width="104" alt="SING Entertainment" style="display:block;border:0;width:104px;height:auto">
+        <div style="color:#f4cd5e;font-size:12px;font-weight:700;letter-spacing:.3em;margin-top:12px">EVENT DESK</div>
+      </td></tr>
+      <tr><td style="padding:30px 30px 8px;color:#071226">
+        <p style="font-size:16px;margin:0 0 14px">Here is your sign-in code:</p>
+        <div style="font-size:36px;font-weight:800;letter-spacing:.22em;color:#06142b;background:#f3f6fa;border:1px solid #d3dbe6;border-radius:14px;padding:16px 10px;text-align:center">{{ .Token }}</div>
+        <p style="font-size:14px;color:#45536a;margin:18px 0 6px">Type it into SING Event Desk. It works once and expires in an hour.</p>
+        <p style="font-size:14px;color:#45536a;margin:0 0 22px">Tip: once you are in, add Face ID in Settings and you will not need a code again on that device.</p>
+      </td></tr>
+      <tr><td style="padding:16px 30px;background:#f3f6fa;color:#6b7a90;font-size:12px;border-top:1px solid #e3e8f0">Didn't ask for this? Ignore this email. Nobody can sign in without the code.<br>SING Entertainment &middot; singentertainment.net</td></tr>
+    </table>
+  </td></tr>
+</table>

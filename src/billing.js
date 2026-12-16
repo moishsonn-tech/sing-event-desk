@@ -24,9 +24,24 @@ const nameOf=i=>{const w=who(i);if(!w)return'';if(i.svc=='Venue'){const n=String
 const longD=x=>fmtD(x).full.replace(/^\w+, /,'');
 function fill(t,v){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):m).replace(/\n{3,}/g,'\n\n')}
 function evars(e){const v=V(e.venue);return{client:(e.contact||e.client||'').split(' ')[0]||'there',event:e.name,date:fmtD(e.date).full,venue:v?v.name:'the venue (to be confirmed)',guests:e.guests,sender:(ME&&ME.name)||'The SING team',pay:cfg().pay}}
-function compose(to,su,body){const c=cfg(),u='https://mail.google.com/mail/?authuser='+encodeURIComponent(c.mailbox)+'&view=cm&fs=1&tf=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
- const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(x){}}else{try{navigator.clipboard.writeText(body)}catch(x){}toast('Pop-up blocked. The email text is copied: paste it into Gmail.')}
+/* Branded email: Gmail's compose link takes plain text only, so the designed SING email (logo, gold rule, footer)
+   is put on the clipboard as rich HTML and Gmail opens with To and Subject filled: one paste and it's ready. */
+const EMAIL_LOGO='https://desk.singentertainment.net/icons/email-logo.png';
+function emailHtml(body){const c=cfg(),paras=String(body||'').split(/\n{2,}/).map(p=>`<p style="margin:0 0 14px">${esc(p).replace(/\n/g,'<br>').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" style="color:#1f5fbf">${u}</a>`)}</p>`).join('');
+ return`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef5;padding:24px 10px;font-family:Helvetica,Arial,sans-serif"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+ <tr><td style="background:#06142b;padding:22px 28px;border-bottom:4px solid #f4cd5e"><img src="${EMAIL_LOGO}" width="96" alt="SING Entertainment" style="display:block;border:0;width:96px;height:auto"></td></tr>
+ <tr><td style="padding:28px 28px 14px;color:#0b1b33;font-size:15px;line-height:1.6">${paras}</td></tr>
+ <tr><td style="padding:16px 28px;background:#f3f6fa;color:#45536a;font-size:12px;line-height:1.5;border-top:1px solid #e3e8f0"><b style="color:#06142b">${esc(c.co.name)}</b>${c.co.phone?' &middot; '+esc(c.co.phone):''} &middot; <a href="mailto:${esc(c.mailbox)}" style="color:#45536a">${esc(c.mailbox)}</a> &middot; <a href="https://${esc(c.co.web)}" style="color:#45536a">${esc(c.co.web)}</a></td></tr></table></td></tr></table>`}
+function compose(to,su,body){const c=cfg(),rich=c.rich!==false&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
+ if(rich){try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([emailHtml(body)],{type:'text/html'}),'text/plain':new Blob([body],{type:'text/plain'})})]).catch(()=>plainCopy(body))}catch(x){plainCopy(body)}}
+ const u='https://mail.google.com/mail/?authuser='+encodeURIComponent(c.mailbox)+'&view=cm&fs=1&tf=1&to='+encodeURIComponent(to||'')+'&su='+encodeURIComponent(su)+(rich?'':'&body='+encodeURIComponent(body));
+ const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(x){}}else{plainCopy(body);toast('Pop-up blocked. The email text is copied: paste it into Gmail.')}
+ if(rich&&w)pasteHint();
  if(!to)toast('No email address on file. Fill in the To line in Gmail.')}
+function plainCopy(body){try{navigator.clipboard.writeText(body)}catch(x){}}
+function pasteHint(){const mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);let seen=0;try{seen=localStorage.getItem('singdesk_paste_hint')}catch(x){}
+ if(seen)return toast('Branded email copied: paste it into Gmail ('+(mac?'⌘V':'Ctrl+V')+')');try{localStorage.setItem('singdesk_paste_hint','1')}catch(x){}
+ setTimeout(()=>{document.getElementById('layer').innerHTML=`<div class="modal" data-close><div style="max-width:440px;text-align:center"><div class="pk-ico" aria-hidden="true">✉</div><h2>Your branded email is copied</h2><p class="mut">In the Gmail window, click into the message and press <b>${mac?'⌘ V':'Ctrl V'}</b>. The SING logo, text and footer drop in, ready to send.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-close>Got it</button></div><p class="sm mut" style="margin-top:12px">Prefer plain emails? Turn this off in Settings.</p></div></div>`},60)}
 function logMail(e,kind,to,su){(e.mail=e.mail||[]).unshift({id:uid(),at:new Date().toISOString(),kind,to,su,by:(ME&&ME.id)||''});if(e.mail.length>200)e.mail.length=200}
 
 /* availability requests (the Ask button) */
