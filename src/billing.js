@@ -124,3 +124,35 @@ function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requeste
  <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
  <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
  <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
+
+/* ---- QuickBooks Online: invoices go out from QuickBooks with a Pay online link (card / bank),
+   and payments made there come back into the project. The keys and tokens live only in the
+   server function (supabase/functions/qbo); this page never sees them. */
+async function qboCall(action,body){if(!LIVE||!SB)throw new Error('QuickBooks works in the live app only');
+ const{data,error}=await SB.functions.invoke('qbo',{body:{action,...(body||{})}});
+ if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(x){}if(/Failed to send|not found|404/i.test(m))m='QuickBooks is not set up on the server yet';throw new Error(m)}
+ if(data&&data.error)throw new Error(data.error);return data}
+async function qboStatus(){S.qbo='busy';try{S.qbo=await qboCall('status')}catch(x){S.qbo={ok:false,err:x.message}}render()}
+const qboOn=()=>S.qbo&&S.qbo.ok;
+function qboEnsure(){if(LIVE&&ME&&S.qbo===undefined)setTimeout(qboStatus,0)}
+function qboPanel(){if(!LIVE||!ME)return'';qboEnsure();const s=S.qbo;
+ const body=s=='busy'||s===undefined?'<p class="sm mut" style="margin:0">Checking…</p>'
+  :s.ok?`<p class="sm" style="margin:0"><span class="stamp s-booked">Connected</span> ${esc(s.company||'QuickBooks company')}${s.env=='sandbox'?' · <b style="color:var(--amb)">test company (sandbox)</b>':''}. Invoices get a <b>Send with QuickBooks</b> button: the client gets QuickBooks' email with a Pay online link, and <b>Check QuickBooks payments</b> brings payments back into the P&amp;L.</p>`
+  :`<p class="sm mut" style="margin:0">${s.err?esc(s.err)+'. ':''}Connect SING's QuickBooks Online so invoices go out from QuickBooks and clients can pay by card or bank transfer.</p>`;
+ return`<div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:240px"><h3 style="margin:0 0 6px">QuickBooks</h3>${body}</div>
+  ${s&&s.ok?`<div class="row"><button data-act="qbo-refresh">Refresh</button><button class="ghost" data-act="qbo-off">Disconnect</button></div>`:s&&s!='busy'&&!/not set up/.test(s.err||'')?`<button class="gold" data-act="qbo-connect">Connect QuickBooks</button>`:''}</div></div>`}
+async function qboConnect(){try{const{url}=await qboCall('connect');location.href=url}catch(x){toast(x.message)}}
+async function qboOff(){try{await qboCall('disconnect');S.qbo=undefined;toast('QuickBooks disconnected');render()}catch(x){toast(x.message)}}
+async function qboSend(e,inv,btn){if(!e.email)return toast('Add the client email under Bill to first');
+ if(btn){btn.disabled=true;btn.textContent='Sending…'}
+ try{if(!await flushNow())throw new Error('Could not save to the server first. Check the connection and try again');
+  const r=await qboCall('send',{ev:e.id,inv:inv.id});
+  inv.qbo={id:r.id,num:r.num,link:r.link,to:r.to,sent:r.sent};inv.sent=inv.sent||r.sent;logMail(e,'inv',r.to,'Invoice '+inv.no+' (QuickBooks)');save();
+  toast('Sent from QuickBooks to '+r.to+(r.link?'. Pay link ready':''))}
+ catch(x){toast(x.message)}render()}
+async function qboPayments(e,btn){if(btn){btn.disabled=true;btn.textContent='Checking…'}
+ try{const{invoices}=await qboCall('payments',{ev:e.id});let n=0,sum=0;
+  invoices.forEach(q=>{const inv=(e.invoices||[]).find(x=>x.id==q.inv);if(!inv)return;const have=paidOn(e,inv),add=r2(q.paid-have);
+   if(add>0.004){e.pay.push({id:uid(),dir:'in',who:e.client,amt:add,memo:'Invoice '+inv.no+' · paid in QuickBooks',date:iso(TODAY),inv:inv.id,cat:'Payment',method:'QuickBooks'});n++;sum+=add}});
+  if(n){save();toast(n+' payment'+(n>1?'s':'')+' from QuickBooks recorded: '+$2(sum))}else toast(invoices.length?'No new QuickBooks payments':'No invoices sent through QuickBooks yet')}
+ catch(x){toast(x.message)}render()}

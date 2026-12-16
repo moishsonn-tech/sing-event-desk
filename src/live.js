@@ -65,6 +65,10 @@ async function push() {
   setStatus('Saved', 'ok');
   if (pend) { pend = false; push(); }
 }
+/* wait until every local change is on the server (used before a server function reads the data) */
+async function flushNow() { if (!LIVE || !ME) return false; clearTimeout(pushT);
+  for (let i = 0; i < 80; i++) { if (!syncing) { await push(); if (!syncing && !pend) return document.getElementById('sync')?.classList.contains('ok') ?? true; } await new Promise(r => setTimeout(r, 150)); }
+  return false; }
 function schedulePush() { if (!LIVE || !ME) return; clearTimeout(pushT); setStatus('Saving…', 'busy'); pushT = setTimeout(push, 500); }
 addEventListener('beforeunload', ev => { if (LIVE && ME && (syncing || pushT && document.getElementById('sync')?.classList.contains('busy'))) { ev.preventDefault(); ev.returnValue = ''; } });
 

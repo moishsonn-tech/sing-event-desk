@@ -454,6 +454,10 @@ async function push() {
   setStatus('Saved', 'ok');
   if (pend) { pend = false; push(); }
 }
+/* wait until every local change is on the server (used before a server function reads the data) */
+async function flushNow() { if (!LIVE || !ME) return false; clearTimeout(pushT);
+  for (let i = 0; i < 80; i++) { if (!syncing) { await push(); if (!syncing && !pend) return document.getElementById('sync')?.classList.contains('ok') ?? true; } await new Promise(r => setTimeout(r, 150)); }
+  return false; }
 function schedulePush() { if (!LIVE || !ME) return; clearTimeout(pushT); setStatus('Saving…', 'busy'); pushT = setTimeout(push, 500); }
 addEventListener('beforeunload', ev => { if (LIVE && ME && (syncing || pushT && document.getElementById('sync')?.classList.contains('busy'))) { ev.preventDefault(); ev.returnValue = ''; } });
 
@@ -813,6 +817,38 @@ function fuRow(x){const K={inv:['Payment','s-needed'],vend:['Vendor','s-requeste
  <div class="sm mut">${x.why?esc(x.why):(x.due?(late?'Due since '+fmtS(x.next):'Due today'):'Next on '+fmtS(x.next))} · sent ${x.r.n||0} of ${x.max}${x.r.last?' · last '+fmtS(dt(x.r.last)):''}</div></div>
  <div class="fu-a"><label class="inl">Every <input type="number" min="1" max="60" data-fevery="${key}" value="${x.every}" aria-label="Days between reminders"> days, up to <input type="number" min="1" max="20" data-fmax="${key}" value="${x.max}" aria-label="Most reminders to send"></label>
  <div class="row" style="justify-content:flex-end">${x.k=='w9'?`<button class="sm" data-w9="${x.o.id}">W-9 received</button>`:''}${x.r.off?`<button class="sm" data-fon="${key}">Turn back on</button>`:`<button class="sm ghost" data-fstop="${key}">Stop</button>`}${x.due?`<button class="sm ghost" data-fskip="${key}">Skip once</button><button class="sm pri" data-fsend="${key}">Send</button>`:!x.why?`<button class="sm" data-fsend="${key}">Send now</button>`:''}</div></div></div>`}
+
+/* ---- QuickBooks Online: invoices go out from QuickBooks with a Pay online link (card / bank),
+   and payments made there come back into the project. The keys and tokens live only in the
+   server function (supabase/functions/qbo); this page never sees them. */
+async function qboCall(action,body){if(!LIVE||!SB)throw new Error('QuickBooks works in the live app only');
+ const{data,error}=await SB.functions.invoke('qbo',{body:{action,...(body||{})}});
+ if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(x){}if(/Failed to send|not found|404/i.test(m))m='QuickBooks is not set up on the server yet';throw new Error(m)}
+ if(data&&data.error)throw new Error(data.error);return data}
+async function qboStatus(){S.qbo='busy';try{S.qbo=await qboCall('status')}catch(x){S.qbo={ok:false,err:x.message}}render()}
+const qboOn=()=>S.qbo&&S.qbo.ok;
+function qboEnsure(){if(LIVE&&ME&&S.qbo===undefined)setTimeout(qboStatus,0)}
+function qboPanel(){if(!LIVE||!ME)return'';qboEnsure();const s=S.qbo;
+ const body=s=='busy'||s===undefined?'<p class="sm mut" style="margin:0">Checking…</p>'
+  :s.ok?`<p class="sm" style="margin:0"><span class="stamp s-booked">Connected</span> ${esc(s.company||'QuickBooks company')}${s.env=='sandbox'?' · <b style="color:var(--amb)">test company (sandbox)</b>':''}. Invoices get a <b>Send with QuickBooks</b> button: the client gets QuickBooks' email with a Pay online link, and <b>Check QuickBooks payments</b> brings payments back into the P&amp;L.</p>`
+  :`<p class="sm mut" style="margin:0">${s.err?esc(s.err)+'. ':''}Connect SING's QuickBooks Online so invoices go out from QuickBooks and clients can pay by card or bank transfer.</p>`;
+ return`<div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:240px"><h3 style="margin:0 0 6px">QuickBooks</h3>${body}</div>
+  ${s&&s.ok?`<div class="row"><button data-act="qbo-refresh">Refresh</button><button class="ghost" data-act="qbo-off">Disconnect</button></div>`:s&&s!='busy'&&!/not set up/.test(s.err||'')?`<button class="gold" data-act="qbo-connect">Connect QuickBooks</button>`:''}</div></div>`}
+async function qboConnect(){try{const{url}=await qboCall('connect');location.href=url}catch(x){toast(x.message)}}
+async function qboOff(){try{await qboCall('disconnect');S.qbo=undefined;toast('QuickBooks disconnected');render()}catch(x){toast(x.message)}}
+async function qboSend(e,inv,btn){if(!e.email)return toast('Add the client email under Bill to first');
+ if(btn){btn.disabled=true;btn.textContent='Sending…'}
+ try{if(!await flushNow())throw new Error('Could not save to the server first. Check the connection and try again');
+  const r=await qboCall('send',{ev:e.id,inv:inv.id});
+  inv.qbo={id:r.id,num:r.num,link:r.link,to:r.to,sent:r.sent};inv.sent=inv.sent||r.sent;logMail(e,'inv',r.to,'Invoice '+inv.no+' (QuickBooks)');save();
+  toast('Sent from QuickBooks to '+r.to+(r.link?'. Pay link ready':''))}
+ catch(x){toast(x.message)}render()}
+async function qboPayments(e,btn){if(btn){btn.disabled=true;btn.textContent='Checking…'}
+ try{const{invoices}=await qboCall('payments',{ev:e.id});let n=0,sum=0;
+  invoices.forEach(q=>{const inv=(e.invoices||[]).find(x=>x.id==q.inv);if(!inv)return;const have=paidOn(e,inv),add=r2(q.paid-have);
+   if(add>0.004){e.pay.push({id:uid(),dir:'in',who:e.client,amt:add,memo:'Invoice '+inv.no+' · paid in QuickBooks',date:iso(TODAY),inv:inv.id,cat:'Payment',method:'QuickBooks'});n++;sum+=add}});
+  if(n){save();toast(n+' payment'+(n>1?'s':'')+' from QuickBooks recorded: '+$2(sum))}else toast(invoices.length?'No new QuickBooks payments':'No invoices sent through QuickBooks yet')}
+ catch(x){toast(x.message)}render()}
 /* ---- Money: per-project P&L, who is paid, deposits, company money page, bookings, project import ---- */
 const icost=i=>i.fee?0:(+i.cost||+i.est||0);
 const sell=(e,i)=>i.fee?(+i.price||0):(i.price!=null&&i.price!==''?+i.price:icost(i)*(1+(+e.markup||0)/100));
@@ -1046,7 +1082,7 @@ inbox(){const fu=followups(),due=fu.filter(x=>x.due),up=fu.filter(x=>!x.due&&!x.
 
 money(){return moneyView()},
 settings(){const c=cfg();
- return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>${pkPanel()}
+ return`<div class="top"><div><h1>Settings</h1><p>What goes on invoices, which mailbox emails come from, and how often reminders go out. Shared by the whole team.</p></div></div>${pkPanel()}${qboPanel()}
  <div class="setg"><div class="panel"><h3 style="margin-bottom:12px">On every invoice</h3><div style="display:grid;gap:12px">
  <div><label for="s-co">Company name</label><input id="s-co" data-cfg="co.name" value="${esc(c.co.name)}"></div>
  <div><label for="s-addr">Address</label><textarea id="s-addr" data-cfg="co.addr" rows="3" placeholder="Street&#10;City, State ZIP">${esc(c.co.addr)}</textarea></div>
@@ -1130,10 +1166,10 @@ items(e){return`<div class="scroll"><table class="stack"><thead><tr><th>Item</th
  <div class="row" style="margin-top:14px"><select id="additem" style="width:auto">${services().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="additem-name" placeholder="or type any item" style="width:190px"><button data-act="additem">Add item</button>${e.items.length?'':`<button class="pri" data-act="fill">Fill from the ${esc(e.type)} standard list</button>`}<button class="ghost" data-act="askall">Ask every chosen vendor</button></div>
  <p class="sm mut">★ = works in ${esc(e.area)}. Final cost is what the vendor agreed; until there is one, the estimate counts. Client price is blank when it is our cost plus the ${e.markup}% markup (<input type="number" id="markup" value="${e.markup}" style="width:64px;padding:3px 6px" aria-label="Markup">%). "Ask" emails the vendor; "Book" sends a booking confirmation by email or WhatsApp.</p>`},
 billing(e,f){const c=cfg(),invs=(e.invoices||[]).slice().reverse(),pi=S.payInv;
- return`<div class="grid2"><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Invoices</h2><span class="sm mut">Numbered for the whole company, e.g. ${esc(invNo())} next</span></div>
+ return`<div class="grid2"><div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Invoices</h2><span class="sm mut">Numbered for the whole company, e.g. ${esc(invNo())} next${(qboEnsure(),'')}</span></div>${qboOn()&&invs.some(x=>x.qbo&&!x.void)?`<div class="row" style="margin:-2px 0 10px"><button class="sm" data-act="qbo-pay">Check QuickBooks payments</button></div>`:''}
  ${invs.length?`<div class="scroll"><table class="stack"><thead><tr><th>No.</th><th>Dated</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th>Status</th><th></th></tr></thead><tbody>${invs.map(inv=>{const st=invState(e,inv),tot=invTot(inv),pd=paidOn(e,inv);
-  return`<tr><td data-l="No."><b>${esc(inv.no)}</b><div class="sm mut">${esc({deposit:'Deposit',itemized:'Itemized',custom:'Custom'}[inv.kind]||'')}</div></td><td data-l="Dated">${esc(fmtS(dt(inv.date)))}</td><td data-l="Due">${esc(fmtS(dt(inv.due)))}</td><td data-l="Amount" class="n">${$2(tot)}</td><td data-l="Paid" class="n">${pd?$2(pd):'—'}</td><td data-l="Status"><span class="stamp ${INVST[st][1]}">${INVST[st][0]}</span>${inv.sent&&st!='paid'&&st!='void'?`<div class="sm mut">sent ${esc(fmtS(dt(inv.sent)))}</div>`:''}</td>
-  <td data-l=""><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="sm" data-invpdf="${inv.id}">PDF</button>${st=='void'||st=='paid'?'':`<button class="sm ${inv.sent?'':'pri'}" data-invmail="${inv.id}">${inv.sent?'Email again':'Email'}</button><button class="sm" data-invpay="${inv.id}">Paid…</button><button class="sm ghost" data-invvoid="${inv.id}">Void</button>`}</div></td></tr>
+  return`<tr><td data-l="No."><b>${esc(inv.no)}</b><div class="sm mut">${esc({deposit:'Deposit',itemized:'Itemized',custom:'Custom'}[inv.kind]||'')}${inv.qbo?` · QuickBooks${inv.qbo.link?` · <a href="${esc(inv.qbo.link)}" target="_blank" rel="noopener">pay link</a>`:''}`:''}</div></td><td data-l="Dated">${esc(fmtS(dt(inv.date)))}</td><td data-l="Due">${esc(fmtS(dt(inv.due)))}</td><td data-l="Amount" class="n">${$2(tot)}</td><td data-l="Paid" class="n">${pd?$2(pd):'—'}</td><td data-l="Status"><span class="stamp ${INVST[st][1]}">${INVST[st][0]}</span>${inv.sent&&st!='paid'&&st!='void'?`<div class="sm mut">sent ${esc(fmtS(dt(inv.sent)))}</div>`:''}</td>
+  <td data-l=""><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="sm" data-invpdf="${inv.id}">PDF</button>${st=='void'||st=='paid'?'':`${qboOn()?`<button class="sm ${inv.qbo?'':'pri'}" data-invqbo="${inv.id}">${inv.qbo?'Resend (QuickBooks)':'Send with QuickBooks'}</button>`:''}<button class="sm ${inv.sent||qboOn()?'':'pri'}" data-invmail="${inv.id}">${inv.sent?'Email again':'Email'}</button><button class="sm" data-invpay="${inv.id}">Paid…</button><button class="sm ghost" data-invvoid="${inv.id}">Void</button>`}</div></td></tr>
   ${pi==inv.id?`<tr><td colspan="7"><form id="invpayform" class="row"><span class="sm">Payment for ${esc(inv.no)}:</span><input id="ip-amt" type="number" step="0.01" value="${r2(tot-pd)}" style="width:140px" aria-label="Amount received" required><input id="ip-date" type="date" value="${iso(TODAY)}" style="width:auto" aria-label="Date received"><button class="sm pri" type="submit">Record</button><button class="sm ghost" type="button" data-invpay="">Cancel</button></form></td></tr>`:''}`}).join('')}</tbody></table></div>`:'<p class="mut">No invoices yet for this project.</p>'}
  <form id="invform" class="panel" style="margin-top:16px"><h3 style="margin-bottom:10px">New invoice</h3><div class="inv-new">
  <div><label for="in-kind">Type</label><select id="in-kind" data-invkind><option value="deposit" ${S.invKind=='deposit'?'selected':''}>Deposit</option><option value="itemized" ${S.invKind=='itemized'?'selected':''}>Itemized balance</option><option value="custom" ${S.invKind=='custom'?'selected':''}>Custom amount</option></select></div>
@@ -1162,7 +1198,7 @@ function render(){const r=route();nav(r);const m=document.getElementById('main')
 const cur=()=>{const r=route();return r.startsWith('ev-')?E(r.slice(3)):null};
 
 
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[data-stage],[data-tab],[data-act],[data-ask],[data-book],[data-rm],[data-nrm],[data-apply],[data-w9],[data-trm],[data-tgo],[data-close],[data-wk],[data-day],[data-calnav],[data-varea],[data-vsvc],[data-tpl],[data-fkind],[data-frm],[data-fopen],[data-signout],[data-pkrm],[data-invqbo],[data-vpick],[data-vgo],[data-chatrm],[data-pplrm],[data-rosrm],[data-sgo],[data-payitem],[data-prm],[data-bookvia],[data-wa],[data-askone],[data-invpdf],[data-invmail],[data-invpay],[data-invvoid],[data-fsend],[data-fskip],[data-fstop],[data-fon],[data-tplreset]');if(!t)return;
  const e=cur(),ds=t.dataset;
  if(ds.go){location.hash=ds.go;return}
  if(ds.varea){S.venueArea=ds.varea;render();return}
@@ -1173,6 +1209,11 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.act=='search'){searchModal();return}
  if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Venues','By area'],['contacts','Contacts','Vendors by service'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
  if(ds.act=='pk-add'){pkAdd();return}
+ if(ds.act=='qbo-connect'){qboConnect();return}
+ if(ds.act=='qbo-off'){qboOff();return}
+ if(ds.act=='qbo-refresh'){qboStatus();return}
+ if(ds.act=='qbo-pay'){const e=D.events.find(x=>x.id==S.lastEv);if(e)qboPayments(e,t);return}
+ if(ds.invqbo){const e=D.events.find(x=>x.id==S.lastEv),inv=e&&(e.invoices||[]).find(x=>x.id==ds.invqbo);if(inv)qboSend(e,inv,t);return}
  if(ds.vpick){const e=D.events.find(x=>x.id==S.lastEv);if(e){e.venue=ds.vpick;const vi=e.items.find(i=>i.svc=='Venue');if(vi)vi.vendor=ds.vpick;save();toast(V(ds.vpick).name+' is now the venue');render()}return}
  if(ds.vgo){const v=V(ds.vgo);if(v)S.venueArea=v.area;return}
  if(ds.pkrm){pkRemove(ds.pkrm);return}
