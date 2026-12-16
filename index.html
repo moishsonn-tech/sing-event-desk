@@ -333,6 +333,88 @@ body{background:radial-gradient(1100px 620px at 6% -12%,#dbe7f8 0%,rgba(219,231,
 .vcmp td.vx{padding:2px 4px}.vcmp td.vx input{width:100%;min-width:96px;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:8px;font:inherit;min-height:0}.vcmp td.vx input:hover,.vcmp td.vx input:focus{border-color:var(--line);background:#fff}
 .vcmp td.cat{background:#fde4e4}.vcmp td.chk{background:#dcecff}.vk{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}.vk.cat{background:#f6b7b7}.vk.chk{background:#a9cdf7}.vtot td,.vtot th{border-top:2px solid var(--navy)}
 @media(max-width:760px){.vcmp table{min-width:760px}.vcmp tbody th{min-width:130px;max-width:130px;font-size:13px;box-shadow:2px 0 6px -4px rgba(6,20,43,.3)}.vcmp td.vx input{min-width:84px;font-size:15px}}
+
+/* ---- project page, calm version (owner 2026-12-16: "cleaner, neater, 100x better") ---- */
+.phead{margin-bottom:6px}.crumb{font-size:13px;color:var(--mut);text-decoration:none}.crumb:hover{color:var(--ink)}
+.ph-row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:8px}
+.ph-row h1{font-size:30px;letter-spacing:-.02em;margin:0;line-height:1.15}
+.ph-meta{display:flex;flex-wrap:wrap;gap:4px 0;margin:8px 0 0;color:var(--mut);font-size:14.5px}.ph-meta>span:not(:last-child)::after{content:"·";margin:0 9px;color:#a7b2c2}
+.ph-ctl{display:flex;align-items:center;gap:8px;flex:none}
+.pill-sel{width:auto!important;min-height:0!important;height:34px;padding:0 30px 0 14px!important;border-radius:999px!important;font-size:13.5px!important;font-weight:600;border:1px solid var(--line2)!important;background-color:#fff!important;background-position:right 10px center!important}
+.pill-sel.ghost{font-weight:500;color:var(--mut)}
+.pill-sel.st-contracted,.pill-sel.st-booked,.pill-sel.st-confirmed{background-color:#e9f6ef!important;border-color:#b9e0c8!important;color:#11643a}
+.pill-sel.st-inquiry,.pill-sel.st-quoted,.pill-sel.st-proposal{background-color:#eef3fb!important;border-color:#c9d7ee!important;color:#1d4f9a}
+.ph-link{font-size:13.5px;color:var(--mut);text-decoration:none;padding:0 6px;white-space:nowrap}.ph-link:hover{color:var(--ink)}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:#eef1f6;color:var(--mut);vertical-align:1px}.chip.amb{background:#fff3d6;color:#8a5a00}
+.pstat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:22px 0 0;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:0 1px 2px rgba(7,18,38,.05)}
+.pstat>div{padding:14px 18px;min-width:0;position:relative}.pstat>div+div{border-left:1px solid #edf0f5}
+.pstat small{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;white-space:nowrap}
+.pstat b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pstat b.pos{color:#11643a}.pstat b.neg,.pstat b.owe{color:#b42318}
+.pstat .bar{height:4px;margin-top:8px;border-radius:3px}
+.ptabs{display:flex;gap:2px;margin:26px 0 0;border-bottom:1px solid var(--line2);overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;border:0;background:none;border-radius:0;min-height:0;padding:11px 14px 12px;font-size:14.5px;font-weight:500;color:var(--mut);position:relative;box-shadow:none}
+.ptabs button:hover{color:var(--ink)}.ptabs button.on{color:var(--ink);font-weight:650}
+.ptabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--navy)}
+.tb{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--mut);background:#eef1f6;border-radius:999px;padding:0 7px;line-height:17px;vertical-align:1px}
+.psub{display:inline-flex;gap:2px;margin:16px 0 0;padding:3px;background:#e9edf3;border-radius:11px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.psub button{border:0;background:none;min-height:0;padding:6px 14px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--mut);white-space:nowrap;box-shadow:none}
+.psub button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(7,18,38,.12)}
+.pbody{margin-top:20px}
+.card{background:#fff;border:1px solid var(--line2);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(7,18,38,.05)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.card-h h3{margin:0;font-size:15px;font-weight:650}
+.cnt{font-size:12px;font-weight:500;color:var(--mut);margin-left:4px}
+button.ghost.sm,.card-h .ghost{border-color:transparent;background:none;color:var(--mut);box-shadow:none}.card-h .ghost:hover{background:#f1f4f8;color:var(--ink)}
+.dl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:0}
+.dl2>div{min-width:0}.dl2 dt{font-size:12px;color:var(--mut);margin-bottom:2px}.dl2 dd{margin:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}
+.dl2 a{color:var(--ink);text-decoration:none;border-bottom:1px solid #d5dce6}.none{color:#a2adbd}
+.about{margin-top:16px;padding-top:14px;border-top:1px solid #edf0f5;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.note1{padding:10px 0;border-bottom:1px solid #edf0f5}.note1:last-child{border-bottom:0;padding-bottom:0}.note1 p{margin:0 0 3px;font-size:14px}
+.board2 .person{padding:9px 0}
+/* item list: cells read as text, become fields on hover/focus */
+.itbl td{padding-top:9px;padding-bottom:9px;vertical-align:middle}
+.itbl select,.itbl input{border:1px solid transparent!important;background-color:transparent!important;box-shadow:none!important;min-height:0!important;height:34px;padding:4px 8px!important;border-radius:8px!important;font-size:14px!important;color:var(--ink)}
+.itbl select{background-image:none!important;padding-right:8px!important;max-width:220px}
+.itbl tr:hover select,.itbl tr:hover input{border-color:#e1e6ee!important;background-color:#fbfcfe!important}
+.itbl select:focus,.itbl input:focus{border-color:var(--navy2)!important;background-color:#fff!important;outline:none}
+.itbl input::placeholder{color:#b3bcc9}.itbl select.own{color:var(--mut);font-size:13px!important}
+.itbl td:last-child .ghost{opacity:0;transition:opacity .15s}.itbl tr:hover td:last-child .ghost{opacity:1}
+.itbl thead th{font-size:12px;font-weight:600;color:var(--mut);text-transform:none;background:#f8fafc}
+@media(max-width:1100px){.pstat{grid-template-columns:repeat(3,minmax(0,1fr))}.pstat>div:nth-child(4){border-left:0}.pstat>div:nth-child(n+4){border-top:1px solid #edf0f5}}
+@media(max-width:760px){
+ .ph-row{flex-direction:column;gap:12px}.ph-row h1{font-size:24px}.ph-meta{font-size:13.5px}
+ .ph-ctl{flex-wrap:wrap}
+ .pstat{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}.pstat>div{padding:12px 14px}.pstat>div:nth-child(odd){border-left:0}.pstat>div:nth-child(n+3){border-top:1px solid #edf0f5}.pstat>div:nth-child(4){border-left:1px solid #edf0f5}.pstat b{font-size:17px}
+ .ptabs{margin:20px -16px 0;padding:0 10px;position:sticky;top:0;z-index:6;background:rgba(240,243,248,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .ptabs button{padding:12px 11px;font-size:14px}
+ .dl2{grid-template-columns:1fr 1fr;gap:10px 16px}
+ .card{padding:16px;border-radius:14px}
+ .itbl tr:hover select,.itbl tr:hover input{border-color:transparent!important}.itbl select,.itbl input{border-color:#e6eaf0!important}
+}
+.itbl input[inputmode]{text-align:right;font-variant-numeric:tabular-nums}
+.itbl select.empty{color:#9aa5b5}
+.itbl select.own:has(option[value=""]:checked){color:#b3bcc9}
+.board2 .chat .msgs:not(:has(.msg)){height:auto;min-height:90px}
+.board2 .chat .msgs{height:300px}
+
+/* ---- quiet chrome: Apple/Tesla restraint, same navy + gold ---- */
+.topnav a{font-size:14px;letter-spacing:.01em;padding-left:14px;padding-right:14px}
+.gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sbtn.gear{width:40px;padding:0;display:inline-grid;place-items:center}
+.popm{background:rgba(6,20,43,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;place-items:start end;padding:68px 24px 0}
+.popm>div{width:300px;padding:6px!important;border-radius:16px!important;animation:popIn .14s ease}
+@keyframes popIn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+.pm-i{display:flex;flex-direction:column;gap:1px;padding:11px 14px;border-radius:11px;text-decoration:none;color:var(--ink)}.pm-i:hover{background:#f2f5f9}.pm-i b{font-size:14.5px;font-weight:600}.pm-i span{font-size:12.5px;color:var(--mut)}
+.dirsw{margin:0 0 22px}.dirsw a{display:block;padding:6px 18px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--mut);text-decoration:none;white-space:nowrap}.dirsw a.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(7,18,38,.12)}
+@media(max-width:760px){.sbtn.gear{display:none}}
+
+/* number strips everywhere: one quiet band instead of separate boxes */
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:0 1px 2px rgba(7,18,38,.05);overflow:hidden}
+.money>div{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:14px 18px!important}
+.money>div+div{border-left:1px solid #edf0f5!important}
+.money small{font-size:12px}.money .num{font-size:20px!important;font-weight:650;letter-spacing:-.01em;margin-top:4px}
+@media(max-width:760px){.money{grid-template-columns:repeat(2,minmax(0,1fr))}.money>div:nth-child(odd){border-left:0!important}.money>div:nth-child(n+3){border-top:1px solid #edf0f5!important}}
 </style>
 
 <div class="app">
@@ -354,7 +436,7 @@ body{background:radial-gradient(1100px 620px at 6% -12%,#dbe7f8 0%,rgba(219,231,
 <path d="M66.0768 47.5586H70.1932V48.6761H67.6357V49.8102H69.8269V50.9193H67.6357V52.1931H70.1932V53.3106H66.0768V47.5586Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M71.003 53.3106V47.5586H72.4797L74.5017 50.8212V47.5586H75.8979V53.3106H74.4935L72.3992 49.9332V53.3106H71.003Z" fill="white" style="fill:white;fill-opacity:1;"/>
 <path d="M79.5922 48.7742V53.3106H78.0251V48.7742H76.4827V47.5586H81.1428V48.7742H79.5922Z" fill="white" style="fill:white;fill-opacity:1;"/>
-</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><button class="sbtn" data-act="search" aria-label="Search"><span class="sb-t">Search </span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><a href="#new"><button class="gold">New inquiry</button></a></div></header>
+</svg></a><nav class="topnav" id="topnav"></nav><div class="tb-right"><span id="sync" class="sync" aria-live="polite"></span><button class="sbtn" data-act="search" aria-label="Search"><span class="sb-t">Search </span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="sbtn gear" data-act="menu" aria-label="Team, standard lists and settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><a href="#new"><button class="gold">New inquiry</button></a></div></header>
   <main class="main" id="main"></main>
   <nav class="tabbar" id="tabbar"></nav>
 </div>
@@ -681,11 +763,12 @@ const av=(id,cls='')=>{const m=M(id);return m?`<span class="av ${cls}" style="--
 const FKINDS=[['Photos','#1f5fbf','IMG'],['Video','#b8336a','VID'],['Contract','#06142b','DOC'],['Rider / tech pack','#0f8b8d','TECH'],['W-9 / 1099','#11804a','TAX'],['Promo / graphics','#d4681c','ART'],['Other','#45536a','FILE']];
 const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u||'');
 const host=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /dropbox/.test(h)?'Dropbox':/drive\.google|docs\.google/.test(h)?'Google Drive':/wetransfer|we\.tl/.test(h)?'WeTransfer':/youtu/.test(h)?'YouTube':/vimeo/.test(h)?'Vimeo':h}catch(e){return''}};
+const numIn=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?0:n},moneyIn=x=>x||x===0&&x!==''?'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2}):'';
 const ownSel=(attrs,val,label='Unassigned')=>`<select class="own" ${attrs} aria-label="Who is handling this"><option value="">${label}</option>${(D.team||[]).map(m=>`<option value="${m.id}" ${m.id==val?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
 function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(i.owner==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
  (D.tasks||[]).forEach(g=>{if(g.owner==mid&&!g.done)tasks.push({g,x:{t:g.t,due:dt(g.date),state:dt(g.date)<TODAY?'late':'later'}})});tasks.sort((a,b)=>a.x.due-b.x.due);return{items,tasks}}
-const NAV=[['events','Projects'],['calendar','Calendar'],['money','Money'],['team','Team'],['inbox','Inbox'],['venues','Venues'],['contacts','Contacts'],['templates','Standard lists'],['settings','Settings']];
-function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')));
+const NAV=[['events','Projects'],['calendar','Calendar'],['money','Money'],['inbox','Inbox'],['venues','Directory']];
+function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')))||(k=='venues'&&r.startsWith('contacts'));
  document.getElementById('topnav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${on(k)?'on':''}">${l}${k=='inbox'&&unread?`<b>${unread}</b>`:''}</a>`).join('');
  const more=['venues','contacts','templates','team','settings','new'].some(k=>r.startsWith(k));
  document.getElementById('tabbar').innerHTML=[['events','Projects','M3 7h18M3 12h18M3 17h12'],['calendar','Calendar','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['money','Money','M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.4 5 1.5 5 3.6-2.2 3-5 3-5-1.1-5-3'],['inbox','Inbox','M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2h4l1-2h5']].map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${k=='inbox'&&unread?`<i>${unread}</i>`:''}</span><span>${l}</span></a>`).join('')+`<a href="#" data-act="more" class="${more?'on':''}"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span><span>More</span></a>`}
@@ -987,25 +1070,28 @@ function contactsOf(e){const out=[];if(e.client||e.contact)out.push({name:e.cont
  return[...by.values()].map(c=>({...c,role:c.roles.length>2?c.roles[0].split(' · ')[0]+' + '+(c.roles.length-1)+' more lines':c.roles.join(' / ')})).concat((e.people||[]).map(p=>({...p,own:1})))}
 function personRow(c){const wa=waNum(c.phone);return`<div class="person"><div class="pav">${esc((c.name||'?')[0].toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="sm mut">${esc(c.role||'')}</div></div>
  <div class="row" style="flex-wrap:nowrap;gap:6px">${c.email?`<a class="ibtn" href="mailto:${esc(c.email)}" title="${esc(c.email)}" aria-label="Email ${esc(c.name)}">✉</a>`:''}${c.phone?`<a class="ibtn" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}" title="${esc(c.phone)}" aria-label="Call ${esc(c.name)}">☏</a>`:''}${wa?`<a class="ibtn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(c.name)}">WA</a>`:''}${c.own?`<button class="ibtn" data-pplrm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button>`:''}</div></div>`}
-function overviewTab(e,f){const v=V(e.venue),p=plan(e).list,done=p.filter(x=>x.done).length,late=p.filter(x=>x.state=='late').length,next=p.filter(x=>!x.done).slice(0,4),days=Math.round((dt(e.date)-TODAY)/DAY),bk=e.items.filter(i=>!i.fee),nb=bk.filter(i=>i.status=='booked').length,fs=(e.files||[]).slice(0,4),ppl=contactsOf(e);
+function overviewTab(e,f){const v=V(e.venue),p=plan(e).list,next=p.filter(x=>!x.done).slice(0,4),fs=(e.files||[]).slice(0,4),ppl=contactsOf(e),ed=S.infoEdit==e.id;
  const fld=(k,l,type='text',extra='')=>`<div><label for="ef-${k}">${l}</label><input id="ef-${k}" type="${type}" data-einfo="${k}" value="${esc(e[k]??'')}" ${extra}></div>`;
- return`<div class="board2"><div class="bcol">
- <div class="kpis"><div><b>${days>0?days:days==0?'Today':'Done'}</b><span>${days>0?'days to go':days==0?'show day':Math.abs(days)+' days ago'}</span></div><div><b>${p.length?Math.round(done/p.length*100):0}%</b><span>plan done${late?` · <em>${late} late</em>`:''}</span></div><div><b>${nb}/${bk.length}</b><span>vendors booked</span></div><div><b>${$(f.profit)}</b><span>projected profit</span></div></div>
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3>Project details</h3>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span>':''}</div>
- <div class="form">${fld('name','Project name')}${fld('client','Client')}${fld('contact','Client contact')}${fld('email','Client email','email')}${fld('phone','Client phone','tel')}<div><label for="ef-type">Type</label><select id="ef-type" data-einfo="type">${TYPES.map(t=>`<option ${t==e.type?'selected':''}>${t}</option>`).join('')}</select></div>
+ const dv=(l,x,w)=>x?`<div${w?' class="w"':''}><dt>${l}</dt><dd>${x}</dd></div>`:'',fmtT=t=>{if(!t)return'';const[h,m]=t.split(':');return((+h)%12||12)+':'+m+(+h<12?' AM':' PM')};
+ const read=`<dl class="dl2">${dv('Client',esc(e.client))}${dv('Contact',esc(e.contact||''))}${dv('Email',e.email?`<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>`:'')}${dv('Phone',e.phone?`<a href="tel:${esc(String(e.phone).replace(/[^\d+]/g,''))}">${esc(e.phone)}</a>`:'')}
+  ${dv('Date',esc(fmtD(e.date).full)+(e.dateTbc?' <span class="chip amb">to confirm</span>':''))}${dv('Doors',esc(fmtT(e.doors)))}${dv('Venue',v?`<a href="#venues" data-vgo="${esc(v.id)}">${esc(v.name)}</a>`:'')}${dv('Area',esc(e.area))}
+  ${dv('Guests',e.guests?esc(String(e.guests)):'')}${dv('Type',esc(e.type))}${dv('Tickets',okUrl(e.tix)?`<a href="${esc(e.tix)}" target="_blank" rel="noopener noreferrer">Ticket page ↗</a>${e.tixSold?` · ${e.tixSold} sold`:''}`:'')}</dl>
+  <div class="about">${e.about?esc(e.about).replace(/\n/g,'<br>'):'<span class="none">No brief yet. Click Edit to add what the client wants, the vibe and the must-haves.</span>'}</div>`;
+ const form=`<div class="form">${fld('name','Project name')}${fld('client','Client')}${fld('contact','Client contact')}${fld('email','Client email','email')}${fld('phone','Client phone','tel')}<div><label for="ef-type">Type</label><select id="ef-type" data-einfo="type">${TYPES.map(t=>`<option ${t==e.type?'selected':''}>${t}</option>`).join('')}</select></div>
  ${fld('date','Show date','date')}<div><label class="sw" style="margin-top:30px"><input type="checkbox" data-edtbc ${e.dateTbc?'checked':''}> Date not confirmed</label></div>${fld('doors','Doors / start time','time')}${fld('guests','Guests / capacity','number')}
  <div><label for="ef-venue">Venue</label><select id="ef-venue" data-einfo="venue"><option value="">Not picked</option>${D.venues.map(x=>`<option value="${x.id}" ${x.id==e.venue?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label for="ef-area">Area</label><select id="ef-area" data-einfo="area">${AREAS.map(a=>`<option ${a==e.area?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
  ${fld('tix','Ticket link (Ticket Tailor)','url','placeholder="https://www.tickettailor.com/events/…"')}</div>
- <label for="ef-about" style="margin-top:14px">About this project</label><textarea id="ef-about" data-einfo="about" rows="4" placeholder="The brief: what the client wants, the vibe, must-haves, sensitivities…">${esc(e.about||'')}</textarea>
- ${okUrl(e.tix)?`<p class="sm" style="margin:10px 0 0"><a href="${esc(e.tix)}" target="_blank" rel="noopener noreferrer">Open ticket page ↗</a>${e.tixSold?` · ${e.tixSold} sold`:''}</p>`:''}</div>
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>People on this project</h3><span class="sm mut">${ppl.length}</span></div>${ppl.map(personRow).join('')||'<p class="sm mut">No one yet.</p>'}
- <form id="pplform" class="form" style="margin-top:12px"><div><label for="pp-name">Name</label><input id="pp-name" required></div><div><label for="pp-role">Role</label><input id="pp-role" placeholder="e.g. Venue manager"></div><div><label for="pp-phone">Phone</label><input id="pp-phone" type="tel"></div><div><label for="pp-email">Email</label><input id="pp-email" type="email"></div><div style="align-self:end"><button class="pri" type="submit">Add person</button></div></form>
- <p class="sm mut" style="margin:8px 0 0">The client and every quoted or booked vendor show up here by themselves.</p></div>
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Files, media and links</h3><button class="sm" data-tab="files">All ${(e.files||[]).length} ›</button></div>
- ${fs.length?`<div class="mini-files">${fs.map(x=>{const K=FKINDS.find(k=>k[0]==x.kind)||FKINDS[6];return`<div class="mf"><span class="fi" style="--fc:${K[1]}">${K[2]}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><br><span class="sm mut">${esc(x.kind)}</span></span>${x.path?`<button class="sm" data-fopen="${esc(x.path)}">Open</button>`:okUrl(x.url)?`<a class="sm" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:''}</div>`}).join('')}</div>`:'<p class="sm mut">Nothing yet. Upload contracts, riders and photos, or paste Dropbox and Drive links on the Files tab.</p>'}</div>
- </div><div class="bcol">${chatBox(e)}
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Up next</h3><button class="sm" data-tab="plan">Timeline ›</button></div>${next.map(x=>`<div class="tline" data-tab="plan"><span>${esc(x.t)}<br><span class="sm mut">${M(x.owner)?esc(M(x.owner).name):'Unassigned'}</span></span><span class="sm" style="white-space:nowrap;${x.state=='late'?'color:var(--red);font-weight:600':''}">${x.state=='late'?'Late · ':''}${fmtS(x.due)}</span></div>`).join('')||'<p class="sm mut">Every task is done.</p>'}</div>
- <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Sticky notes</h3><button class="sm" data-tab="notes">All ${e.notes.length} ›</button></div>${e.notes.slice(-3).reverse().map(n=>`<div class="sticky" style="min-height:0;margin-bottom:8px"><p>${esc(n.t)}</p><div class="sm mut" style="margin-top:6px">— ${esc(n.by)}</div></div>`).join('')||'<p class="sm mut">No notes yet.</p>'}</div></div></div>`}
+ <label for="ef-about" style="margin-top:14px">About this project</label><textarea id="ef-about" data-einfo="about" rows="4" placeholder="The brief: what the client wants, the vibe, must-haves, sensitivities…">${esc(e.about||'')}</textarea>`;
+ return`<div class="board2"><div class="bcol">
+ <section class="card"><div class="card-h"><h3>Details</h3><button class="sm ${ed?'pri':'ghost'}" data-act="info-edit">${ed?'Done':'Edit'}</button></div>${ed?form:read}</section>
+ <section class="card"><div class="card-h"><h3>People <span class="cnt">${ppl.length}</span></h3><span class="row" style="gap:2px"><button class="sm ghost" data-tab="team">Roles ›</button><button class="sm ghost" data-act="ppl-add">${S.pplAdd?'Cancel':'+ Add'}</button></span></div>${ppl.map(personRow).join('')||'<p class="sm mut">No one yet.</p>'}
+ ${S.pplAdd?`<form id="pplform" class="form" style="margin-top:12px"><div><label for="pp-name">Name</label><input id="pp-name" required></div><div><label for="pp-role">Role</label><input id="pp-role" placeholder="e.g. Venue manager"></div><div><label for="pp-phone">Phone</label><input id="pp-phone" type="tel"></div><div><label for="pp-email">Email</label><input id="pp-email" type="email"></div><div style="align-self:end"><button class="pri" type="submit">Add person</button></div></form>`:''}</section>
+ <section class="card"><div class="card-h"><h3>Files &amp; links <span class="cnt">${(e.files||[]).length}</span></h3><button class="sm ghost" data-tab="files">Open ›</button></div>
+ ${fs.length?`<div class="mini-files">${fs.map(x=>{const K=FKINDS.find(k=>k[0]==x.kind)||FKINDS[6];return`<div class="mf"><span class="fi" style="--fc:${K[1]}">${K[2]}</span><span style="flex:1;min-width:0"><b>${esc(x.name)}</b><br><span class="sm mut">${esc(x.kind)}</span></span>${x.path?`<button class="sm" data-fopen="${esc(x.path)}">Open</button>`:okUrl(x.url)?`<a class="sm" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:''}</div>`}).join('')}</div>`:'<p class="sm mut" style="margin:0">Contracts, riders, photos and links live here.</p>'}</section>
+ </div><div class="bcol">
+ <section class="card"><div class="card-h"><h3>Up next</h3><button class="sm ghost" data-tab="plan">Timeline ›</button></div>${next.map(x=>`<div class="tline" data-tab="plan"><span>${esc(x.t)}<br><span class="sm mut">${M(x.owner)?esc(M(x.owner).name):'Unassigned'}</span></span><span class="sm" style="white-space:nowrap;${x.state=='late'?'color:var(--red);font-weight:600':''}">${x.state=='late'?'Late · ':''}${fmtS(x.due)}</span></div>`).join('')||'<p class="sm mut">Every task is done.</p>'}</section>
+ ${chatBox(e)}
+ <section class="card"><div class="card-h"><h3>Notes <span class="cnt">${e.notes.length}</span></h3><button class="sm ghost" data-tab="notes">All ›</button></div>${e.notes.slice(-3).reverse().map(n=>`<div class="note1"><p>${esc(n.t)}</p><span class="sm mut">${esc(n.by)}</span></div>`).join('')||'<p class="sm mut" style="margin:0">No notes yet.</p>'}</section></div></div>`}
 
 /* run of show: the day-of schedule, load-in to load-out */
 const ROSK=['Load-in','Sound check','Doors','Show','Break','Speech','Meal','Load-out','Other'];
@@ -1058,7 +1144,7 @@ events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>
   return`<article class="pc" data-go="ev-${e.id}"><div class="pc-top"><div class="pc-date"><span>${d.toLocaleString('en-US',{month:'short'}).toUpperCase()}</span><b>${d.getDate()}</b><small>${d.getFullYear()}</small></div>
   <div><div class="pc-type">${esc(e.type)} · ${esc(e.area)}</div><h3>${esc(e.name)}</h3><div class="pc-client">${esc(e.client)}</div></div></div>
   <div class="tear"></div>
-  <dl class="pc-facts"><div><dt>Venue</dt><dd>${esc(v?v.name:'TBD')}</dd></div><div><dt>Guests</dt><dd>${e.guests}</dd></div><div><dt>Value</dt><dd>${f.price?$(f.price):'—'}</dd></div></dl>
+  <dl class="pc-facts"><div><dt>Venue</dt><dd>${v?esc(v.name):'<span class="none">To pick</span>'}</dd></div><div><dt>Guests</dt><dd>${e.guests||'—'}</dd></div><div><dt>Value</dt><dd>${f.price?$(f.price):'—'}</dd></div></dl>
   <div class="pc-prog"><div class="row"><span>Plan progress</span><span>${pct}%</span></div><div class="meter"><i style="width:${pct}%"></i></div></div>
   <div class="pc-foot"><span class="stamp">${esc(e.stage)}</span><span class="avs">${[e.lead,...(e.team||[]).map(t=>t.m).filter(m=>m!=e.lead)].filter(Boolean).map((m,k)=>av(m,k?'':'lead')).join('')}</span>${late?`<span class="stamp s-needed">${late} overdue</span>`:'<span class="stamp s-booked">On track</span>'}</div></article>`}).join('')||'<p class="mut">No projects at this stage.</p>'}</div>`},
 
@@ -1107,14 +1193,20 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
  <div class="panel"><div class="mut sm">Ballpark for the client (20% markup)</div><div class="num" style="font-size:38px;margin:6px 0 2px">${$(price)}</div><div class="mut sm">Range ${$(lo)} – ${$(hi)} · ${$(price/Math.max(1,q.guests))} per guest · our cost ${$(cost)}</div>${unpriced?`<div class="sm" style="margin-top:6px;color:var(--amb);font-weight:600">${unpriced} items have no price yet and are not counted</div>`:''}
  <div class="scroll" style="margin-top:14px"><table><tbody>${rows.map(r=>`<tr><td>${esc(r.svc)}${r.qty>1?` <span class="mut sm">×${r.qty}</span>`:''}<div class="mut sm">${esc(r.src)}</div></td><td class="n">${$(r.cost*1.2)}</td></tr>`).join('')}</tbody></table></div></div></div>`},
 
-ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- const tabs=[['overview','Overview'],['items','Items & vendors'],['plan','Timeline'],['cal','Calendar'],['ros','Run of show ('+(e.ros||[]).length+')'],['team','Team ('+(e.team||[]).length+')'],...(e.vcmp?[['vopts','Venue options']]:[]),['money','P&L'],['billing','Invoices ('+(e.invoices||[]).filter(x=>!x.void).length+')'],['files','Files & links ('+(e.files||[]).length+')'],['chat','Chat ('+chatOf(e).length+')'],['notes','Notes ('+e.notes.length+')'],['steps','Process '+e.steps.length+'/'+STEPS.length]];
- return`<div class="top"><div><a href="#events" class="sm mut">← Projects</a><h1 style="margin-top:6px">${esc(e.name)}</h1><p>${e.dateTbc?'<span class="stamp s-requested">Date to confirm</span> ':''}${esc(d.full)} · ${esc(e.type)} · ${esc(v?v.name:'venue not picked')}, ${esc(e.area)}${e.guests?' · '+e.guests+' guests':''} · ${esc(e.client)}</p></div>
- <div class="row"><label class="inl">Lead ${ownSel('id="lead"',e.lead,"No lead")}</label><select id="stage" style="width:auto" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select><button data-tab="billing">Invoices</button><a href="#client-${e.id}"><button>Client view</button></a></div></div>
- ${S.tab=="money"?"":`<div class="money"><div><small>Client price</small><span class="num">${$(f.price)}</span></div><div><small>Our cost</small><span class="num">${$(f.cost)}</span></div><div><small>Profit · ${f.price?Math.round(f.profit/f.price*100):0}%</small><span class="num" style="color:var(--grn)">${$(f.profit)}</span></div><div><small>Client owes</small><span class="num" style="color:var(--red)">${$(f.due)}</span></div></div>`}
- ${itemBar(e)}
- <div class="tabs">${tabs.map(([k,l])=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>${TABS[S.tab](e,f)}`},
-
+ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue),days=Math.round((dt(e.date)-TODAY)/DAY),bk=e.items.filter(i=>!i.fee),nb=bk.filter(i=>i.status=='booked').length;
+ const SECS=[['overview','Overview',['overview']],['items','Vendors',['items',...(e.vcmp?['vopts']:[])]],['money','Money',['money','billing']],['plan','Schedule',['plan','cal','ros','steps']],['files','Files',['files']],['chat','Chat',['chat','notes']]];
+ const LBL={overview:'Overview',items:'Items & vendors',vopts:'Venue options',money:'P&L',billing:'Invoices',plan:'Timeline',cal:'Calendar',ros:'Run of show',files:'Files & links',chat:'Chat',notes:'Notes',team:'People & roles',steps:'Process'};
+ const CNT={items:nb+'/'+bk.length,billing:(e.invoices||[]).filter(x=>!x.void).length,ros:(e.ros||[]).length,files:(e.files||[]).length,chat:chatOf(e).length,notes:e.notes.length,team:(e.team||[]).length,steps:e.steps.length+'/'+STEPS.length};
+ if(S.tab=='team')SECS[0].push(['team']);const cur=SECS.find(s=>s[2].includes(S.tab)||(s[3]||[]).includes(S.tab))||SECS[0],badge=k=>CNT[k]&&CNT[k]!='0'?`<span class="tb">${CNT[k]}</span>`:'';
+ const dleft=days>1?days+' days to go':days==1?'Tomorrow':days==0?'Today':Math.abs(days)+' days ago';
+ return`<div class="phead"><a href="#events" class="crumb">← Projects</a>
+ <div class="ph-row"><div style="min-width:0"><h1>${esc(e.name)}</h1>
+  <p class="ph-meta"><span>${esc(d.full)}${e.dateTbc?' <span class="chip amb">date to confirm</span>':''}</span><span>${esc(v?v.name:'No venue yet')}</span>${e.guests?`<span>${e.guests} guests</span>`:''}<span>${esc(e.client)}</span></p></div>
+  <div class="ph-ctl"><select id="stage" class="pill-sel st-${esc(String(e.stage).toLowerCase())}" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select>${ownSel('id="lead" class="pill-sel ghost"',e.lead,'No lead').replace('<select class="own" id="lead" class="pill-sel ghost"','<select class="own pill-sel ghost" id="lead"')}<a href="#client-${e.id}" class="ph-link">Client view ↗</a></div></div>
+ ${S.tab=="money"?"":`<div class="pstat"><div><small>Client price</small><b>${$(f.price)}</b></div><div><small>Our cost</small><b>${$(f.cost)}</b></div><div><small>Profit${f.price?' · '+Math.round(f.profit/f.price*100)+'%':''}</small><b class="${f.profit<0?'neg':'pos'}">${$(f.profit)}</b></div><div><small>Client owes</small><b class="${f.due>0?'owe':''}">${$(f.due)}</b></div><div><small>Show</small><b>${dleft}</b></div><div><small>Vendors booked</small><b>${nb} of ${bk.length}</b>${itemBar(e)}</div></div>`}</div>
+ <nav class="ptabs" aria-label="Project sections">${SECS.map(([k,l,leaf])=>`<button class="${cur[0]==k?'on':''}" data-tab="${leaf[0]}">${l}${k=='chat'&&CNT.chat?`<span class="tb">${CNT.chat}</span>`:''}</button>`).join('')}</nav>
+ ${cur[2].length>1||S.tab=='team'?`<div class="psub">${(S.tab=='team'?['overview','team']:cur[2]).map(k=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${LBL[k]}${badge(k)}</button>`).join('')}</div>`:''}
+ <div class="pbody">${TABS[S.tab](e,f)}</div>`},
 client(id){const e=E(id);if(!e)return'';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
  return`<div class="client"><a href="#ev-${e.id}" class="sm mut">← Back to the team view</a><div class="top" style="margin-top:10px"><div><span class="mut sm">Your event with SING Entertainment</span><h1>${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(v?v.name+', '+v.area:e.area)} · ${e.guests} guests</p></div></div>
  <div class="money"><div><small>Total</small><span class="num">${$(f.price)}</span></div><div><small>Paid</small><span class="num">${$(f.inn)}</span></div><div><small>Balance</small><span class="num">${$(f.due)}</span></div></div>
@@ -1148,12 +1240,12 @@ settings(){const c=cfg();
  <div class="setg">${Object.entries(TPLN).map(([k,[n,d]])=>`<div class="panel tpl"><div class="row" style="justify-content:space-between"><h3>${n}</h3>${D.cfg&&D.cfg.tpl&&D.cfg.tpl[k]?`<button class="sm ghost" data-tplreset="${k}">Reset to default</button>`:''}</div><p class="sm mut" style="margin:2px 0 10px">${d}</p>
  <label for="t-${k}-su">Subject</label><input id="t-${k}-su" data-cfg="tpl.${k}.su" value="${esc(c.tpl[k].su)}"><label for="t-${k}-b" style="margin-top:10px">Message</label><textarea id="t-${k}-b" data-cfg="tpl.${k}.body">${esc(c.tpl[k].body)}</textarea></div>`).join('')}</div>`},
 venues(){const a=S.venueArea,list=D.venues.filter(v=>v.area==a),n=x=>D.venues.filter(v=>v.area==x).length;
- return`<div class="top"><div><h1>Venues</h1><p>${D.venues.length} venues, by area</p></div></div>
+ return`<div class="top"><div><h1>Directory</h1><p>${D.venues.length} venues · ${D.vendors.length} vendor contacts</p></div></div><div class="psub dirsw"><a class="on" href="#venues">Venues</a><a href="#contacts">Contacts</a></div>
  <div class="split"><nav class="cats" aria-label="Areas">${AREAS.map(x=>`<button class="${x==a?'on':''}" data-varea="${esc(x)}">${esc(x)}<span>${n(x)}</span></button>`).join('')}</nav>
  <div><h2 class="cat-t">${esc(a)}</h2><div class="vgrid">${list.map(vcard).join('')||'<div class="panel mut">No venues in this area yet.</div>'}</div></div></div>`},
 
 contacts(){const cats=CATS.concat(services().filter(x=>!CATS.includes(x))),c=S.vendSvc,list=D.vendors.filter(v=>v.svc==c),areas=[...new Set(list.map(v=>v.area))].sort((x,y)=>AREAS.indexOf(x)-AREAS.indexOf(y));
- return`<div class="top"><div><h1>Contacts</h1><p>Vendors by service, then by area</p></div></div>
+ return`<div class="top"><div><h1>Directory</h1><p>${D.venues.length} venues · ${D.vendors.length} vendor contacts</p></div></div><div class="psub dirsw"><a href="#venues">Venues</a><a class="on" href="#contacts">Contacts</a></div>
  <div class="split"><nav class="cats" aria-label="Services">${cats.map(x=>`<button class="${x==c?'on':''}" data-vsvc="${esc(x)}">${esc(x)}<span>${D.vendors.filter(v=>v.svc==x).length}</span></button>`).join('')}</nav>
  <div><h2 class="cat-t">${esc(c)}</h2>${areas.map(ar=>`<div class="area-h">${esc(ar)}</div><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Contact</th><th class="n">Price</th><th>W-9</th></tr></thead><tbody>${list.filter(v=>v.area==ar).map(v=>`<tr><td data-l="Name"><b>${esc(v.name)}</b></td><td data-l="Contact">${esc(v.email)}${v.phone?`<div class="sm mut">${esc(v.phone)}${waNum(v.phone)?` · <a href="https://wa.me/${waNum(v.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</td><td data-l="Price" class="n">${$(v.price)} <span class="sm mut">${esc(v.unit)}</span></td><td data-l="W-9">${v.w9?'<span class="stamp s-booked">On file</span>':`<button class="sm" data-w9="${v.id}">Mark received</button>`}</td></tr>`).join('')}</tbody></table></div>`).join('')||`<div class="panel mut">No ${esc(c.toLowerCase())} contacts yet. Add the first one below.</div>`}
  <form id="vform" class="panel form" style="margin-top:20px"><h3 style="grid-column:1/-1">Add to ${esc(c)}</h3>
@@ -1204,14 +1296,14 @@ plan(e){const{list,cr,ev}=plan(e),W=7*DAY,evw=wk(ev),nowk=wk(TODAY);
  ${body}
  <form id="taskform" class="form" style="margin-top:20px"><div style="grid-column:span 2"><label for="tk-text">Add a task to this timeline</label><input id="tk-text" placeholder="e.g. Send seating chart to the venue" required></div><div><label for="tk-date">Due</label><input id="tk-date" type="date" value="${iso(TODAY+7*DAY)}" required></div><div style="align-self:end"><button class="pri" type="submit">Add</button></div></form>
  <p class="sm mut">Tasks marked "ticks itself" complete on their own when the matching items are booked or payments come in.</p>`},
-items(e){return`<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Vendor</th><th>Handled by</th><th class="n">Estimate</th><th class="n">Final cost</th><th class="n">Client price</th><th>Status</th><th></th></tr></thead><tbody>
+items(e){return`<div class="scroll itwrap"><table class="stack itbl"><thead><tr><th>Item</th><th>Vendor</th><th>Handled by</th><th class="n">Estimate</th><th class="n">Final cost</th><th class="n">Client price</th><th>Status</th><th></th></tr></thead><tbody>
  ${e.items.map(i=>{const pool=i.svc=='Venue'?D.venues.slice():D.vendors.filter(v=>v.svc==catOf(i.svc)||v.id==i.vendor);pool.sort((a,b)=>(b.area==e.area)-(a.area==e.area));const ph=phoneOf(i);
  return`<tr><td data-l="Item"><b>${esc(i.svc)}</b>${i.qty>1?` <span class="sm mut">×${i.qty}</span>`:''}${i.fee?' <span class="stamp s-gold">Our fee</span>':''}${i.note?`<div class="sm mut" style="max-width:260px">${esc(i.note)}</div>`:''}</td>
- <td data-l="Vendor">${i.fee?'<span class="sm mut">SING</span>':`<select data-vend="${i.id}" style="min-width:150px"><option value="">${i.vname&&!i.vendor?esc(i.vname):'Choose…'}</option>${pool.map(v=>`<option value="${v.id}" ${v.id==i.vendor?'selected':''}>${esc(v.name)}${v.area==e.area?' ★':v.area&&v.area!='Location to confirm'?' · '+esc(v.area):''}</option>`).join('')}</select>`}</td>
+ <td data-l="Vendor">${i.fee?'<span class="sm mut">SING</span>':`<select data-vend="${i.id}" class="${i.vendor?'':'empty'}" style="min-width:150px"><option value="">${i.vname&&!i.vendor?esc(i.vname):'Pick a vendor'}</option>${pool.map(v=>`<option value="${v.id}" ${v.id==i.vendor?'selected':''}>${esc(v.name)}${v.area==e.area?' ★':v.area&&v.area!='Location to confirm'?' · '+esc(v.area):''}</option>`).join('')}</select>`}</td>
  <td data-l="Handled by">${ownSel(`data-iown="${i.id}"`,i.owner)}</td>
- <td data-l="Estimate" class="n">${i.fee?'':`<input type="number" data-est="${i.id}" value="${i.est||''}" placeholder="—" style="width:96px;text-align:right" aria-label="Estimate">`}</td>
- <td data-l="Final cost" class="n">${i.fee?'':`<input type="number" data-cost="${i.id}" value="${i.cost||''}" placeholder="—" style="width:96px;text-align:right" aria-label="Final cost">`}</td>
- <td data-l="Client price" class="n"><input type="number" data-price="${i.id}" value="${i.price!=null&&i.price!==''?i.price:''}" placeholder="${icost(i)||i.fee?Math.round(sell(e,i)):'—'}" style="width:104px;text-align:right" aria-label="Client price"></td>
+ <td data-l="Estimate" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-est="${i.id}" value="${i.est?moneyIn(i.est):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Estimate">`}</td>
+ <td data-l="Final cost" class="n">${i.fee?'':`<input type="text" inputmode="decimal" data-cost="${i.id}" value="${i.cost?moneyIn(i.cost):''}" placeholder="—" style="width:96px;text-align:right" aria-label="Final cost">`}</td>
+ <td data-l="Client price" class="n"><input type="text" inputmode="decimal" data-price="${i.id}" value="${i.price!=null&&i.price!==''?moneyIn(i.price):''}" placeholder="${icost(i)||i.fee?moneyIn(Math.round(sell(e,i))):'—'}" style="width:104px;text-align:right" aria-label="Client price"></td>
  <td data-l="Status">${i.fee?'':stamp(i.status)}</td>
  <td data-l="" style="width:170px"><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${!i.fee&&i.vendor&&i.status=='needed'?`<button class="sm" data-ask="${i.id}">Ask</button>`:''}${!i.fee&&ph&&i.status!='booked'?`<button class="sm" data-wa="${i.id}" title="WhatsApp ${esc(ph)}">WhatsApp</button>`:''}${!i.fee&&(i.vendor||i.vname)&&i.status!='booked'?`<button class="sm pri" data-book="${i.id}">Book</button>`:''}<button class="sm ghost" data-rm="${i.id}" aria-label="Remove item">✕</button></div></td></tr>`}).join('')}</tbody></table></div>
  <div class="row" style="margin-top:14px"><select id="additem" style="width:auto">${services().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="additem-name" placeholder="or type any item" style="width:190px"><button data-act="additem">Add item</button>${e.items.length?'':`<button class="pri" data-act="fill">Fill from the ${esc(e.type)} standard list</button>`}<button class="ghost" data-act="askall">Ask every chosen vendor</button></div>
@@ -1258,8 +1350,11 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.fopen){openFile(ds.fopen);return}
  if(ds.signout!==undefined){signOut();return}
  if(ds.act=='search'){searchModal();return}
- if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Venues','By area'],['contacts','Contacts','Vendors by service'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
+ if(ds.act=='menu'){document.getElementById('layer').innerHTML=`<div class="modal popm" data-close><div><a class="pm-i" href="#team" data-close><b>Team</b><span>Who leads what · import · backup</span></a><a class="pm-i" href="#templates" data-close><b>Standard lists</b><span>What each event type needs</span></a><a class="pm-i" href="#settings" data-close><b>Settings</b><span>Invoices, reminders, QuickBooks, Face ID</span></a></div></div>`;return}
+ if(ds.act=='more'){ev.preventDefault();document.getElementById('layer').innerHTML=`<div class="modal sheet" data-close><div><div class="grab"></div>${[['new','New inquiry','Quote a caller and start a project'],['venues','Directory','Venues and vendor contacts'],['templates','Standard lists','What each event type needs'],['team','Team','Who is doing what · import · backup'],['settings','Settings','Invoices, reminders, Face ID']].map(([k,l,d])=>`<a class="sh-i" href="#${k}" data-close><b>${l}</b><span>${d}</span></a>`).join('')}<button class="sh-i" data-act="search"><b>Search</b><span>Projects, people, notes, chat</span></button></div></div>`;return}
  if(ds.act=='pk-add'){pkAdd();return}
+ if(ds.act=='info-edit'){S.infoEdit=S.infoEdit==S.lastEv?'':S.lastEv;render();return}
+ if(ds.act=='ppl-add'){S.pplAdd=!S.pplAdd;render();return}
  if(ds.act=='qbo-connect'){qboConnect();return}
  if(ds.act=='qbo-off'){qboOff();return}
  if(ds.act=='qbo-refresh'){qboStatus();return}
@@ -1321,8 +1416,8 @@ document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f
  if(ds.einfo&&e){let v=t.value;if(ds.einfo=='guests')v=+v||0;if(ds.einfo=='name'&&!v.trim())return render();e[ds.einfo]=v;if(ds.einfo=='venue'){const vi=e.items.find(i=>i.svc=='Venue');if(vi)vi.vendor=v}save();if(['date','venue','name','type','area'].includes(ds.einfo))render();return}
  if(ds.edtbc!==undefined&&e){e.dateTbc=t.checked;save();render();return}
  if(ds.ros&&e){const[id,k]=ds.ros.split('|'),x=(e.ros||[]).find(r=>r.id==id);if(x){x[k]=t.value;save();if(k=='time')render()}return}
- if(ds.est&&e){const i=e.items.find(x=>x.id==ds.est);i.est=+t.value||0;save();render();return}
- if(ds.price&&e){const i=e.items.find(x=>x.id==ds.price);if(t.value==='')delete i.price;else i.price=+t.value;save();render();return}
+ if(ds.est&&e){const i=e.items.find(x=>x.id==ds.est);i.est=numIn(t.value)||0;save();render();return}
+ if(ds.price&&e){const i=e.items.find(x=>x.id==ds.price);if(t.value.trim()==='')delete i.price;else i.price=numIn(t.value);save();render();return}
  if(ds.emodel!==undefined&&e){e.model=t.value;save();render();return}
  if(ds.econtract!==undefined&&e){e.contract=+t.value||0;save();render();return}
  if(ds.etix!==undefined&&e){e.tixSold=+t.value||0;save();render();return}
@@ -1342,7 +1437,7 @@ document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f
  if(ds.q){S.q[ds.q]=t.value;if(ds.q=='type')S.q.venue='';render();return}
  if(t.id=='stage'){e.stage=t.value}
  else if(ds.vend){const i=e.items.find(i=>i.id==ds.vend);i.vendor=t.value;i.status='needed';i.cost=0;if(i.svc=='Venue')e.venue=t.value}
- else if(ds.cost){const i=e.items.find(i=>i.id==ds.cost);i.cost=+t.value||0;if(i.cost&&i.status!='booked')i.status='quoted'}
+ else if(ds.cost){const i=e.items.find(i=>i.id==ds.cost);i.cost=numIn(t.value)||0;if(i.cost&&i.status!='booked')i.status='quoted'}
  else if(ds.task){const x=plan(e).list.find(x=>x.id==ds.task);if(x&&x.step!=null){const n=x.step;e.steps=t.checked?[...e.steps,n]:e.steps.filter(y=>y!=n)}else{e.tdone=e.tdone||[];e.tdone=t.checked?[...e.tdone,ds.task]:e.tdone.filter(y=>y!=ds.task)}}
  else if(ds.step){const n=+ds.step;e.steps=t.checked?[...e.steps,n]:e.steps.filter(x=>x!=n)}
  else if(t.id=='markup'){e.markup=+t.value||0}
