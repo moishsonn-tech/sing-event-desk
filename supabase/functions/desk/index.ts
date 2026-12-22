@@ -10,6 +10,7 @@
 // Delivery drivers (token per truck):
 //   GET  ?action=drv&t=TOKEN               -> that truck's stops
 //   POST ?action=drvset {t,id,status,note}   -> mark a stop done / problem / open
+//   POST ?action=drvusb {t,id,usb}           -> mark that a USB was left with the TV
 //   GET  ?action=dlall&t=MASTER  /  POST ?action=dlset {t,id,status}  -> office master screen
 // Scheduled (header x-desk-key = DIGEST_KEY):
 //   POST ?action=digest                     -> emails each member their My Day
@@ -154,7 +155,7 @@ async function truckBy(t: unknown) {
 async function drv(u: URL) {
   const tr = await truckBy(u.searchParams.get("t"));
   await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
-  const { data } = await db.from("dl_stops").select("id,seq,party,host,addr,city,zip,phones,textto,eta,win,note,flag,status,drv_note,done_at").eq("truck", tr.id).order("seq");
+  const { data } = await db.from("dl_stops").select("id,seq,party,host,addr,city,zip,phones,textto,eta,win,note,flag,status,drv_note,done_at,usb").eq("truck", tr.id).order("seq");
   return json({ ok: true, truck: tr, stops: data ?? [] });
 }
 async function drvset(req: Request) {
@@ -167,6 +168,15 @@ async function drvset(req: Request) {
   const { data, error } = await db.from("dl_stops").update(row).eq("id", String(b.id ?? "")).eq("truck", tr.id).select("id");
   if (error || !data?.length) throw new Fail("Stop not found on this truck", 404);
   await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
+  return json({ ok: true });
+}
+
+async function drvusb(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  const tr = await truckBy(b.t);
+  const on = b.usb === true;
+  const { data, error } = await db.from("dl_stops").update({ usb: on, usb_at: on ? iso() : null, updated_at: iso(), updated_by: "driver:" + tr.name }).eq("id", String(b.id ?? "")).eq("truck", tr.id).select("id");
+  if (error || !data?.length) throw new Fail("Stop not found on this truck", 404);
   return json({ ok: true });
 }
 
@@ -188,7 +198,7 @@ async function dlall(u: URL) {
   await masterOk(u.searchParams.get("t"));
   const [{ data: tr }, { data: st }] = await Promise.all([
     db.from("dl_trucks").select("id,name,driver,last_seen,lat,lon,acc,pos_at").order("id"),
-    db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by,lat,lon").order("truck").order("seq")]);
+    db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by,lat,lon,usb,usb_at").order("truck").order("seq")]);
   return json({ ok: true, trucks: tr ?? [], stops: st ?? [], now: iso() });
 }
 async function dlset(req: Request) {
@@ -214,6 +224,7 @@ Deno.serve(async (req) => {
     if (a === "digest" && req.method === "POST") return await digest(req);
     if (a === "drv" && req.method === "GET") return await drv(u);
     if (a === "drvset" && req.method === "POST") return await drvset(req);
+    if (a === "drvusb" && req.method === "POST") return await drvusb(req);
     if (a === "drvpos" && req.method === "POST") return await drvpos(req);
     if (a === "dlall" && req.method === "GET") return await dlall(u);
     if (a === "dlset" && req.method === "POST") return await dlset(req);

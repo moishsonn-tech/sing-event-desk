@@ -91,3 +91,7 @@ alter table public.dl_trucks add column if not exists lat double precision;
 alter table public.dl_trucks add column if not exists lon double precision;
 alter table public.dl_trucks add column if not exists acc real;
 alter table public.dl_trucks add column if not exists pos_at timestamptz;
+
+-- 2026-12-22: driver marks whether a USB was left with the TV
+alter table public.dl_stops add column if not exists usb boolean not null default false;
+alter table public.dl_stops add column if not exists usb_at timestamptz;

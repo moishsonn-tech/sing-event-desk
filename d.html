@@ -35,6 +35,7 @@ header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 .act{display:flex;gap:6px;margin-top:8px}
 .act button{border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:700}
 .go{flex:3;background:var(--grn);color:#fff}.pr{flex:1;background:#fff;color:var(--red);border:1.5px solid var(--red)!important}
+.usb{display:block;width:100%;margin-top:6px;border:1.5px dashed #8a6d00;border-radius:10px;padding:11px;font-size:15px;font-weight:700;background:#fff8dc;color:#6b5400}.usb.on{border:1.5px solid var(--grn);background:#e9f6ee;color:var(--grn)}
 .c.done .go{background:#fff;color:var(--grn);border:1.5px solid var(--grn)}
 .pbox{display:none;margin-top:8px}.pbox.on{display:block}.pbox textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;min-height:60px}
 .pbox button{margin-top:6px;width:100%;background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px;font-weight:700;font-size:15px}
@@ -68,7 +69,7 @@ const OTW="Hi! This is the A Night For Chaim delivery truck. We're on our way to
 let S=[], TR=null, F='todo', Q=JSON.parse(localStorage.getItem(QK)||'[]'), online=true;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fp=d=>d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
-function eff(s){const q=[...Q].reverse().find(x=>x.id===s.id);return q?{...s,status:q.status,drv_note:q.note??s.drv_note}:s}
+function eff(s){const q=[...Q].reverse().find(x=>x.id===s.id&&x.status);const u=[...Q].reverse().find(x=>x.id===s.id&&x.usb!==undefined);let r=q?{...s,status:q.status,drv_note:q.note??s.drv_note}:s;return u?{...r,usb:u.usb}:r}
 function card(s0){
   const s=eff(s0), q=encodeURIComponent(`${s.addr}, ${s.city||''}, NJ ${s.zip||''}`);
   const maps='https://www.google.com/maps/dir/?api=1&destination='+q;
@@ -81,6 +82,7 @@ function card(s0){
   ${s.status==='problem'&&s.drv_note?`<div class="dn">Problem: ${e(s.drv_note)}</div>`:''}
   <div class="bs">${b}</div>
   <div class="act"><button class="go" onclick="mark('${e(s.id)}','${s.status==='done'?'open':'done'}')">${s.status==='done'?'Delivered ✓ · undo':'Delivered'}</button><button class="pr" onclick="pb('${e(s.id)}')">Problem</button></div>
+  <button class="usb${s.usb?' on':''}" onclick="usbT('${e(s.id)}',${s.usb?'false':'true'})">${s.usb?'✓ USB left with the TV · undo':'☐ Tap if you left the USB with the TV'}</button>
   <div class="pbox" id="pb-${e(s.id)}"><textarea placeholder="What happened? e.g. nobody home, left with neighbor">${e(s.drv_note||'')}</textarea><button onclick="prob('${e(s.id)}')">Send problem to office</button></div></div>`}
 function draw(){
   const all=S.map(eff), done=all.filter(s=>s.status==='done').length;
@@ -95,12 +97,13 @@ function pb(id){document.getElementById('pb-'+id).classList.toggle('on')}
 function prob(id){const t=document.querySelector('#pb-'+CSS.escape(id)+' textarea').value.trim();queue({id,status:'problem',note:t||'Problem (no details)'})}
 function mark(id,st){if(st==='done'&&lastPos)sendPos(lastPos,true);queue({id,status:st,at:new Date().toISOString()});
   if(st==='done'&&F!=='done'){setTimeout(()=>{const n=document.querySelector('.c:not(.done)');if(n)n.scrollIntoView({behavior:'smooth',block:'start'})},60)}}
+function usbT(id,v){queue({id,usb:v})}
 function queue(x){Q.push({...x,t:T});localStorage.setItem(QK,JSON.stringify(Q));draw();flush()}
 let busy=false;
 async function flush(){if(busy||!Q.length)return;busy=true;
-  try{while(Q.length){const x=Q[0];const r=await fetch(FN+'?action=drvset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(x)});
+  try{while(Q.length){const x=Q[0];const r=await fetch(FN+(x.usb!==undefined?'?action=drvusb':'?action=drvset'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(x)});
     if(!r.ok&&r.status!==404)throw 0;
-    const s=S.find(y=>y.id===x.id);if(s&&r.ok){s.status=x.status;if(x.note!==undefined)s.drv_note=x.note}
+    const s=S.find(y=>y.id===x.id);if(s&&r.ok){if(x.usb!==undefined)s.usb=x.usb;else{s.status=x.status;if(x.note!==undefined)s.drv_note=x.note}}
     Q.shift();localStorage.setItem(QK,JSON.stringify(Q))}online=true}catch(_){online=false}
   busy=false;draw()}
 async function load(){

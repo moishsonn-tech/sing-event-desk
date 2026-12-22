@@ -57,7 +57,7 @@ a{color:#1d4f8a;text-decoration:none}
 </head>
 <body>
 <header><button id="bell" onclick="bellOn()">🔔 Turn on alerts</button><h1>A Night For Chaim · Delivery master</h1><div class="s" id="sub">Loading…</div>
-<div class="tot"><div><b id="tDone">–</b><span>delivered</span></div><div><b id="tLeft">–</b><span>to go</span></div><div><b id="tProb">–</b><span>problems</span></div></div></header>
+<div class="tot"><div><b id="tDone">–</b><span>delivered</span></div><div><b id="tLeft">–</b><span>to go</span></div><div><b id="tProb">–</b><span>problems</span></div><div><b id="tUsb">–</b><span>USB left</span></div></div></header>
 <div id="toasts"></div>
 <main>
 <div id="map"></div>
@@ -78,14 +78,14 @@ function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
 function ago(s){if(!s)return 'not opened yet';const m=Math.round((Date.now()-Date.parse(s))/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago'}
 function draw(){
   const S=D.stops, done=S.filter(s=>s.status==='done').length, pr=S.filter(s=>s.status==='problem');
-  document.getElementById('tDone').textContent=done;document.getElementById('tLeft').textContent=S.length-done;document.getElementById('tProb').textContent=pr.length;
+  document.getElementById('tDone').textContent=done;document.getElementById('tLeft').textContent=S.length-done;document.getElementById('tProb').textContent=pr.length;document.getElementById('tUsb').textContent=S.filter(s=>s.usb).length+'/'+done;
   document.getElementById('sub').textContent=`${S.length} houses · 3 trucks · updated ${tm(D.now)} · refreshes every 15 seconds`;
   const isToday=new Date().toDateString()===new Date('2026-12-22T12:00:00').toDateString();
   document.getElementById('trk').innerHTML=D.trucks.map(t=>{
     const st=S.filter(s=>s.truck===t.id), d=st.filter(s=>s.status==='done').length, nx=st.find(s=>s.status!=='done');
     const lastDone=st.filter(s=>s.done_at).sort((a,b)=>b.done_at.localeCompare(a.done_at))[0];
     let pace='';if(nx&&isToday&&nowMin()>=510){const diff=nowMin()-etaMin(nx.eta);pace=diff>20?`<span class="late">${diff} min behind</span>`:diff<-20?`<span class="ok">${-diff} min ahead</span>`:`<span class="ok">on time</span>`}
-    return `<div class="t ${SEL===t.id?'on':''}" onclick="SEL=SEL===${t.id}?0:${t.id};draw()"><h2>${e(t.name)} <small>${d}/${st.length}</small></h2>
+    return `<div class="t ${SEL===t.id?'on':''}" onclick="SEL=SEL===${t.id}?0:${t.id};draw()"><h2>${e(t.name)} <small>${d}/${st.length} · USB ${st.filter(s=>s.usb).length}</small></h2>
     <div class="pb"><i style="width:${st.length?d/st.length*100:0}%"></i></div>
     <div class="r">${nx?`Next: <b>#${nx.seq} ${e(nx.host)}</b> · planned ${e(nx.eta)} ${pace}`:'<span class="ok">All delivered</span>'}</div>
     <div class="r">${t.pos_at?`Location ${ago(t.pos_at)} · `:'Location not shared · '}Last delivered: ${lastDone?`#${lastDone.seq} at ${tm(lastDone.done_at)}`:'none yet'} · driver app ${ago(t.last_seen)}</div></div>`}).join('');
@@ -95,11 +95,11 @@ function draw(){
 function drawT(){
   const q=Q.toLowerCase();
   const v=D.stops.filter(s=>(!SEL||s.truck===SEL)&&(!q||`${s.host} ${s.addr} ${s.city} ${s.party}`.toLowerCase().includes(q)));
-  document.getElementById('tbl').innerHTML=`<table><thead><tr><th>Truck</th><th>#</th><th>Party</th><th>Host</th><th class="hide">Address</th><th class="hide">Phone</th><th>Planned</th><th>Status</th></tr></thead><tbody>${v.map(s=>`<tr class="${s.status}">
+  document.getElementById('tbl').innerHTML=`<table><thead><tr><th>Truck</th><th>#</th><th>Party</th><th>Host</th><th class="hide">Address</th><th class="hide">Phone</th><th>Planned</th><th>Status</th><th>USB</th></tr></thead><tbody>${v.map(s=>`<tr class="${s.status}">
   <td>${s.truck}</td><td>${s.seq}</td><td>${e(s.party)}</td><td>${e(s.host)}${s.status==='problem'&&s.drv_note?`<div class="dn">${e(s.drv_note)}</div>`:''}</td>
   <td class="hide">${e(s.addr)}, ${e(s.city)}</td><td class="hide">${(s.phones||[]).slice(0,1).map(d=>`<a href="tel:+1${d}">${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}</a>`).join('')}</td>
   <td>${e(s.eta)}${s.done_at?`<div style="font-size:12px;color:var(--grn)">done ${tm(s.done_at)}</div>`:''}</td>
-  <td><button class="st ${s.status}" onclick="cyc('${e(s.id)}','${s.status}')">${s.status==='done'?'Delivered':s.status==='problem'?'Problem':'To do'}</button></td></tr>`).join('')}</tbody></table>`}
+  <td><button class="st ${s.status}" onclick="cyc('${e(s.id)}','${s.status}')">${s.status==='done'?'Delivered':s.status==='problem'?'Problem':'To do'}</button></td><td>${s.usb?`<span style="color:var(--grn);font-weight:700">✓ USB</span><div style="font-size:12px;color:#666">${tm(s.usb_at)}</div>`:s.status==='done'?'<span style="color:#b3261e;font-weight:700">No USB</span>':'–'}</td></tr>`).join('')}</tbody></table>`}
 
 const COL={1:'#2f5d8a',2:'#9a4a3a',3:'#4e7a3a',4:'#6b4c9a',5:'#b0761a',6:'#1f7a7a'};let MAP=null,LS=null,LT=null,fit=false;
 function drawMap(){if(!window.L)return;
