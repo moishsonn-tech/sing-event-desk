@@ -101,7 +101,7 @@ function drawT(){
   <td>${e(s.eta)}${s.done_at?`<div style="font-size:12px;color:var(--grn)">done ${tm(s.done_at)}</div>`:''}</td>
   <td><button class="st ${s.status}" onclick="cyc('${e(s.id)}','${s.status}')">${s.status==='done'?'Delivered':s.status==='problem'?'Problem':'To do'}</button></td><td><button class="st ub ${s.usb?'uon':''}" data-u="${e(s.id)}" onclick="usbSet('${e(s.id)}',${!s.usb})">${s.usb?'✓ USB delivered':'USB needed'}</button>${s.usb?`<div style="font-size:12px;color:#666">${tm(s.usb_at)}</div>`:''}</td></tr>`).join('')}</tbody></table>`}
 
-const COL={1:'#2f5d8a',2:'#9a4a3a',3:'#4e7a3a',4:'#6b4c9a',5:'#b0761a',6:'#1f7a7a'};let MAP=null,LS=null,LT=null,fit=false;
+const COL={1:'#2f5d8a',2:'#9a4a3a',3:'#4e7a3a',4:'#6b4c9a',5:'#b0761a',6:'#1f7a7a',7:'#a03f6e'};let MAP=null,LS=null,LT=null,fit=false;
 function drawMap(){if(!window.L)return;
   if(!MAP){MAP=L.map('map',{scrollWheelZoom:false});const E='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_';L.tileLayer(E+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Map: Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(MAP);L.tileLayer(E+'Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(MAP);LS=L.layerGroup().addTo(MAP);LT=L.layerGroup().addTo(MAP)}
   LS.clearLayers();LT.clearLayers();const pts=[];
