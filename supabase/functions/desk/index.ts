@@ -211,6 +211,15 @@ async function dlset(req: Request) {
   return json({ ok: true });
 }
 
+async function dlusb(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  await masterOk(b.t);
+  const on = b.usb === true;
+  const { data, error } = await db.from("dl_stops").update({ usb: on, usb_at: on ? iso() : null, updated_at: iso(), updated_by: "office" }).eq("id", String(b.id ?? "")).select("id");
+  if (error || !data?.length) throw new Fail("Stop not found", 404);
+  return json({ ok: true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const u = new URL(req.url), a = u.searchParams.get("action");
@@ -228,6 +237,7 @@ Deno.serve(async (req) => {
     if (a === "drvpos" && req.method === "POST") return await drvpos(req);
     if (a === "dlall" && req.method === "GET") return await dlall(u);
     if (a === "dlset" && req.method === "POST") return await dlset(req);
+    if (a === "dlusb" && req.method === "POST") return await dlusb(req);
     return json({ ok: false, error: "Unknown action" }, 404);
   } catch (e) {
     const f = e instanceof Fail ? e : new Fail("Something went wrong", 500);
