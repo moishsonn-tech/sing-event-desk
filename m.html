@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#06142b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deliveries">
 <title>SING · Delivery master</title>
 <link rel="icon" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -15,7 +17,7 @@
 *{box-sizing:border-box}html,body{overflow-x:hidden}
 body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:#eef2f7}
 header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5;border-bottom:2px solid var(--gold)}
-header h1{font-size:18px;margin:0}header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
+header h1{font-size:18px;margin:0;padding-right:140px}header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 .tot{display:flex;gap:8px;margin-top:10px}.tot div{flex:1;background:#13233f;border-radius:10px;padding:8px 10px}.tot b{display:block;font-size:20px}.tot span{font-size:11.5px;color:#c4cddb}
 main{max-width:1100px;margin:0 auto;padding:10px}
 .trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
@@ -44,12 +46,19 @@ a{color:#1d4f8a;text-decoration:none}
 @media(max-width:700px){#map{height:340px}}
 .tk{background:var(--c);color:#fff;font:700 12px/1 -apple-system,Arial;border:3px solid #fff;border-radius:999px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
 .tk.old{opacity:.55}
+#bell{position:absolute;right:14px;top:calc(10px + env(safe-area-inset-top));border:1px solid #f4cd5e;background:transparent;color:#f4cd5e;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+#bell.on{background:#f4cd5e;color:#06142b}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(120px + env(safe-area-inset-top));z-index:50;width:min(94vw,460px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;background:#fff;border-left:6px solid var(--grn);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:11px 13px;font-size:14px;animation:tin .25s ease-out}
+.toast.p{border-left-color:var(--red)}.toast b{display:block}.toast small{color:var(--mut)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
 .msg{margin:40px 20px;text-align:center;color:var(--mut)}
 </style>
 </head>
 <body>
-<header><h1>A Night For Chaim · Delivery master</h1><div class="s" id="sub">Loading…</div>
+<header><button id="bell" onclick="bellOn()">🔔 Turn on alerts</button><h1>A Night For Chaim · Delivery master</h1><div class="s" id="sub">Loading…</div>
 <div class="tot"><div><b id="tDone">–</b><span>delivered</span></div><div><b id="tLeft">–</b><span>to go</span></div><div><b id="tProb">–</b><span>problems</span></div></div></header>
+<div id="toasts"></div>
 <main>
 <div id="map"></div>
 <div class="trk" id="trk"></div>
@@ -112,7 +121,35 @@ async function load(){
   if(!T){document.getElementById('tbl').innerHTML='<div class="msg">This page needs the private master link.</div>';return}
   try{const r=await fetch(FN+'?action=dlall&t='+encodeURIComponent(T),{cache:'no-store'});const d=await r.json();
     if(!d.ok){document.getElementById('tbl').innerHTML=`<div class="msg">${e(d.error)}</div>`;return}
-    D=d;if(!armed)draw()}catch(_){document.getElementById('sub').textContent='No connection, retrying…'}}
+    alertDiff(D,d);D=d;if(!armed)draw()}catch(_){document.getElementById('sub').textContent='No connection, retrying…'}}
+// ---- delivery alerts ----
+let AC=null,SWR=null,ALERTS=localStorage.getItem('dl-alerts')==='1';
+function bellUi(){const b=document.getElementById('bell');b.className=ALERTS?'on':'';b.textContent=ALERTS?'🔔 Alerts on':'🔔 Turn on alerts'}
+async function bellOn(){
+  if(ALERTS){ALERTS=false;localStorage.setItem('dl-alerts','0');bellUi();return}
+  ALERTS=true;localStorage.setItem('dl-alerts','1');bellUi();
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume()}catch(_){}
+  try{if('serviceWorker' in navigator)SWR=await navigator.serviceWorker.register('dl-sw.js',{scope:'m.html'})}catch(_){}
+  try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(_){}
+  chime(false);toast('Alerts are on','You will hear a sound and see a message each time a truck marks a delivery or a problem. Keep this page open.',false)}
+function chime(bad){if(!AC)return;try{const t=AC.currentTime;[bad?[440,0]:[880,0],bad?[330,.18]:[1175,.14]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.4)})}catch(_){}}
+function toast(title,body,bad){const el=document.createElement('div');el.className='toast'+(bad?' p':'');el.innerHTML=`<b>${e(title)}</b><small>${e(body)}</small>`;el.onclick=()=>el.remove();
+  const box=document.getElementById('toasts');box.prepend(el);while(box.children.length>4)box.lastChild.remove();if(!bad)setTimeout(()=>el.remove(),15000)}
+async function sysNote(title,body,tag){if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{const r=SWR||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration('m.html'));if(r){await r.showNotification(title,{body,tag,icon:'icons/apple-touch-icon.png?v=2'});return}}catch(_){}
+  try{new Notification(title,{body,tag})}catch(_){}}
+function alertDiff(prev,next){if(!prev||!ALERTS)return;const P=new Map(prev.stops.map(s=>[s.id,s.status]));
+  const ev=next.stops.filter(s=>P.has(s.id)&&P.get(s.id)!==s.status&&(s.status==='done'||s.status==='problem'));
+  ev.slice(0,6).forEach(s=>{const bad=s.status==='problem';const t=next.stops.filter(x=>x.truck===s.truck),dn=t.filter(x=>x.status==='done').length;
+    const title=bad?`⚠️ Problem · Truck ${s.truck} stop #${s.seq}`:`✅ Truck ${s.truck} delivered #${s.seq}`;
+    const body=bad?`${s.host}, ${s.addr}${s.drv_note?' · '+s.drv_note:''}`:`${s.host}, ${s.addr} · ${dn}/${t.length} done on Truck ${s.truck}`;
+    toast(title,body,bad);sysNote(title,body,s.id+s.status)});
+  if(ev.length){chime(ev.some(s=>s.status==='problem'));try{navigator.vibrate&&navigator.vibrate(ev.some(s=>s.status==='problem')?[300,120,300]:200)}catch(_){}}
+  if(ev.length>6)toast(`+${ev.length-6} more updates`,'See the list below.',false)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(AC)AC.resume().catch(()=>{})}});
+if(ALERTS){try{if('serviceWorker' in navigator)navigator.serviceWorker.register('dl-sw.js',{scope:'m.html'}).then(r=>SWR=r).catch(()=>{})}catch(_){}
+  document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}},{once:true})}
+bellUi();
 load();setInterval(load,15000);
 </script>
 </body>
