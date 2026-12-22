@@ -153,7 +153,7 @@ async function truckBy(t: unknown) {
   return data as { id: number; name: string };
 }
 // pages send ?v=N; older pages (no v) get a "please reopen" message so every phone picks up the new page
-const PAGE_V = 3;
+const PAGE_V = 4;
 const OLD_PAGE = "📲 NEW VERSION OF THIS PAGE — please CLOSE this page and OPEN YOUR LINK AGAIN (or pull down to refresh). Your deliveries are saved.";
 async function drv(u: URL) {
   const tr = await truckBy(u.searchParams.get("t"));
