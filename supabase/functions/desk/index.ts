@@ -7,6 +7,10 @@
 //   POST ?action=w9 (multipart t,i,file)    -> vendor uploads a W-9 into the project's private files
 // Team only (signed-in member):
 //   GET  ?action=tt-events                  -> Ticket Tailor events with tickets sold and money taken
+// Delivery drivers (token per truck):
+//   GET  ?action=drv&t=TOKEN               -> that truck's stops
+//   POST ?action=drvset {t,id,status,note}   -> mark a stop done / problem / open
+//   GET  ?action=dlall&t=MASTER  /  POST ?action=dlset {t,id,status}  -> office master screen
 // Scheduled (header x-desk-key = DIGEST_KEY):
 //   POST ?action=digest                     -> emails each member their My Day
 // Secrets: APP_URL, DIGEST_KEY, RESEND_API_KEY, MAIL_FROM (e.g. "SING Desk <desk@singentertainment.net>"), TT_API_KEY
@@ -140,6 +144,55 @@ async function digest(req: Request) {
   return json({ ok: true, sent });
 }
 
+// ---- delivery tracker: drivers open d.html?t=TOKEN (token per truck, made by Claude, never in any page)
+async function truckBy(t: unknown) {
+  if (typeof t !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(t)) throw new Fail("This link is not valid.", 404);
+  const { data } = await db.from("dl_trucks").select("id,name").eq("token", t).maybeSingle();
+  if (!data) throw new Fail("This link is not valid any more. Ask the office for a new one.", 404);
+  return data as { id: number; name: string };
+}
+async function drv(u: URL) {
+  const tr = await truckBy(u.searchParams.get("t"));
+  await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
+  const { data } = await db.from("dl_stops").select("id,seq,party,host,addr,city,zip,phones,textto,eta,win,note,flag,status,drv_note,done_at").eq("truck", tr.id).order("seq");
+  return json({ ok: true, truck: tr, stops: data ?? [] });
+}
+async function drvset(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  const tr = await truckBy(b.t);
+  const st = String(b.status ?? "");
+  if (!["open", "done", "problem"].includes(st)) throw new Fail("Bad status");
+  const row: Record<string, unknown> = { status: st, updated_at: iso(), updated_by: "driver:" + tr.name, done_at: st === "done" ? (b.at && !isNaN(Date.parse(b.at)) ? b.at : iso()) : null };
+  if (typeof b.note === "string") row.drv_note = b.note.slice(0, 500);
+  const { data, error } = await db.from("dl_stops").update(row).eq("id", String(b.id ?? "")).eq("truck", tr.id).select("id");
+  if (error || !data?.length) throw new Fail("Stop not found on this truck", 404);
+  await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
+  return json({ ok: true });
+}
+
+// master screen (m.html?t=MASTER): all trucks, no sign-in, protected by its own long token
+async function masterOk(t: unknown) {
+  if (typeof t !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(t)) throw new Fail("This link is not valid.", 404);
+  const { data } = await db.from("dl_master").select("token").eq("token", t).maybeSingle();
+  if (!data) throw new Fail("This link is not valid any more.", 404);
+}
+async function dlall(u: URL) {
+  await masterOk(u.searchParams.get("t"));
+  const [{ data: tr }, { data: st }] = await Promise.all([
+    db.from("dl_trucks").select("id,name,driver,last_seen").order("id"),
+    db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by").order("truck").order("seq")]);
+  return json({ ok: true, trucks: tr ?? [], stops: st ?? [], now: iso() });
+}
+async function dlset(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  await masterOk(b.t);
+  const st = String(b.status ?? "");
+  if (!["open", "done", "problem"].includes(st)) throw new Fail("Bad status");
+  const { data, error } = await db.from("dl_stops").update({ status: st, done_at: st === "done" ? iso() : null, updated_at: iso(), updated_by: "office" }).eq("id", String(b.id ?? "")).select("id");
+  if (error || !data?.length) throw new Fail("Stop not found", 404);
+  return json({ ok: true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const u = new URL(req.url), a = u.searchParams.get("action");
@@ -151,6 +204,10 @@ Deno.serve(async (req) => {
     if (a === "w9" && req.method === "POST") return await w9(req);
     if (a === "tt-events") return await tt(req);
     if (a === "digest" && req.method === "POST") return await digest(req);
+    if (a === "drv" && req.method === "GET") return await drv(u);
+    if (a === "drvset" && req.method === "POST") return await drvset(req);
+    if (a === "dlall" && req.method === "GET") return await dlall(u);
+    if (a === "dlset" && req.method === "POST") return await dlset(req);
     return json({ ok: false, error: "Unknown action" }, 404);
   } catch (e) {
     const f = e instanceof Fail ? e : new Fail("Something went wrong", 500);

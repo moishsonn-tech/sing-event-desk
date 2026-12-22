@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#06142b">
+<title>SING · Delivery master</title>
+<link rel="icon" href="icons/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<style>
+:root{--navy:#06142b;--gold:#f4cd5e;--ink:#0b1b33;--mut:#56657b;--line:#e3e8ef;--grn:#11804a;--red:#b3261e;--amb:#a15c00}
+*{box-sizing:border-box}html,body{overflow-x:hidden}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:#eef2f7}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5;border-bottom:2px solid var(--gold)}
+header h1{font-size:18px;margin:0}header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
+.tot{display:flex;gap:8px;margin-top:10px}.tot div{flex:1;background:#13233f;border-radius:10px;padding:8px 10px}.tot b{display:block;font-size:20px}.tot span{font-size:11.5px;color:#c4cddb}
+main{max-width:1100px;margin:0 auto;padding:10px}
+.trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.t{background:#fff;border-radius:16px;border:1px solid var(--line);padding:14px;cursor:pointer}
+.t.on{outline:3px solid var(--gold)}
+.t h2{margin:0;font-size:16px;display:flex;justify-content:space-between}.t h2 small{font-weight:500;color:var(--mut);font-size:12.5px}
+.pb{height:8px;background:#eef1f5;border-radius:4px;margin:9px 0}.pb i{display:block;height:8px;background:var(--grn);border-radius:4px}
+.t .r{font-size:13px;color:var(--mut)}.t .r b{color:var(--ink)}
+.late{color:var(--red)!important;font-weight:700}.ok{color:var(--grn)!important;font-weight:700}
+.probs{margin-top:10px}
+.prob{background:#fff;border:2px solid var(--red);border-radius:14px;padding:11px 13px;margin-top:8px}
+.prob b{color:var(--red)}
+.tabs{display:flex;gap:6px;margin:14px 0 6px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--ink)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=search]{flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;padding:9px 8px;background:#f6f8fb}
+td{padding:9px 8px;white-space:normal;border-top:1px solid #eef1f5;font-size:13.5px;vertical-align:top}
+tr.done td{color:#8a96a8}tr.problem td{background:#fff3f1}
+.st{border:0;border-radius:8px;padding:6px 9px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.st.open{background:#eef1f5;color:var(--ink)}.st.done{background:#e3f4ea;color:var(--grn)}.st.problem{background:var(--red);color:#fff}
+.dn{color:var(--red);font-size:12.5px}td a{white-space:nowrap}
+a{color:#1d4f8a;text-decoration:none}
+@media(max-width:700px){.hide{display:none}td,th{padding:8px 5px}}
+.msg{margin:40px 20px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>A Night For Chaim · Delivery master</h1><div class="s" id="sub">Loading…</div>
+<div class="tot"><div><b id="tDone">–</b><span>delivered</span></div><div><b id="tLeft">–</b><span>to go</span></div><div><b id="tProb">–</b><span>problems</span></div></div></header>
+<main>
+<div class="trk" id="trk"></div>
+<div class="probs" id="probs"></div>
+<div class="tabs" id="tabs"></div>
+<div id="tbl"><div class="msg">Loading…</div></div>
+</main>
+<script>
+const FN='https://gjfqawtihiqbavwxcbgy.supabase.co/functions/v1/desk';
+const T=new URLSearchParams(location.search).get('t')||'';
+let D=null, SEL=0, Q='', last=0;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>s?new Date(s).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+function etaMin(s){const m=/(\d+):(\d+)\s*(AM|PM)/i.exec(s||'');if(!m)return null;let h=+m[1]%12+(/PM/i.test(m[3])?12:0);return h*60+ +m[2]}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function ago(s){if(!s)return 'not opened yet';const m=Math.round((Date.now()-Date.parse(s))/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago'}
+function draw(){
+  const S=D.stops, done=S.filter(s=>s.status==='done').length, pr=S.filter(s=>s.status==='problem');
+  document.getElementById('tDone').textContent=done;document.getElementById('tLeft').textContent=S.length-done;document.getElementById('tProb').textContent=pr.length;
+  document.getElementById('sub').textContent=`${S.length} houses · 3 trucks · updated ${tm(D.now)} · refreshes every 15 seconds`;
+  const isToday=new Date().toDateString()===new Date('2026-12-22T12:00:00').toDateString();
+  document.getElementById('trk').innerHTML=D.trucks.map(t=>{
+    const st=S.filter(s=>s.truck===t.id), d=st.filter(s=>s.status==='done').length, nx=st.find(s=>s.status!=='done');
+    const lastDone=st.filter(s=>s.done_at).sort((a,b)=>b.done_at.localeCompare(a.done_at))[0];
+    let pace='';if(nx&&isToday&&nowMin()>=510){const diff=nowMin()-etaMin(nx.eta);pace=diff>20?`<span class="late">${diff} min behind</span>`:diff<-20?`<span class="ok">${-diff} min ahead</span>`:`<span class="ok">on time</span>`}
+    return `<div class="t ${SEL===t.id?'on':''}" onclick="SEL=SEL===${t.id}?0:${t.id};draw()"><h2>${e(t.name)} <small>${d}/${st.length}</small></h2>
+    <div class="pb"><i style="width:${st.length?d/st.length*100:0}%"></i></div>
+    <div class="r">${nx?`Next: <b>#${nx.seq} ${e(nx.host)}</b> · planned ${e(nx.eta)} ${pace}`:'<span class="ok">All delivered</span>'}</div>
+    <div class="r">Last delivered: ${lastDone?`#${lastDone.seq} at ${tm(lastDone.done_at)}`:'none yet'} · driver app ${ago(t.last_seen)}</div></div>`}).join('');
+  document.getElementById('probs').innerHTML=pr.map(s=>`<div class="prob"><b>Problem · Truck ${s.truck} stop #${s.seq}</b> · ${e(s.host)}, ${e(s.addr)} · ${(s.phones||[]).map(d=>`<a href="tel:+1${d}">${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}</a>`).join(' ')}<div>${e(s.drv_note||'')}</div></div>`).join('');
+  document.getElementById('tabs').innerHTML=[0,...D.trucks.map(t=>t.id)].map(i=>`<button class="${SEL===i?'on':''}" onclick="SEL=${i};draw()">${i?'Truck '+i:'All trucks'}</button>`).join('')+`<input type="search" placeholder="Search name, address, party #" value="${e(Q)}" oninput="Q=this.value;drawT()">`;
+  drawT()}
+function drawT(){
+  const q=Q.toLowerCase();
+  const v=D.stops.filter(s=>(!SEL||s.truck===SEL)&&(!q||`${s.host} ${s.addr} ${s.city} ${s.party}`.toLowerCase().includes(q)));
+  document.getElementById('tbl').innerHTML=`<table><thead><tr><th>Truck</th><th>#</th><th>Party</th><th>Host</th><th class="hide">Address</th><th class="hide">Phone</th><th>Planned</th><th>Status</th></tr></thead><tbody>${v.map(s=>`<tr class="${s.status}">
+  <td>${s.truck}</td><td>${s.seq}</td><td>${e(s.party)}</td><td>${e(s.host)}${s.status==='problem'&&s.drv_note?`<div class="dn">${e(s.drv_note)}</div>`:''}</td>
+  <td class="hide">${e(s.addr)}, ${e(s.city)}</td><td class="hide">${(s.phones||[]).slice(0,1).map(d=>`<a href="tel:+1${d}">${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}</a>`).join('')}</td>
+  <td>${e(s.eta)}${s.done_at?`<div style="font-size:12px;color:var(--grn)">done ${tm(s.done_at)}</div>`:''}</td>
+  <td><button class="st ${s.status}" onclick="cyc('${e(s.id)}','${s.status}')">${s.status==='done'?'Delivered':s.status==='problem'?'Problem':'To do'}</button></td></tr>`).join('')}</tbody></table>`}
+async function cyc(id,st){if(!confirmTap(id))return;const n=st==='open'?'done':'open';const s=D.stops.find(x=>x.id===id);s.status=n;s.done_at=n==='done'?new Date().toISOString():null;draw();
+  await fetch(FN+'?action=dlset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,id,status:n})}).catch(()=>{});load()}
+let armed='';function confirmTap(id){if(armed===id){armed='';return true}armed=id;setTimeout(()=>{if(armed===id)armed=''},2500);
+  const b=[...document.querySelectorAll('.st')].find(x=>x.getAttribute('onclick').includes(`'${id}'`));if(b){b.textContent='Tap again';}return false}
+async function load(){
+  if(!T){document.getElementById('tbl').innerHTML='<div class="msg">This page needs the private master link.</div>';return}
+  try{const r=await fetch(FN+'?action=dlall&t='+encodeURIComponent(T),{cache:'no-store'});const d=await r.json();
+    if(!d.ok){document.getElementById('tbl').innerHTML=`<div class="msg">${e(d.error)}</div>`;return}
+    D=d;if(!armed)draw()}catch(_){document.getElementById('sub').textContent='No connection, retrying…'}}
+load();setInterval(load,15000);
+</script>
+</body>
+</html>
