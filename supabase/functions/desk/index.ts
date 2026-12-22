@@ -160,7 +160,10 @@ async function drv(u: URL) {
   if (Number(u.searchParams.get("v") || 0) < PAGE_V) throw new Fail(OLD_PAGE, 409);
   await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
   const { data } = await db.from("dl_stops").select("id,seq,party,host,addr,city,zip,phones,textto,eta,win,note,flag,status,drv_note,done_at,usb").eq("truck", tr.id).order("seq");
-  return json({ ok: true, truck: tr, stops: data ?? [] });
+  const { data: tp } = await db.from("dl_trucks").select("pos_at").eq("id", tr.id).maybeSingle();
+  const pa = tp?.pos_at ? Date.parse(tp.pos_at) : 0;
+  const locOld = !pa || Date.now() - pa > 5 * 60000; // office can't see this truck: page shows the big share-location screen
+  return json({ ok: true, truck: tr, stops: data ?? [], locOld });
 }
 async function drvset(req: Request) {
   const b = await req.json().catch(() => ({}));
