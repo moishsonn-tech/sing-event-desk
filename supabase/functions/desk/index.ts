@@ -170,6 +170,14 @@ async function drvset(req: Request) {
   return json({ ok: true });
 }
 
+async function drvpos(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  const tr = await truckBy(b.t);
+  const lat = Number(b.lat), lon = Number(b.lon), acc = Number(b.acc);
+  if (!(lat > 38 && lat < 42.5 && lon > -76 && lon < -73)) throw new Fail("Position out of range");
+  await db.from("dl_trucks").update({ lat, lon, acc: isFinite(acc) ? Math.min(acc, 99999) : null, pos_at: iso(), last_seen: iso() }).eq("id", tr.id);
+  return json({ ok: true });
+}
 // master screen (m.html?t=MASTER): all trucks, no sign-in, protected by its own long token
 async function masterOk(t: unknown) {
   if (typeof t !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(t)) throw new Fail("This link is not valid.", 404);
@@ -179,8 +187,8 @@ async function masterOk(t: unknown) {
 async function dlall(u: URL) {
   await masterOk(u.searchParams.get("t"));
   const [{ data: tr }, { data: st }] = await Promise.all([
-    db.from("dl_trucks").select("id,name,driver,last_seen").order("id"),
-    db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by").order("truck").order("seq")]);
+    db.from("dl_trucks").select("id,name,driver,last_seen,lat,lon,acc,pos_at").order("id"),
+    db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by,lat,lon").order("truck").order("seq")]);
   return json({ ok: true, trucks: tr ?? [], stops: st ?? [], now: iso() });
 }
 async function dlset(req: Request) {
@@ -206,6 +214,7 @@ Deno.serve(async (req) => {
     if (a === "digest" && req.method === "POST") return await digest(req);
     if (a === "drv" && req.method === "GET") return await drv(u);
     if (a === "drvset" && req.method === "POST") return await drvset(req);
+    if (a === "drvpos" && req.method === "POST") return await drvpos(req);
     if (a === "dlall" && req.method === "GET") return await dlall(u);
     if (a === "dlset" && req.method === "POST") return await dlset(req);
     return json({ ok: false, error: "Unknown action" }, 404);

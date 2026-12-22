@@ -85,3 +85,9 @@ end $$;
 create table if not exists public.dl_master (token text primary key check (token ~ '^[A-Za-z0-9_-]{32,64}$'), run text not null default 'nfc-2026');
 alter table public.dl_master enable row level security;
 revoke all on public.dl_master from anon, authenticated;
+
+-- live truck position, only when the driver taps "Share my location" on their page
+alter table public.dl_trucks add column if not exists lat double precision;
+alter table public.dl_trucks add column if not exists lon double precision;
+alter table public.dl_trucks add column if not exists acc real;
+alter table public.dl_trucks add column if not exists pos_at timestamptz;

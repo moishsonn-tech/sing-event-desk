@@ -39,11 +39,16 @@ header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 .pbox{display:none;margin-top:8px}.pbox.on{display:block}.pbox textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;min-height:60px}
 .pbox button{margin-top:6px;width:100%;background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px;font-weight:700;font-size:15px}
 .msg{margin:40px 20px;text-align:center;color:var(--mut)}
+.loc{margin:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.loc button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px;background:var(--navy);color:#fff;white-space:nowrap}
+.loc.on{border-color:#9fd3b4;background:#effaf3}.loc.on button{background:#fff;color:var(--mut);border:1px solid var(--line)}
+.loc span{flex:1}
 .help{margin:18px 10px 40px;text-align:center;font-size:13px;color:var(--mut)}.help a{color:#1d4f8a}
 </style>
 </head>
 <body>
 <header><h1 id="title">SING · Deliveries</h1><div class="s" id="sub">Loading…</div><div class="bar"><i id="prog" style="width:0"></i></div><div class="sync" id="sync"></div></header>
+<div class="loc" id="loc"><span id="locT">Share your location so the office can see where the truck is.</span><button id="locB" onclick="locToggle()">Share my location</button></div>
 <div class="filt"><button data-f="todo" class="on">To do</button><button data-f="all">All stops</button><button data-f="done">Done</button></div>
 <div id="list"><div class="msg">Loading your stops…</div></div>
 <div class="help">Problem at a house? Tap <b>Problem</b> and write what happened. The office sees it right away.<br>Office help line: <a href="tel:+12012776221">(201) 277-6221</a></div>
@@ -80,7 +85,7 @@ function draw(){
 }
 function pb(id){document.getElementById('pb-'+id).classList.toggle('on')}
 function prob(id){const t=document.querySelector('#pb-'+CSS.escape(id)+' textarea').value.trim();queue({id,status:'problem',note:t||'Problem (no details)'})}
-function mark(id,st){queue({id,status:st,at:new Date().toISOString()});
+function mark(id,st){if(st==='done'&&lastPos)sendPos(lastPos,true);queue({id,status:st,at:new Date().toISOString()});
   if(st==='done'&&F!=='done'){setTimeout(()=>{const n=document.querySelector('.c:not(.done)');if(n)n.scrollIntoView({behavior:'smooth',block:'start'})},60)}}
 function queue(x){Q.push({...x,t:T});localStorage.setItem(QK,JSON.stringify(Q));draw();flush()}
 let busy=false;
@@ -99,6 +104,22 @@ async function load(){
   if(TR){document.getElementById('title').textContent='A Night For Chaim · '+TR.name;document.title='SING · '+TR.name}
   draw();flush()}
 document.querySelectorAll('.filt button').forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll('.filt button').forEach(x=>x.classList.toggle('on',x===b));draw();scrollTo(0,0)});
+
+// ---- location sharing (only after the driver taps the button; browser asks permission)
+const LK='sing-drv-loc-'+T.slice(0,8);let W=null,lastSent=0,lastPos=null,wl=null;
+function locUi(msg){const on=W!==null;document.getElementById('loc').classList.toggle('on',on);
+  document.getElementById('locB').textContent=on?'Stop':'Share my location';
+  document.getElementById('locT').textContent=msg||(on?'Sharing location with the office. Keep this page open (screen on) while driving.':'Share your location so the office can see where the truck is.')}
+async function sendPos(p,force){const now=Date.now();if(!force&&now-lastSent<30000)return;lastSent=now;
+  try{await fetch(FN+'?action=drvpos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})})}catch(_){}}
+async function keepAwake(){try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen')}}catch(_){}}
+function locStart(){if(!navigator.geolocation){locUi('This phone cannot share location from the browser.');return}
+  W=navigator.geolocation.watchPosition(p=>{lastPos=p;sendPos(p)},err=>{if(err.code===1){locStop();localStorage.removeItem(LK);locUi('Location is blocked. Allow it in your phone settings for this site, then tap again.')}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+  localStorage.setItem(LK,'1');keepAwake();locUi()}
+function locStop(){if(W!==null)navigator.geolocation.clearWatch(W);W=null;localStorage.removeItem(LK);try{wl&&wl.release()}catch(_){}locUi()}
+function locToggle(){W===null?locStart():locStop()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W!==null){keepAwake();if(lastPos)sendPos(lastPos,true)}});
+if(localStorage.getItem(LK)&&T)locStart();
 addEventListener('online',flush);
 load();setInterval(()=>{if(!document.querySelector('.pbox.on'))load()},45000);
 </script>

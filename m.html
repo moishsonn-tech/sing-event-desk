@@ -9,6 +9,7 @@
 <title>SING · Delivery master</title>
 <link rel="icon" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--navy:#06142b;--gold:#f4cd5e;--ink:#0b1b33;--mut:#56657b;--line:#e3e8ef;--grn:#11804a;--red:#b3261e;--amb:#a15c00}
 *{box-sizing:border-box}html,body{overflow-x:hidden}
@@ -39,6 +40,10 @@ tr.done td{color:#8a96a8}tr.problem td{background:#fff3f1}
 .dn{color:var(--red);font-size:12.5px}td a{white-space:nowrap}
 a{color:#1d4f8a;text-decoration:none}
 @media(max-width:700px){.hide{display:none}td,th{padding:8px 5px}}
+#map{height:440px;border-radius:16px;border:1px solid var(--line);margin-bottom:10px;z-index:1}
+@media(max-width:700px){#map{height:340px}}
+.tk{background:var(--c);color:#fff;font:700 12px/1 -apple-system,Arial;border:3px solid #fff;border-radius:999px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.tk.old{opacity:.55}
 .msg{margin:40px 20px;text-align:center;color:var(--mut)}
 </style>
 </head>
@@ -46,11 +51,13 @@ a{color:#1d4f8a;text-decoration:none}
 <header><h1>A Night For Chaim · Delivery master</h1><div class="s" id="sub">Loading…</div>
 <div class="tot"><div><b id="tDone">–</b><span>delivered</span></div><div><b id="tLeft">–</b><span>to go</span></div><div><b id="tProb">–</b><span>problems</span></div></div></header>
 <main>
+<div id="map"></div>
 <div class="trk" id="trk"></div>
 <div class="probs" id="probs"></div>
 <div class="tabs" id="tabs"></div>
 <div id="tbl"><div class="msg">Loading…</div></div>
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const FN='https://gjfqawtihiqbavwxcbgy.supabase.co/functions/v1/desk';
 const T=new URLSearchParams(location.search).get('t')||'';
@@ -72,10 +79,10 @@ function draw(){
     return `<div class="t ${SEL===t.id?'on':''}" onclick="SEL=SEL===${t.id}?0:${t.id};draw()"><h2>${e(t.name)} <small>${d}/${st.length}</small></h2>
     <div class="pb"><i style="width:${st.length?d/st.length*100:0}%"></i></div>
     <div class="r">${nx?`Next: <b>#${nx.seq} ${e(nx.host)}</b> · planned ${e(nx.eta)} ${pace}`:'<span class="ok">All delivered</span>'}</div>
-    <div class="r">Last delivered: ${lastDone?`#${lastDone.seq} at ${tm(lastDone.done_at)}`:'none yet'} · driver app ${ago(t.last_seen)}</div></div>`}).join('');
+    <div class="r">${t.pos_at?`Location ${ago(t.pos_at)} · `:'Location not shared · '}Last delivered: ${lastDone?`#${lastDone.seq} at ${tm(lastDone.done_at)}`:'none yet'} · driver app ${ago(t.last_seen)}</div></div>`}).join('');
   document.getElementById('probs').innerHTML=pr.map(s=>`<div class="prob"><b>Problem · Truck ${s.truck} stop #${s.seq}</b> · ${e(s.host)}, ${e(s.addr)} · ${(s.phones||[]).map(d=>`<a href="tel:+1${d}">${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}</a>`).join(' ')}<div>${e(s.drv_note||'')}</div></div>`).join('');
   document.getElementById('tabs').innerHTML=[0,...D.trucks.map(t=>t.id)].map(i=>`<button class="${SEL===i?'on':''}" onclick="SEL=${i};draw()">${i?'Truck '+i:'All trucks'}</button>`).join('')+`<input type="search" placeholder="Search name, address, party #" value="${e(Q)}" oninput="Q=this.value;drawT()">`;
-  drawT()}
+  drawT();drawMap()}
 function drawT(){
   const q=Q.toLowerCase();
   const v=D.stops.filter(s=>(!SEL||s.truck===SEL)&&(!q||`${s.host} ${s.addr} ${s.city} ${s.party}`.toLowerCase().includes(q)));
@@ -84,6 +91,19 @@ function drawT(){
   <td class="hide">${e(s.addr)}, ${e(s.city)}</td><td class="hide">${(s.phones||[]).slice(0,1).map(d=>`<a href="tel:+1${d}">${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}</a>`).join('')}</td>
   <td>${e(s.eta)}${s.done_at?`<div style="font-size:12px;color:var(--grn)">done ${tm(s.done_at)}</div>`:''}</td>
   <td><button class="st ${s.status}" onclick="cyc('${e(s.id)}','${s.status}')">${s.status==='done'?'Delivered':s.status==='problem'?'Problem':'To do'}</button></td></tr>`).join('')}</tbody></table>`}
+
+const COL={1:'#2f5d8a',2:'#9a4a3a',3:'#4e7a3a'};let MAP=null,LS=null,LT=null,fit=false;
+function drawMap(){if(!window.L)return;
+  if(!MAP){MAP=L.map('map',{scrollWheelZoom:false});const E='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_';L.tileLayer(E+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Map: Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(MAP);L.tileLayer(E+'Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(MAP);LS=L.layerGroup().addTo(MAP);LT=L.layerGroup().addTo(MAP)}
+  LS.clearLayers();LT.clearLayers();const pts=[];
+  D.stops.forEach(s=>{if(s.lat==null)return;if(SEL&&s.truck!==SEL)return;pts.push([s.lat,s.lon]);
+    const c=s.status==='problem'?'#b3261e':s.status==='done'?'#9aa5b5':COL[s.truck];
+    L.circleMarker([s.lat,s.lon],{radius:s.status==='done'?5:7,color:'#fff',weight:1.5,fillColor:c,fillOpacity:s.status==='done'?.6:.95})
+     .bindPopup(`<b>Truck ${s.truck} · #${s.seq}</b><br>${e(s.host)}<br>${e(s.addr)}<br>Planned ${e(s.eta)} · ${s.status==='done'?'delivered '+tm(s.done_at):s.status==='problem'?'PROBLEM: '+e(s.drv_note||''):'to do'}`).addTo(LS)});
+  D.trucks.forEach(t=>{if(t.lat==null||(SEL&&t.id!==SEL))return;const age=(Date.now()-Date.parse(t.pos_at))/60000;
+    L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:`<div class="tk ${age>10?'old':''}" style="--c:${COL[t.id]}">🚚 ${t.id} · ${age<1?'now':Math.round(age)+'m'}</div>`,iconSize:null}),zIndexOffset:1000})
+     .bindPopup(`<b>${e(t.name)}</b><br>Location ${ago(t.pos_at)}${t.acc?' (±'+Math.round(t.acc)+' m)':''}`).addTo(LT);pts.push([t.lat,t.lon])});
+  if(pts.length&&(!fit||fit!==SEL)){MAP.fitBounds(pts,{padding:[30,30]});fit=SEL}}
 async function cyc(id,st){if(!confirmTap(id))return;const n=st==='open'?'done':'open';const s=D.stops.find(x=>x.id===id);s.status=n;s.done_at=n==='done'?new Date().toISOString():null;draw();
   await fetch(FN+'?action=dlset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,id,status:n})}).catch(()=>{});load()}
 let armed='';function confirmTap(id){if(armed===id){armed='';return true}armed=id;setTimeout(()=>{if(armed===id)armed=''},2500);
