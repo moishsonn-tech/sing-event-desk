@@ -152,8 +152,12 @@ async function truckBy(t: unknown) {
   if (!data) throw new Fail("This link is not valid any more. Ask the office for a new one.", 404);
   return data as { id: number; name: string };
 }
+// pages send ?v=N; older pages (no v) get a "please reopen" message so every phone picks up the new page
+const PAGE_V = 3;
+const OLD_PAGE = "📲 NEW VERSION OF THIS PAGE — please CLOSE this page and OPEN YOUR LINK AGAIN (or pull down to refresh). Your deliveries are saved.";
 async function drv(u: URL) {
   const tr = await truckBy(u.searchParams.get("t"));
+  if (Number(u.searchParams.get("v") || 0) < PAGE_V) throw new Fail(OLD_PAGE, 409);
   await db.from("dl_trucks").update({ last_seen: iso() }).eq("id", tr.id);
   const { data } = await db.from("dl_stops").select("id,seq,party,host,addr,city,zip,phones,textto,eta,win,note,flag,status,drv_note,done_at,usb").eq("truck", tr.id).order("seq");
   return json({ ok: true, truck: tr, stops: data ?? [] });
@@ -196,6 +200,7 @@ async function masterOk(t: unknown) {
 }
 async function dlall(u: URL) {
   await masterOk(u.searchParams.get("t"));
+  if (Number(u.searchParams.get("v") || 0) < PAGE_V) throw new Fail(OLD_PAGE, 409);
   const [{ data: tr }, { data: st }] = await Promise.all([
     db.from("dl_trucks").select("id,name,driver,last_seen,lat,lon,acc,pos_at").order("id"),
     db.from("dl_stops").select("id,truck,seq,party,host,addr,city,zip,phones,eta,win,note,flag,status,drv_note,done_at,updated_at,updated_by,lat,lon,usb,usb_at").order("truck").order("seq")]);

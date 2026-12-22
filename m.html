@@ -122,7 +122,7 @@ let armed='';function confirmTap(id){if(armed===id){armed='';return true}armed=i
   const b=[...document.querySelectorAll('.st:not(.ub)')].find(x=>x.getAttribute('onclick').includes(`'${id}'`));if(b){b.textContent='Tap again';}return false}
 async function load(){
   if(!T){document.getElementById('tbl').innerHTML='<div class="msg">This page needs the private master link.</div>';return}
-  try{const r=await fetch(FN+'?action=dlall&t='+encodeURIComponent(T),{cache:'no-store'});const d=await r.json();
+  try{const r=await fetch(FN+'?action=dlall&t='+encodeURIComponent(T)+'&v=3',{cache:'no-store'});const d=await r.json();
     if(!d.ok){document.getElementById('tbl').innerHTML=`<div class="msg">${e(d.error)}</div>`;return}
     alertDiff(D,d);D=d;if(!armed)draw()}catch(_){document.getElementById('sub').textContent='No connection, retrying…'}}
 // ---- delivery alerts ----

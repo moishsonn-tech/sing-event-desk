@@ -108,7 +108,7 @@ async function flush(){if(busy||!Q.length)return;busy=true;
   busy=false;draw()}
 async function load(){
   if(!T){document.getElementById('list').innerHTML='<div class="msg">This page needs the private link the office sent you.</div>';document.getElementById('sub').textContent='';return}
-  try{const r=await fetch(FN+'?action=drv&t='+encodeURIComponent(T),{cache:'no-store'});const d=await r.json();
+  try{const r=await fetch(FN+'?action=drv&t='+encodeURIComponent(T)+'&v=3',{cache:'no-store'});const d=await r.json();
     if(!d.ok){document.getElementById('list').innerHTML=`<div class="msg">${e(d.error)}</div>`;return}
     TR=d.truck;S=d.stops;online=true;localStorage.setItem(CK,JSON.stringify(d))}
   catch(_){online=false;const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){TR=c.truck;S=c.stops}}
