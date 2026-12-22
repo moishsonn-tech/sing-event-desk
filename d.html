@@ -44,9 +44,17 @@ header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 .loc.on{border-color:#9fd3b4;background:#effaf3}.loc.on button{background:#fff;color:var(--mut);border:1px solid var(--line)}
 .loc span{flex:1}
 .help{margin:18px 10px 40px;text-align:center;font-size:13px;color:var(--mut)}.help a{color:#1d4f8a}
+#locOv{position:fixed;inset:0;z-index:100;background:rgba(6,20,43,.94);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#locOv.on{display:flex}
+#locOv .pin{font-size:72px;line-height:1}
+#locOv h2{font-size:30px;margin:14px 0 8px;color:#f4cd5e}
+#locOv p{font-size:17px;margin:0 0 22px;max-width:420px;color:#dfe6f0}
+#locOv .big{border:0;border-radius:16px;background:#f4cd5e;color:#06142b;font-size:22px;font-weight:800;padding:20px 26px;width:min(92vw,420px)}
+#locOv .later{margin-top:16px;background:none;border:0;color:#9fb0c7;font-size:14px;text-decoration:underline}
 </style>
 </head>
 <body>
+<div id="locOv"><div class="pin">📍</div><h2>SHARE YOUR LOCATION</h2><p id="locOvT">The office needs to see where your truck is. Tap the button, then tap <b>Allow</b>. Keep this page open while you drive.</p><button class="big" onclick="locStart();locOvHide()">Share my location</button><button class="later" onclick="locLater()">Not now (asks again in 5 min)</button></div>
 <header><h1 id="title">SING · Deliveries</h1><div class="s" id="sub">Loading…</div><div class="bar"><i id="prog" style="width:0"></i></div><div class="sync" id="sync"></div></header>
 <div class="loc" id="loc"><span id="locT">Share your location so the office can see where the truck is.</span><button id="locB" onclick="locToggle()">Share my location</button></div>
 <div class="filt"><button data-f="todo" class="on">To do</button><button data-f="all">All stops</button><button data-f="done">Done</button></div>
@@ -120,6 +128,13 @@ function locStop(){if(W!==null)navigator.geolocation.clearWatch(W);W=null;localS
 function locToggle(){W===null?locStart():locStop()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W!==null){keepAwake();if(lastPos)sendPos(lastPos,true)}});
 if(localStorage.getItem(LK)&&T)locStart();
+// big reminder until location is shared
+let ovUntil=0;
+function locOvHide(){document.getElementById('locOv').classList.remove('on')}
+function locLater(){ovUntil=Date.now()+5*60000;locOvHide()}
+function locOvCheck(){if(!T)return;const need=W===null&&Date.now()>ovUntil;document.getElementById('locOv').classList.toggle('on',need)}
+const _locUi=locUi;locUi=function(m){_locUi(m);if(m&&/blocked/.test(m)){document.getElementById('locOvT').innerHTML='Location is <b>blocked</b> on this phone. Open phone <b>Settings → Safari/Chrome → Location → Allow</b>, then tap the button.';ovUntil=0}locOvCheck()};
+setTimeout(locOvCheck,1500);setInterval(locOvCheck,20000);
 addEventListener('online',flush);
 load();setInterval(()=>{if(!document.querySelector('.pbox.on'))load()},45000);
 </script>
