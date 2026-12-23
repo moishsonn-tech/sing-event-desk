@@ -56,7 +56,7 @@ header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 </head>
 <body>
 <div id="locOv"><div class="pin">📍</div><h2>SHARE YOUR LOCATION</h2><p id="locOvT">The office needs to see where your truck is. Tap the button, then tap <b>Allow</b>. Keep this page open while you drive.</p><button class="big" onclick="locRestart();locOvHide()">Share my location</button><button class="later" onclick="locLater()">Not now (asks again in 5 min)</button></div>
-<header><h1 id="title">SING · Deliveries</h1><div class="s" id="sub">Loading…</div><div class="bar"><i id="prog" style="width:0"></i></div><div class="sync" id="sync"></div></header>
+<header><h1 id="title">SING · Pickups</h1><div class="s" id="sub">Loading…</div><div class="bar"><i id="prog" style="width:0"></i></div><div class="sync" id="sync"></div></header>
 <div class="loc" id="loc"><span id="locT">Share your location so the office can see where the truck is.</span><button id="locB" onclick="locToggle()">Share my location</button></div>
 <div class="filt"><button data-f="todo" class="on">To do</button><button data-f="all">All stops</button><button data-f="done">Done</button></div>
 <div id="list"><div class="msg">Loading your stops…</div></div>
@@ -65,7 +65,7 @@ header .s{font-size:12.5px;color:#c4cddb;margin-top:2px}
 const FN='https://gjfqawtihiqbavwxcbgy.supabase.co/functions/v1/desk';
 const T=new URLSearchParams(location.search).get('t')||'';
 const QK='sing-drv-q-'+T.slice(0,8), CK='sing-drv-c-'+T.slice(0,8);
-const OTW="Hi! This is the A Night For Chaim delivery truck. We're on our way to you now and should be there in about 10-15 minutes. Thank you!";
+const OTW="Hi! This is the A Night For Chaim pickup truck. We're on our way to pick up the screen and should be there in about 10-15 minutes. Please have the TV, stand, extension cord and USB ready by the door. Thank you!";
 let S=[], TR=null, F='todo', Q=JSON.parse(localStorage.getItem(QK)||'[]'), online=true;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fp=d=>d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
@@ -81,13 +81,12 @@ function card(s0){
   <a class="ad" href="${maps}">${e(s.addr)}, ${e(s.city)}</a>${s.flag?`<div class="flag">${e(s.flag)}</div>`:''}${s.note?`<div class="note">${e(s.note)}</div>`:''}
   ${s.status==='problem'&&s.drv_note?`<div class="dn">Problem: ${e(s.drv_note)}</div>`:''}
   <div class="bs">${b}</div>
-  <div class="act"><button class="go" onclick="mark('${e(s.id)}','${s.status==='done'?'open':'done'}')">${s.status==='done'?'Delivered ✓ · undo':'Delivered'}</button><button class="pr" onclick="pb('${e(s.id)}')">Problem</button></div>
-  <button class="usb${s.usb?' on':''}" onclick="usbT('${e(s.id)}',${s.usb?'false':'true'})">${s.usb?'✓ USB left with the TV · undo':'☐ Tap if you left the USB with the TV'}</button>
+  <div class="act"><button class="go" onclick="mark('${e(s.id)}','${s.status==='done'?'open':'done'}')">${s.status==='done'?'Picked up ✓ · undo':'Picked up'}</button><button class="pr" onclick="pb('${e(s.id)}')">Problem</button></div>
   <div class="pbox" id="pb-${e(s.id)}"><textarea placeholder="What happened? e.g. nobody home, left with neighbor">${e(s.drv_note||'')}</textarea><button onclick="prob('${e(s.id)}')">Send problem to office</button></div></div>`}
 function draw(){
   const all=S.map(eff), done=all.filter(s=>s.status==='done').length;
   document.getElementById('prog').style.width=(all.length?done/all.length*100:0)+'%';
-  document.getElementById('sub').textContent=`${done} of ${all.length} delivered · help (201) 277-6221`;
+  document.getElementById('sub').textContent=`${done} of ${all.length} picked up · help (201) 277-6221`;
   const v=all.filter(s=>F==='all'||(F==='done'?s.status==='done':s.status!=='done'));
   document.getElementById('list').innerHTML=v.length?v.map(s=>card(S.find(x=>x.id===s.id))).join(''):`<div class="msg">${F==='todo'?'All done! 🎉 Call the office.':'Nothing here yet.'}</div>`;
   const sy=document.getElementById('sync');
@@ -108,7 +107,7 @@ async function flush(){if(busy||!Q.length)return;busy=true;
   busy=false;draw()}
 async function load(){
   if(!T){document.getElementById('list').innerHTML='<div class="msg">This page needs the private link the office sent you.</div>';document.getElementById('sub').textContent='';return}
-  try{const r=await fetch(FN+'?action=drv&t='+encodeURIComponent(T)+'&v=4',{cache:'no-store'});const d=await r.json();
+  try{const r=await fetch(FN+'?action=drv&t='+encodeURIComponent(T)+'&v=5',{cache:'no-store'});const d=await r.json();
     if(!d.ok){document.getElementById('list').innerHTML=`<div class="msg">${e(d.error)}</div>`;return}
     TR=d.truck;S=d.stops;online=true;localStorage.setItem(CK,JSON.stringify(d));if(d.locOld)locNudge()}
   catch(_){online=false;const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){TR=c.truck;S=c.stops}}
