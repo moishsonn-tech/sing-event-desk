@@ -7,6 +7,8 @@
 //   POST ?action=w9 (multipart t,i,file)    -> vendor uploads a W-9 into the project's private files
 // Team only (signed-in member):
 //   GET  ?action=tt-events                  -> Ticket Tailor events with tickets sold and money taken
+//   GET  ?action=sms-check                  -> is the SimpleTexting key working (reads 1 message, sends nothing)
+//   POST ?action=sms-test {to,text?}        -> sends one text through SimpleTexting (to a 10-digit US number)
 // Delivery drivers (token per truck):
 //   GET  ?action=drv&t=TOKEN               -> that truck's stops
 //   POST ?action=drvset {t,id,status,note}   -> mark a stop done / problem / open
@@ -14,7 +16,8 @@
 //   GET  ?action=dlall&t=MASTER  /  POST ?action=dlset {t,id,status}  -> office master screen
 // Scheduled (header x-desk-key = DIGEST_KEY):
 //   POST ?action=digest                     -> emails each member their My Day
-// Secrets: APP_URL, DIGEST_KEY, RESEND_API_KEY, MAIL_FROM (e.g. "SING Desk <desk@singentertainment.net>"), TT_API_KEY
+// Secrets: APP_URL, DIGEST_KEY, RESEND_API_KEY, MAIL_FROM (e.g. "SING Desk <desk@singentertainment.net>"), TT_API_KEY,
+//          ST_API_KEY (SimpleTexting API token), ST_FROM (optional: 10-digit SimpleTexting number to send from)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -228,16 +231,51 @@ async function dlusb(req: Request) {
   return json({ ok: true });
 }
 
+// ---- SimpleTexting (texts). API v2: https://api-app2.simpletexting.com/v2, Authorization: Bearer <token>
+const ST = "https://api-app2.simpletexting.com/v2/api";
+const stKey = () => { const k = Deno.env.get("ST_API_KEY"); if (!k) throw new Fail("Texting is not connected yet.", 409); return k; };
+// US numbers only: keep the 10 digits (drop a leading 1)
+function phone10(x: unknown) {
+  const d = String(x ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return /^[2-9]\d{9}$/.test(d) ? d : null;
+}
+async function sendText(to: string, text: string) {
+  const p = phone10(to); if (!p) throw new Fail("That is not a valid US mobile number.");
+  const t = String(text ?? "").trim(); if (!t || t.length > 1000) throw new Fail("Text must be 1 to 1000 characters.");
+  const body: Record<string, unknown> = { contactPhone: p, text: t, mode: "AUTO" };
+  const from = phone10(Deno.env.get("ST_FROM")); if (from) body.accountPhone = from;
+  const r = await fetch(ST + "/messages", { method: "POST", headers: { Authorization: "Bearer " + stKey(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("simpletexting send", r.status, JSON.stringify(j).slice(0, 300)); throw new Fail(r.status === 401 ? "SimpleTexting refused the API key." : "SimpleTexting did not send the text (" + r.status + ").", 502); }
+  return { id: j.id ?? null, credits: j.credits ?? null };
+}
+async function smsCheck(req: Request) {
+  await member(req);
+  if (!Deno.env.get("ST_API_KEY")) return json({ ok: true, connected: false });
+  const r = await fetch(ST + "/messages?size=1", { headers: { Authorization: "Bearer " + stKey() } });
+  await r.body?.cancel();
+  return json({ ok: true, connected: r.ok, status: r.status, from: phone10(Deno.env.get("ST_FROM")) ? "set" : "primary number" });
+}
+async function smsTest(req: Request) {
+  const who = await member(req);
+  const b = await req.json().catch(() => ({}));
+  const res = await sendText(b.to, b.text ?? "Test from the SING Desk: texting is connected.");
+  console.log("sms-test by", who);
+  return json({ ok: true, ...res });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const u = new URL(req.url), a = u.searchParams.get("action");
   try {
-    if (a === "ping") return json({ ok: true, v: 1, tt: !!Deno.env.get("TT_API_KEY"), mail: !!Deno.env.get("RESEND_API_KEY") });
+    if (a === "ping") return json({ ok: true, v: 1, tt: !!Deno.env.get("TT_API_KEY"), mail: !!Deno.env.get("RESEND_API_KEY"), sms: !!Deno.env.get("ST_API_KEY") });
     if (a === "client" && req.method === "GET") return await client(u);
     if (a === "vendor" && req.method === "GET") return await vendor(u);
     if (a === "vconfirm" && req.method === "POST") return await vconfirm(req);
     if (a === "w9" && req.method === "POST") return await w9(req);
     if (a === "tt-events") return await tt(req);
+    if (a === "sms-check" && req.method === "GET") return await smsCheck(req);
+    if (a === "sms-test" && req.method === "POST") return await smsTest(req);
     if (a === "digest" && req.method === "POST") return await digest(req);
     if (a === "drv" && req.method === "GET") return await drv(u);
     if (a === "drvset" && req.method === "POST") return await drvset(req);
