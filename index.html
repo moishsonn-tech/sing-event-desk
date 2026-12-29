@@ -604,6 +604,14 @@ body.dropping::after{content:'Drop to add to this project\2019s files';position:
 .px-gone button{font-size:13px}.px-ft .px-srm{margin-left:auto;color:var(--red)}
 @media(max-width:640px){.px-steps .pxadd{grid-template-columns:1fr}.px-ft .px-srm{margin-left:0}.px-over{flex-direction:column;align-items:stretch}.px-over span{flex:none}}
 .px-over>*{min-width:0}
+
+/* editing a contact */
+.ve-c{width:64px;text-align:right}.ve-row>td{background:rgba(6,20,43,.03);padding:16px!important}
+.ve-form{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ve-form textarea{width:100%}
+.ve-w9{align-self:end;padding-bottom:10px}.ve-w9 label{display:flex;gap:8px;align-items:center;font-weight:500}.ve-w9 input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--navy,#06142b)}
+.ve-act{gap:8px;align-items:center;flex-wrap:wrap}.ve-act .ve-del{margin-left:auto;color:var(--red)}
+@media(max-width:760px){.ve-form{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.ve-form{grid-template-columns:1fr}.ve-act .ve-del{margin-left:0}.ve-act .sm{flex-basis:100%}.ve-c{text-align:left}}
 </style>
 
 <div class="app">
@@ -1945,7 +1953,7 @@ venues(){const a=S.venueArea,list=D.venues.filter(v=>v.area==a),n=x=>D.venues.fi
 contacts(){const cats=CATS.concat(services().filter(x=>!CATS.includes(x))),c=S.vendSvc,list=D.vendors.filter(v=>v.svc==c),areas=[...new Set(list.map(v=>v.area))].sort((x,y)=>AREAS.indexOf(x)-AREAS.indexOf(y));
  return`<div class="top"><div><h1>Directory</h1><p>${D.venues.length} venues · ${D.vendors.length} vendor contacts</p></div></div><div class="psub dirsw"><a href="#venues">Venues</a><a class="on" href="#contacts">Contacts</a></div>
  <div class="split"><nav class="cats" aria-label="Services">${cats.map(x=>`<button class="${x==c?'on':''}" data-vsvc="${esc(x)}">${esc(x)}<span>${D.vendors.filter(v=>v.svc==x).length}</span></button>`).join('')}</nav>
- <div><h2 class="cat-t">${esc(c)}</h2>${areas.map(ar=>`<div class="area-h">${esc(ar)}</div><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Contact</th><th class="n">Price</th><th>W-9</th></tr></thead><tbody>${list.filter(v=>v.area==ar).map(v=>`<tr><td data-l="Name"><b>${esc(v.name)}</b></td><td data-l="Contact">${esc(v.email)}${v.phone?`<div class="sm mut">${esc(v.phone)}${waNum(v.phone)?` · <a href="https://wa.me/${waNum(v.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</td><td data-l="Price" class="n">${$(v.price)} <span class="sm mut">${esc(v.unit)}</span></td><td data-l="W-9">${v.w9?'<span class="stamp s-booked">On file</span>':`<button class="sm" data-w9="${v.id}">Mark received</button>`}</td></tr>`).join('')}</tbody></table></div>`).join('')||`<div class="panel mut">No ${esc(c.toLowerCase())} contacts yet. Add the first one below.</div>`}
+ <div><h2 class="cat-t">${esc(c)}</h2>${areas.map(ar=>`<div class="area-h">${esc(ar)}</div><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Contact</th><th class="n">Price</th><th>W-9</th><th></th></tr></thead><tbody>${list.filter(v=>v.area==ar).map(v=>S.vedit==v.id?vEditRow(v,cats):`<tr><td data-l="Name"><b>${esc(v.name)}</b>${v.note?`<div class="sm mut">${esc(v.note)}</div>`:''}</td><td data-l="Contact">${esc(v.email)}${v.phone?`<div class="sm mut">${esc(v.phone)}${waNum(v.phone)?` · <a href="https://wa.me/${waNum(v.phone)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</td><td data-l="Price" class="n">${$(v.price)} <span class="sm mut">${esc(v.unit)}</span></td><td data-l="W-9">${v.w9?'<span class="stamp s-booked">On file</span>':`<button class="sm" data-w9="${v.id}">Mark received</button>`}</td><td class="ve-c"><button class="sm ghost" data-vedit="${v.id}" aria-label="Edit ${esc(v.name)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`).join('')||`<div class="panel mut">No ${esc(c.toLowerCase())} contacts yet. Add the first one below.</div>`}
  <form id="vform" class="panel form" style="margin-top:20px"><h3 style="grid-column:1/-1">Add to ${esc(c)}</h3>
  <div><label for="v-name">Name</label><input id="v-name" required></div><div><label for="v-area">Works out of</label><select id="v-area">${AREAS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
  <div><label for="v-price">Price</label><input id="v-price" type="number" inputmode="decimal" placeholder="1500"></div><div><label for="v-unit">Per</label><input id="v-unit" value="per event"></div>
@@ -2147,7 +2155,31 @@ document.addEventListener('change',ev=>{if(ev.target.id=='restore-file'){const f
  else if(t.id=='vf-area')S.venueArea=t.value;else if(t.id=='vf-type')S.venueType=t.value;
  else if(t.id=='cf-svc')S.vendSvc=t.value;else if(t.id=='cf-area')S.vendArea=t.value;else return;
  save();render()});
+/* edit a vendor contact in place: every field, move it to another service or area, or delete it */
+function vEditRow(v,cats){const used=D.events.filter(e=>e.items.some(i=>i.vendor==v.id));
+ return`<tr class="ve-row"><td colspan="5"><form id="veform" class="form ve-form" data-id="${v.id}"><h3 style="grid-column:1/-1;margin:0">Edit ${esc(v.name)}</h3>
+ <div><label for="ve-name">Name</label><input id="ve-name" value="${esc(v.name)}" required></div>
+ <div><label for="ve-svc">Service</label><select id="ve-svc">${cats.map(x=>`<option ${x==v.svc?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+ <div><label for="ve-area">Works out of</label><select id="ve-area">${[...new Set([...AREAS,v.area].filter(Boolean))].map(x=>`<option ${x==v.area?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+ <div><label for="ve-email">Email</label><input id="ve-email" type="text" inputmode="email" value="${esc(v.email||'')}" placeholder="name@example.com"></div>
+ <div><label for="ve-phone">Phone</label><input id="ve-phone" type="tel" value="${esc(v.phone||'')}"></div>
+ <div><label for="ve-price">Price</label><input id="ve-price" inputmode="decimal" value="${+v.price||''}" placeholder="1500"></div>
+ <div><label for="ve-unit">Per</label><input id="ve-unit" value="${esc(v.unit||'')}" placeholder="per event"></div>
+ <div class="ve-w9"><label><input type="checkbox" id="ve-w9" ${v.w9?'checked':''}> W-9 on file</label></div>
+ <div style="grid-column:1/-1"><label for="ve-note">Notes</label><textarea id="ve-note" rows="2" placeholder="Who to ask for, rates, anything the team should know">${esc(v.note||'')}</textarea></div>
+ <div class="row ve-act" style="grid-column:1/-1"><button class="pri" type="submit">Save</button><button class="ghost" type="button" data-vecancel>Cancel</button><span class="sm mut">${used.length?'On '+used.length+' project'+(used.length>1?'s':'')+': '+used.map(e=>esc(e.name)).join(', '):'Not on any project'}</span><button class="ghost ve-del" type="button" data-vedel="${v.id}">Delete contact</button></div></form></td></tr>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vedit],[data-vecancel],[data-vedel]');if(!b)return;ev.preventDefault();ev.stopPropagation();const d=b.dataset;
+ if(d.vedit){S.vedit=d.vedit;render();const f=document.getElementById('veform');if(f){f.scrollIntoView({block:'center'});document.getElementById('ve-name').focus()}return}
+ if(d.vecancel!==undefined){S.vedit='';render();return}
+ if(d.vedel){const v=C(d.vedel);if(!v)return;const bk=D.events.filter(e=>e.items.some(i=>i.vendor==v.id&&i.status=='booked'));
+  if(bk.length)return toast(`${v.name} is booked on ${bk.map(e=>e.name).join(', ')}. Change the vendor there first, then delete.`);
+  if(S.veAsk!=v.id){S.veAsk=v.id;setTimeout(()=>S.veAsk='',4000);return toast('Press Delete again to remove '+v.name)}
+  D.events.forEach(e=>e.items.forEach(i=>{if(i.vendor==v.id){i.vendor='';if(i.status!='needed')i.status='needed'}}));
+  D.vendors=D.vendors.filter(x=>x.id!=v.id);S.vedit='';S.veAsk='';save();render();toast(v.name+' deleted')}},true);
 document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.id,e=cur(),g=x=>document.getElementById(x).value.trim();
+ if(id=='veform'){const v=C(ev.target.dataset.id);if(!v)return;const nm=g('ve-name');if(!nm)return toast('The contact needs a name');
+  Object.assign(v,{name:nm,svc:g('ve-svc'),area:g('ve-area'),email:g('ve-email'),phone:g('ve-phone'),price:numIn(g('ve-price'))||0,unit:g('ve-unit')||'per event',note:g('ve-note'),w9:document.getElementById('ve-w9').checked});
+  if(v.svc!=S.vendSvc)S.vendSvc=v.svc;S.vedit='';save();render();toast('Saved');return}
  if(id=='qform'){const q=S.q,ne={id:'e'+uid(),name:g('q-name')||q.type+' inquiry',client:g('q-client')||'New client',email:'',type:q.type,date:q.date,venue:q.venue,area:q.area,guests:+q.guests,stage:'Inquiry',markup:20,created:iso(TODAY),notes:[],pay:[],steps:[0],
   items:est(q.type,q.area,+q.guests,q.venue).map(r=>({id:uid(),svc:r.svc,vendor:r.svc=='Venue'?(q.venue||((D.venues.find(v=>v.name==r.src)||{}).id||'')):'',qty:r.qty,cost:0,status:'needed'}))};
   if(!ne.venue)ne.venue=(ne.items.find(i=>i.svc=='Venue')||{}).vendor||'';D.events.push(ne);save();S.tab='items';location.hash='ev-'+ne.id;toast('Event created with the '+q.type+' list');return}
