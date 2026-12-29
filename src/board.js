@@ -215,7 +215,7 @@ function clientView(e) { const f = fin(e), v = V(e.venue), c = cfg();
   return {name: e.name, date: fmtD(e.date).full, venue: v ? v.name : '', addr: v ? v.addr || '' : '', guests: e.guests || 0, client: e.contact || e.client || '',
     total: TIX(e) ? 0 : f.price, paid: f.inn, balance: TIX(e) ? 0 : f.due,
     invoices: (e.invoices || []).filter(x => !x.void).map(x => ({no: x.no, date: x.date, due: x.due, amt: invTot(x), state: invState(e, x), paid: paidOn(e, x), link: x.qbo && x.qbo.link || ''})).filter(x => x.state != 'draft'),
-    items: e.items.filter(i => !i.fee).map(i => ({svc: i.svc, ok: i.status == 'booked'})),
+    items: e.items.filter(i => !i.fee).map(i => ({svc: i.svc, ok: i.status == 'booked'})), prop: propView(e),
     co: {name: c.co.name, email: c.co.email, phone: c.co.phone, pay: c.pay || ''}};
 }
 function vendorView(e, i) { const v = V(e.venue), c = cfg();

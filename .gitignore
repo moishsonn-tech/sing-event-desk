@@ -1,3 +1,4 @@
 private/
 *.bak
 .DS_Store
+supabase/.temp/

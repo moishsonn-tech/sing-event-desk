@@ -9,6 +9,10 @@
 //   GET  ?action=tt-events                  -> Ticket Tailor events with tickets sold and money taken
 //   GET  ?action=sms-check                  -> is the SimpleTexting key working (reads 1 message, sends nothing)
 //   POST ?action=sms-test {to,text?}        -> sends one text through SimpleTexting (to a 10-digit US number)
+//   POST ?action=proposal {text,pdf,ctx}  -> AI draft of a proposal from a first-meeting transcript (ANTHROPIC_API_KEY)
+//   POST ?action=transcribe {path}         -> meeting recording in the files bucket -> text (DEEPGRAM_API_KEY)
+// Client (share token):
+//   POST ?action=papprove {t,name,ok,note} -> client approves the proposal (ok=true) or asks for changes
 // Delivery drivers (token per truck):
 //   GET  ?action=drv&t=TOKEN               -> that truck's stops
 //   POST ?action=drvset {t,id,status,note}   -> mark a stop done / problem / open
@@ -17,8 +21,10 @@
 // Scheduled (header x-desk-key = DIGEST_KEY):
 //   POST ?action=digest                     -> emails each member their My Day
 // Secrets: APP_URL, DIGEST_KEY, RESEND_API_KEY, MAIL_FROM (e.g. "SING Desk <desk@singentertainment.net>"), TT_API_KEY,
-//          ST_API_KEY (SimpleTexting API token), ST_FROM (optional: 10-digit SimpleTexting number to send from)
+//          ST_API_KEY (SimpleTexting API token), ST_FROM (optional: 10-digit SimpleTexting number to send from),
+//          ANTHROPIC_API_KEY (proposal writer), DEEPGRAM_API_KEY (recordings to text)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP = Deno.env.get("APP_URL") ?? "https://desk.singentertainment.net";
@@ -264,11 +270,106 @@ async function smsTest(req: Request) {
   return json({ ok: true, ...res });
 }
 
+
+// ---- First meeting -> proposal draft (Claude). The team reviews every field before anything is applied. ----
+const str = { type: "string" }, int = { type: "integer" };
+const obj = (props: Record<string, unknown>) => ({ type: "object", properties: props, required: Object.keys(props), additionalProperties: false });
+const DRAFT = obj({
+  summary: str,
+  event: obj({ name: str, type: str, date: str, guests: int, area: str, client: str, contact: str, email: str, phone: str, budget: int }),
+  venueIdea: str, intro: str,
+  lines: { type: "array", items: obj({ svc: str, desc: str, qty: int }) },
+  tasks: { type: "array", items: obj({ t: str, role: { type: "string", enum: ["money", "venue", "prod", "talent", "mkt"] }, days: int }) },
+  questions: { type: "array", items: str },
+});
+async function proposal(req: Request) {
+  const who = await member(req);
+  const key = Deno.env.get("ANTHROPIC_API_KEY"); if (!key) throw new Fail("The proposal writer is not switched on yet.", 409);
+  const b = await req.json().catch(() => ({})), text = String(b.text ?? "").slice(0, 400000), pdf = typeof b.pdf === "string" ? b.pdf : "", c = b.ctx ?? {};
+  if (!text.trim() && !pdf) throw new Fail("Add the notes or transcript first.");
+  if (pdf.length > 28_000_000) throw new Fail("That PDF is too large.");
+  const list = (x: unknown) => (Array.isArray(x) ? x : []).map(String).slice(0, 400).join("; ");
+  const system = `You help SING Entertainment, an event production company in New York and New Jersey (concerts, dinners, fundraisers, weddings, corporate events), turn the notes or transcript of a first meeting with a client into a proposal draft. The team reviews every field before it is used.
+Rules:
+- Use only what the meeting says. Leave a field empty ("" or 0) when it was not said. Never invent names, emails, phone numbers, dates or numbers.
+- event.date: YYYY-MM-DD only when a specific day was agreed; otherwise "". Today is ${String(c.today ?? "")}.
+- event.type: one of: ${list(c.types)}; "" if unclear. event.area: one of: ${list(c.areas)}; "" if unclear.
+- event.budget: the client's budget in whole dollars if they gave one, else 0.
+- lines: every service the client needs. For svc, use the exact name from this list when one fits: ${list(c.services)}. Otherwise a short plain name. desc: one short line, written for the client, of what they get. qty: 1 unless a number was said.
+- intro: the opening note of the proposal, to the client, 60 to 120 words, warm and professional, in plain language, mentioning what they told us matters to them. No prices. Signed by nobody.
+- tasks: concrete follow-ups the team agreed to or will need, each with role (money: contract, payments; venue: venue and headcount; prod: production and vendors; talent: singers, run of show, security; mkt: marketing, photo, video) and days = how many days before the event it should be done (0 if it should be done this week).
+- questions: what the team still needs to ask the client, short.
+- summary: two or three sentences: who the client is and what they want.`;
+  const content: any[] = [];
+  if (pdf) content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } });
+  content.push({ type: "text", text: `Project as it stands: ${JSON.stringify({ name: c.name, type: c.type, date: c.date, guests: c.guests, client: c.client, area: c.area, people_at_meeting: c.who })}\n\n${text ? "Meeting notes or transcript:\n<transcript>\n" + text + "\n</transcript>" : "The meeting notes are in the attached PDF."}` });
+  const ai = new Anthropic({ apiKey: key });
+  let r: any;
+  try {
+    r = await (ai.beta.messages.create as any)({
+      model: "claude-opus-5-5", max_tokens: 16000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "medium", format: { type: "json_schema", schema: DRAFT } }, system, messages: [{ role: "user", content }],
+    });
+  } catch (e) {
+    console.error("proposal", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e);
+    if (e instanceof Anthropic.RateLimitError) throw new Fail("The proposal writer is busy. Try again in a minute.", 429);
+    if (e instanceof Anthropic.AuthenticationError) throw new Fail("The AI key on the server is not valid.", 502);
+    if (e instanceof Anthropic.BadRequestError && /credit/i.test(e.message)) throw new Fail("The AI account is out of credit.", 402);
+    throw new Fail("The proposal writer did not answer. Try again.", 502);
+  }
+  if (r.stop_reason === "refusal") throw new Fail("The proposal writer could not work with this transcript.", 422);
+  if (r.stop_reason === "max_tokens") throw new Fail("The transcript is too long to draft in one go. Trim it and try again.", 422);
+  const t = (r.content ?? []).filter((x: any) => x.type === "text").map((x: any) => x.text).join("");
+  let d: any; try { d = JSON.parse(t); } catch { throw new Fail("The draft came back unreadable. Try again.", 502); }
+  if (!d || typeof d !== "object" || !d.event || !Array.isArray(d.lines)) throw new Fail("The draft came back incomplete. Try again.", 502);
+  console.log("proposal by", who, r.usage?.input_tokens, r.usage?.output_tokens);
+  return json({ ok: true, draft: d });
+}
+// ---- Meeting recording (already uploaded to the private files bucket) -> text, via Deepgram ----
+async function transcribe(req: Request) {
+  await member(req);
+  const key = Deno.env.get("DEEPGRAM_API_KEY"); if (!key) throw new Fail("Recordings are not switched on yet.", 409);
+  const b = await req.json().catch(() => ({})), path = String(b.path ?? "");
+  if (!/^events\/[\w-]+\/[\w.\- ]+$/.test(path)) throw new Fail("Not a project file");
+  const { data: su, error } = await db.storage.from("files").createSignedUrl(path, 900);
+  if (error || !su) throw new Fail("Could not open the recording", 404);
+  const r = await fetch("https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&punctuate=true&paragraphs=true&diarize=true&language=en", {
+    method: "POST", headers: { Authorization: "Token " + key, "Content-Type": "application/json" }, body: JSON.stringify({ url: su.signedUrl }) });
+  if (!r.ok) { console.error("deepgram", r.status, (await r.text()).slice(0, 300)); throw new Fail("The recording could not be turned into text.", 502); }
+  const j = await r.json(), alt = j?.results?.channels?.[0]?.alternatives?.[0] ?? {};
+  const paras = alt.paragraphs?.paragraphs as any[] | undefined;
+  const text = paras?.length ? paras.map((p) => `Speaker ${(p.speaker ?? 0) + 1}: ` + (p.sentences ?? []).map((s: any) => s.text).join(" ")).join("\n\n") : String(alt.transcript ?? "");
+  if (!text.trim()) throw new Fail("No speech was found in that recording.", 422);
+  return json({ ok: true, text });
+}
+// ---- Client approves the proposal (or asks for changes) from their private page ----
+async function papprove(req: Request) {
+  const b = await req.json().catch(() => ({})); if (!okTok(b.t)) throw new Fail("Not a valid link", 404);
+  const name = String(b.name ?? "").trim().slice(0, 120), note = String(b.note ?? "").trim().slice(0, 1000), yes = b.ok === true;
+  if (yes && name.length < 2) throw new Fail("Type your full name to approve.");
+  if (!yes && !note) throw new Fail("Tell us what you would like changed.");
+  for (let k = 0; k < 3; k++) {
+    const r = await byToken("share", b.t), d = r.data, view = d.share?.view?.prop;
+    if (!view) throw new Fail("There is no proposal on this page yet.", 404);
+    d.prop ??= {};
+    if (d.prop.approved) return json({ ok: true, already: true });
+    if (yes) {
+      d.prop.approved = { at: iso(), by: name, via: "link", note }; delete d.prop.changes;
+      if (!d.stage || d.stage === "Inquiry") d.stage = "Contracted";
+      if (!(+d.contract > 0) && +view.total > 0) d.contract = +view.total;
+    } else d.prop.changes = { at: iso(), by: name, note };
+    (d.notes ??= []).push({ id: crypto.randomUUID().slice(0, 6), t: yes ? `Proposal approved by ${name} through the client link${note ? ': ' + note : ''}` : `Client asked for changes${name ? ' (' + name + ')' : ''}: ${note}`, by: "Client" });
+    d.share.view.prop = { ...view, approved: d.prop.approved ?? null, changes: d.prop.changes ?? null };
+    try { await saveEvent(r, "client:" + name); return json({ ok: true }); } catch (e) { if (!(e instanceof Fail) || e.code !== 409) throw e; }
+  }
+  throw new Fail("Please try again in a moment.", 409);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const u = new URL(req.url), a = u.searchParams.get("action");
   try {
-    if (a === "ping") return json({ ok: true, v: 1, tt: !!Deno.env.get("TT_API_KEY"), mail: !!Deno.env.get("RESEND_API_KEY"), sms: !!Deno.env.get("ST_API_KEY") });
+    if (a === "ping") return json({ ok: true, v: 1, tt: !!Deno.env.get("TT_API_KEY"), mail: !!Deno.env.get("RESEND_API_KEY"), sms: !!Deno.env.get("ST_API_KEY"), ai: !!Deno.env.get("ANTHROPIC_API_KEY"), stt: !!Deno.env.get("DEEPGRAM_API_KEY"), approve: true });
     if (a === "client" && req.method === "GET") return await client(u);
     if (a === "vendor" && req.method === "GET") return await vendor(u);
     if (a === "vconfirm" && req.method === "POST") return await vconfirm(req);
@@ -277,6 +378,9 @@ Deno.serve(async (req) => {
     if (a === "sms-check" && req.method === "GET") return await smsCheck(req);
     if (a === "sms-test" && req.method === "POST") return await smsTest(req);
     if (a === "digest" && req.method === "POST") return await digest(req);
+    if (a === "proposal" && req.method === "POST") return await proposal(req);
+    if (a === "transcribe" && req.method === "POST") return await transcribe(req);
+    if (a === "papprove" && req.method === "POST") return await papprove(req);
     if (a === "drv" && req.method === "GET") return await drv(u);
     if (a === "drvset" && req.method === "POST") return await drvset(req);
     if (a === "drvusb" && req.method === "POST") return await drvusb(req);

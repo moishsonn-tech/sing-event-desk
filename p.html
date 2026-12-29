@@ -41,6 +41,12 @@ textarea{width:100%;font:inherit;border:1px solid #cfd8e3;border-radius:12px;pad
 .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:26px}
 .foot a{color:inherit}
 input[type=file]{display:none}
+.pl{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid #eef1f5}.pl:first-of-type{border-top:0}.pl .t{flex:1}.pl .t b{display:block;font-weight:600}.pl .t span{font-size:13.5px;color:var(--mut)}
+.pl.tot{border-top:1px solid var(--line);font-size:17px;margin-top:4px}
+.intro{white-space:pre-wrap;margin:4px 0 14px}
+input.nm{width:100%;font:inherit;border:1px solid #cfd8e3;border-radius:12px;padding:0 12px;height:44px;margin:10px 0 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.note{background:#fff6dc;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -63,14 +69,38 @@ input[type=file]{display:none}
     document.title = v.name + ' · SING Entertainment';
     const open = (v.invoices || []).filter(x => x.state != 'paid' && x.state != 'void');
     m.innerHTML = `<section class="hero"><small>Your event with ${esc(v.co.name)}</small><h1>${esc(v.name)}</h1><p class="sub">${esc(v.date)}${v.venue ? ' · ' + esc(v.venue) : ''}</p>
-      ${v.total ? `<div class="nums"><div><span>Total</span><b>${$(v.total)}</b></div><div><span>Paid</span><b>${$(v.paid)}</b></div><div><span>Balance</span><b style="color:${v.balance > 0 ? 'var(--red)' : 'var(--grn)'}">${$(v.balance)}</b></div></div>` : ''}</section>
+      ${v.total && !(v.prop && !v.prop.approved) ? `<div class="nums"><div><span>Total</span><b>${$(v.total)}</b></div><div><span>Paid</span><b>${$(v.paid)}</b></div><div><span>Balance</span><b style="color:${v.balance > 0 ? 'var(--red)' : 'var(--grn)'}">${$(v.balance)}</b></div></div>` : ''}</section>
+      ${propHtml(v.prop)}
       ${(v.invoices || []).length ? `<section class="card"><h2>Invoices</h2>${v.invoices.map(x => { const left = Math.max(0, x.amt - x.paid);
         return `<div class="row"><div class="t"><b>Invoice ${esc(x.no)} · ${$(x.amt)}</b><span>${x.state == 'paid' ? 'Paid in full' : (x.paid ? $(x.paid) + ' paid · ' : '') + $(left) + ' due ' + esc(fd(x.due))}</span></div>
         ${x.state == 'paid' ? '<span class="tag ok">Paid</span>' : okLink(x.link) ? `<a class="btn gold sm" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Pay ${$(left)}</a>` : `<span class="tag ${x.state == 'overdue' ? 'due' : ''}">${x.state == 'overdue' ? 'Overdue' : 'Due ' + esc(fd(x.due))}</span>`}</div>`; }).join('')}
         ${open.length && v.co.pay ? `<p class="muted" style="margin:12px 0 0">How to pay</p><div class="pay">${esc(v.co.pay)}</div>` : ''}</section>` : ''}
-      <section class="card"><h2>What's included</h2>${(v.items || []).map(i => `<div class="row"><div class="t"><b>${esc(i.svc)}</b></div><span class="tag ${i.ok ? 'ok' : ''}">${i.ok ? 'Confirmed' : 'Being arranged'}</span></div>`).join('')}</section>
+      ${v.prop && !v.prop.approved ? '' : `<section class="card"><h2>What's included</h2>${(v.items || []).map(i => `<div class="row"><div class="t"><b>${esc(i.svc)}</b></div><span class="tag ${i.ok ? 'ok' : ''}">${i.ok ? 'Confirmed' : 'Being arranged'}</span></div>`).join('')}</section>`}
       <p class="foot">Questions? Just reply to any email from our team.</p>${foot(v)}`;
+    wireProp(t);
   }
+  function propHtml(p) { if (!p) return '';
+    const lines = (p.lines || []).map(l => `<div class="pl"><div class="t"><b>${esc(l.t)}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}</div>${p.prices && l.amt ? `<b>${$(l.amt)}</b>` : ''}</div>`).join('');
+    return `<section class="card" id="prop"><h2>Your proposal</h2>${p.intro ? `<p class="intro">${esc(p.intro)}</p>` : ''}${lines}<div class="pl tot"><div class="t"><b>Total</b></div><b>${$(p.total)}</b></div>
+      ${p.approved ? `<div class="done">✓ Approved${p.approved.by ? ' by ' + esc(p.approved.by) : ''} · ${esc(fd(String(p.approved.at).slice(0, 10)))}</div>`
+      : `${p.changes ? `<div class="note">We have your note${p.changes.by ? ', ' + esc(p.changes.by) : ''}: “${esc(p.changes.note)}”. We will send an updated proposal.</div>` : ''}
+        <p class="muted" style="margin:16px 0 0">To approve, type your full name. This tells us to go ahead and book.</p>
+        <input class="nm" id="pa-name" autocomplete="name" placeholder="Your full name" aria-label="Your full name">
+        <div class="acts"><button class="btn gold" id="pa-ok">Approve proposal</button><button class="btn ghost" id="pa-ch">Ask for changes</button></div>
+        <div id="pa-more" hidden><textarea id="pa-note" placeholder="What would you like changed?" aria-label="What would you like changed"></textarea><button class="btn" id="pa-send">Send to SING</button></div>
+        <p class="muted" id="pa-msg" role="status"></p>`}</section>`; }
+  function wireProp(t) { const ok = document.getElementById('pa-ok'); if (!ok) return; const msg = document.getElementById('pa-msg');
+    const send = async (yes, btn) => { const name = document.getElementById('pa-name').value.trim(), note = (document.getElementById('pa-note') || {}).value || '';
+      if (yes && name.length < 2) { msg.textContent = 'Type your full name to approve.'; return; }
+      if (!yes && !note.trim()) { msg.textContent = 'Tell us what you would like changed.'; return; }
+      btn.disabled = true; msg.textContent = 'Sending…';
+      try { const r = await fetch(API + '?action=papprove', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({t, name, ok: yes, note: yes ? '' : note})});
+        const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || 'Please try again.');
+        await client(t); const el = document.getElementById('prop'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      } catch (x) { btn.disabled = false; msg.textContent = x.message || 'Please try again.'; } };
+    ok.onclick = () => send(true, ok);
+    document.getElementById('pa-ch').onclick = () => { document.getElementById('pa-more').hidden = false; document.getElementById('pa-note').focus(); };
+    document.getElementById('pa-send').onclick = e => send(false, e.currentTarget); }
 
   async function vendor(t, i) {
     const v = await get('action=vendor&t=' + encodeURIComponent(t) + '&i=' + encodeURIComponent(i));

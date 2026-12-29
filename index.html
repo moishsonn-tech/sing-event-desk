@@ -530,6 +530,70 @@ body.dropping::after{content:'Drop to add to this project\2019s files';position:
 .shr{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px 16px;margin:12px 0 16px}
 .shr>div:first-child,.shr.off{display:grid;gap:2px}.shr b{font-size:14.5px}.shr span{font-size:13px;color:var(--mut)}.shr.off{background:#f5f7fb;border-style:dashed}
 .shr .pill-sel{max-width:280px}
+
+/* Steps: the guided process on every project */
+.px-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 14px;flex-wrap:wrap}
+.px-top>div:first-child{display:flex;flex-direction:column}.px-top b{font-size:17px;font-weight:650}.px-top span{font-size:13px;color:var(--mut)}.px-top em{color:var(--red);font-style:normal;font-weight:600}
+.px-bar{display:flex;gap:4px;flex:0 1 320px}.px-bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.px-bar i.done,.px-bar i.skip{background:var(--navy)}.px-bar i.now{background:var(--gold)}
+.px{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.px.open{border-color:var(--line2);box-shadow:0 2px 10px rgba(7,18,38,.06)}
+.px-h{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:14px 16px;min-height:62px;box-shadow:none;font:inherit;color:inherit;cursor:pointer}
+.px-h:hover{background:var(--soft)}
+.px-n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1.5px solid var(--line2);color:var(--mut);background:#fff}
+.px.done .px-n,.px.skip .px-n{background:var(--navy);border-color:var(--navy);color:#fff}
+.px.now .px-n{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.px-t{flex:1;min-width:0;display:flex;flex-direction:column}.px-t b{font-size:15.5px;font-weight:650}.px-t>span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.px-t em{color:var(--red);font-style:normal;font-weight:600}
+.px.done .px-t b,.px.skip .px-t b{color:var(--mut);font-weight:600}
+.px-cnt{font-size:12px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.px-chev{font-size:20px;color:var(--line2);transition:transform .2s}.px.open .px-chev{transform:rotate(90deg)}
+.px-b{padding:2px 16px 16px 60px}
+.px-d{margin:0 0 12px;color:var(--mut);font-size:13.5px}
+.px-b label{font-size:12.5px;font-weight:600;color:var(--mut);margin:0 0 4px;display:block}.px-b label.chk{display:flex;color:var(--ink);font-size:14px;margin:10px 0 0}
+.px-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.px-act{gap:8px;margin-top:10px;flex-wrap:wrap}
+.px-sh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:16px 0 6px}.px-sh span{text-transform:none;letter-spacing:0;font-weight:500}
+.px-ft{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.px-ok,.px-warn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.px-ok{background:#e8f5ee;border:1px solid #bfe0cc}.px-ok b{color:var(--grn)}.px-ok span,.px-warn span{font-size:13px;color:var(--mut);flex:1}
+.px-warn{background:#fff6dc;border:1px solid #f1dfa6}.px-warn b{color:var(--amb)}
+.px-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 12px}.px-prog i{display:block;height:100%;background:var(--grn);border-radius:3px}
+.tdrop{border:1.5px dashed var(--line2);border-radius:12px;padding:12px;background:var(--soft);transition:background .15s,border-color .15s}
+.tdrop.over{border-color:var(--gold2);background:#fff8dc}.tdrop textarea{background:#fff;min-height:120px}
+.px-tasks{margin-top:4px}
+.pxt{display:grid;grid-template-columns:22px 1fr auto 34px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pxt input[type=checkbox]{width:18px;height:18px;margin:0}.pxt-t{min-width:0;display:flex;flex-direction:column}.pxt-t b{font-weight:550;font-size:14px}.pxt-t>span{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:4px}.pxt-t em{color:var(--red);font-style:normal;font-weight:600}
+.pxt.done .pxt-t b{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line2)}
+.pxd{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:inherit;width:auto;min-height:0;box-shadow:none}.pxd:disabled{opacity:1}
+.pxt .own{max-width:120px}
+.pxadd{display:grid;grid-template-columns:1fr 150px 110px auto;gap:6px;margin-top:10px}
+.pl{display:grid;grid-template-columns:1fr 120px 34px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl-t{display:flex;flex-direction:column;gap:4px}.pl-t input{font-weight:600}.pl-t .pl-d{font-weight:400;font-size:13px;color:var(--mut)}.pl-p{text-align:right}
+.pl-tot{display:grid;grid-template-columns:1fr 220px;gap:12px;align-items:end;margin:14px 0 4px;padding:12px 14px;background:var(--soft);border-radius:12px}
+.pl-tot>div:first-child{display:flex;flex-direction:column}.pl-tot span{font-size:13px;color:var(--mut)}.pl-tot b{font-size:24px;font-weight:700;letter-spacing:-.01em}.pl-tot small{color:var(--mut)}
+.pv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.pv>div{display:flex;flex-direction:column;min-width:0}.pv>div span{font-size:13px;color:var(--mut)}
+.pvr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pvr-t{display:flex;flex-direction:column;gap:4px;min-width:0}.pvr-t select{max-width:280px;min-height:36px;height:36px;padding:4px 10px;font-size:14px}
+#pv-svc,#pp-svc{width:auto;max-width:240px}
+@media(min-width:701px){.pvr{grid-template-columns:minmax(0,1fr) 88px 150px}.pvr-s{justify-content:flex-end}.pvr-t{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.pvr-t b{flex:1;min-width:0}.pvr-t select{width:260px;flex:0 0 260px}}
+.pvb{margin-top:10px}.pvb summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--grn);padding:6px 0}.pvr-s{display:flex;gap:6px;align-items:center}.pvr-a{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.pvr .ok{color:var(--grn);font-weight:600}.pvr .amb{color:var(--amb);font-weight:600}
+.pb-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.pb-s>div{background:var(--soft);border-radius:12px;padding:10px 12px}.pb-s small{display:block;font-size:12px;color:var(--mut)}.pb-s b{font-size:18px}.pb-s .owe{color:var(--red)}
+.pbr{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pbr-t{display:flex;flex-direction:column;gap:2px}.pbr-t input{font-weight:600}.pbr-a{text-align:right}.pbr-d{display:flex;flex-direction:column}.pbr-x{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.air{border:1px solid #e7d48e;background:#fffbea;border-radius:14px;padding:14px 16px;margin-top:14px}
+.air-h{display:flex;flex-direction:column;margin-bottom:6px}.air-h b{font-size:15px}.air-h span{font-size:13px;color:var(--mut)}
+.air-r{display:flex!important;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px!important;font-weight:400!important;color:var(--ink)!important;margin:0!important}.air-r input{margin-top:3px;width:17px;height:17px;flex:0 0 17px}.air-r em{color:var(--mut);font-style:normal}
+.cprop{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0}.cprop h2{margin:0 0 8px}
+.cpl{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.cpl>div{display:flex;flex-direction:column}.cpl span{font-size:13px;color:var(--mut)}.cpl.tot{border-bottom:0;font-size:17px}
+@media(max-width:700px){
+ .px-h{padding:12px 14px;gap:12px}.px-b{padding:2px 14px 14px}
+ .px-g2{grid-template-columns:1fr}.pxadd{grid-template-columns:1fr 1fr}.pxadd input[name=t]{grid-column:1/-1}.pxadd button{grid-column:1/-1}
+ .pxt{grid-template-columns:22px 1fr 34px}.pxt .own{grid-column:2;max-width:none;justify-self:start}.pxt .pxt-x{grid-column:3;grid-row:1}
+ .pl{grid-template-columns:1fr 96px 34px}.pl-tot{grid-template-columns:1fr}
+ .pvr{grid-template-columns:1fr auto}.pvr-a{grid-column:1/-1;justify-content:flex-start}
+ .pbr{grid-template-columns:1fr 100px}.pbr-d{grid-column:1}.pbr-x{grid-column:1/-1;justify-content:flex-start}
+ .px-bar{flex-basis:100%}
+}
 </style>
 
 <div class="app">
@@ -936,11 +1000,11 @@ function roleOwner(e,cat){const c=cfg();if(c.autoAssign===false)return'';const t
 const itemOwner=(e,i)=>i.owner||roleOwner(e,i.svc=='Venue'?'venue':'prod');
 function plan(e){const ev=dt(e.date);let cr=dt(e.created||(SEED.events.find(x=>x.id==e.id)||{}).created||iso(TODAY));if(cr>ev)cr=ev;
  const span=Math.round((ev-cr)/DAY),td=e.tdone||[];
- const list=PLAN.filter(p=>!p.types||p.types.includes(e.type)).map(p=>{const done=p.step!=null?e.steps.includes(p.step):p.auto?p.auto(e):td.includes(p.id);if(done===null)return null;
+ const list=PLAN.filter(p=>(!p.types||p.types.includes(e.type))&&!(e.thide||[]).includes(p.id)).map(p=>{const done=p.step!=null?e.steps.includes(p.step):p.auto?p.auto(e):td.includes(p.id);if(done===null)return null;
   const lead=p.L<0?p.L:p.L<=14?Math.min(p.L,span):Math.min(span,14+(p.L-14)*Math.min(1,Math.max(0,span-14)/(MAXL-14)));
-  const own=(e.towners||{})[p.id];return{...p,done:!!done,due:norm(ev-Math.round(lead)*DAY),owner:own||roleOwner(e,catOfTask(p.id,p.t)),autoOwn:!own}}).filter(Boolean)
-  .concat((e.custom||[]).map(c=>({id:c.id,t:c.t,due:dt(c.date),done:td.includes(c.id),custom:true,owner:(e.towners||{})[c.id]||roleOwner(e,catOfTask(c.id,c.t)),autoOwn:!(e.towners||{})[c.id]})));
- list.forEach(x=>x.state=x.done?'done':x.due<TODAY?'late':x.due<TODAY+7*DAY?'soon':'later');
+  const own=(e.towners||{})[p.id],od=(e.tdue||{})[p.id];return{...p,done:!!done,due:od?dt(od):norm(ev-Math.round(lead)*DAY),owner:own||roleOwner(e,catOfTask(p.id,p.t)),autoOwn:!own}}).filter(Boolean)
+  .concat((e.custom||[]).map(c=>({id:c.id,t:c.t,ph:c.ph||'',due:dt(c.date),done:td.includes(c.id),custom:true,owner:(e.towners||{})[c.id]||roleOwner(e,catOfTask(c.id,c.t)),autoOwn:!(e.towners||{})[c.id]})));
+ if(typeof planExtra=='function')list.push(...planExtra(e));list.forEach(x=>x.state=x.done?'done':x.due<TODAY?'late':x.due<TODAY+7*DAY?'soon':'later');
  return{list:list.sort((a,b)=>a.due-b.due),cr,ev}}
 function nextLine(e){const p=plan(e).list.filter(x=>!x.done);if(!p.length)return'';const late=p.filter(x=>x.state=='late').length,n=p[0];
  return`<div class="sm" style="margin-top:4px">${late?`<span style="color:var(--red);font-weight:600">${late} overdue</span> · `:''}Next: ${esc(n.t)} · ${n.state=='late'?'was due':'due'} ${fmtS(n.due)}</div>`}
@@ -965,8 +1029,10 @@ const CFGD={co:{name:'SING Entertainment',addr:'',phone:'',email:'office@singent
   inv:{su:'Invoice {invoice} from SING Entertainment: {event}',body:'Hi {client},\n\nAttached is invoice {invoice} for {event} on {date}. Amount due: {amount}, by {due}.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
   invrem:{su:'Reminder: invoice {invoice}, {balance} due',body:'Hi {client},\n\nA friendly reminder that invoice {invoice} for {event} has {balance} outstanding. It was due {due}. If you have already sent payment, thank you, and please ignore this note.\n\n{pay}\n\nThank you,\n{sender}\nSING Entertainment'},
   book:{su:'Booking confirmed: {service} for {event}, {date}',body:'Hi {vendor},\n\nThis confirms SING Entertainment is booking you for {service} at {event} on {date} at {venue}, for {amount}.\n\nPlease send your invoice and a signed W-9 to this email. We will follow up with the schedule and day-of details.\n\nThank you,\n{sender}\nSING Entertainment'},
+  prop:{su:'Your proposal from SING Entertainment: {event}',body:'Hi {client},\n\n{intro}\n\n{details}\n\nTotal: {total}\n\nThank you,\n{sender}\nSING Entertainment'},
+  final:{su:'Final details for {event}, {date}',body:'Hi {client},\n\nWe are almost there. Here are the final details for {event} on {date} at {venue}:\n\n• Guests: {guests}\n• Balance due: {balance}\n\n{pay}\n\nPlease confirm the final headcount and let us know about any last changes.\n\nThank you,\n{sender}\nSING Entertainment'},
   w9:{su:'W-9 needed: {event}',body:'Hi {vendor},\n\nThanks for working with us on {event}. Before we can send payment we need a signed W-9 on file. Please reply with it attached.\n\nThank you,\n{sender}\nSING Entertainment'}}};
-const TPLN={ask:['Availability request','To a vendor or venue, from the Ask button'],vend:['Vendor follow-up','When a vendor has not answered'],inv:['Invoice email','Goes with the invoice PDF'],invrem:['Payment reminder','When an invoice is past due'],book:['Booking confirmation','When you press Book on an item'],w9:['W-9 request','To a booked vendor with no W-9 on file']};
+const TPLN={prop:['Proposal email','When you send the proposal (step 2). {intro} is the opening note, {details} the link or the list of lines'],final:['Final details to the client','From step 7, a few days before the show'],ask:['Availability request','To a vendor or venue, from the Ask button'],vend:['Vendor follow-up','When a vendor has not answered'],inv:['Invoice email','Goes with the invoice PDF'],invrem:['Payment reminder','When an invoice is past due'],book:['Booking confirmation','When you press Book on an item'],w9:['W-9 request','To a booked vendor with no W-9 on file']};
 const REMN={inv:['Payment reminders','To the client once an invoice is past due. Stops by itself when the invoice is paid.','invrem'],vend:['Vendor follow-ups','When a vendor has not answered an availability request. Stops by itself once their price is entered or the status changes.','vend'],w9:['W-9 requests','To booked vendors with no W-9 on file. Stops by itself once the W-9 is marked received.','w9']};
 function cfg(){const c=D.cfg||{},m=(a,b)=>({...a,...(b||{})});
  return{...CFGD,...c,co:m(CFGD.co,c.co),rem:Object.fromEntries(Object.keys(CFGD.rem).map(k=>[k,m(CFGD.rem[k],(c.rem||{})[k])])),tpl:Object.fromEntries(Object.keys(CFGD.tpl).map(k=>[k,m(CFGD.tpl[k],(c.tpl||{})[k])]))}}
@@ -1402,7 +1468,7 @@ function clientView(e) { const f = fin(e), v = V(e.venue), c = cfg();
   return {name: e.name, date: fmtD(e.date).full, venue: v ? v.name : '', addr: v ? v.addr || '' : '', guests: e.guests || 0, client: e.contact || e.client || '',
     total: TIX(e) ? 0 : f.price, paid: f.inn, balance: TIX(e) ? 0 : f.due,
     invoices: (e.invoices || []).filter(x => !x.void).map(x => ({no: x.no, date: x.date, due: x.due, amt: invTot(x), state: invState(e, x), paid: paidOn(e, x), link: x.qbo && x.qbo.link || ''})).filter(x => x.state != 'draft'),
-    items: e.items.filter(i => !i.fee).map(i => ({svc: i.svc, ok: i.status == 'booked'})),
+    items: e.items.filter(i => !i.fee).map(i => ({svc: i.svc, ok: i.status == 'booked'})), prop: propView(e),
     co: {name: c.co.name, email: c.co.email, phone: c.co.phone, pay: c.pay || ''}};
 }
 function vendorView(e, i) { const v = V(e.venue), c = cfg();
@@ -1450,6 +1516,280 @@ function ttPanel(e) { if (!S.pub || !S.pub.tt) return `<div class="shr off"><b>T
   const l = S.ttEvents || [];
   return `<div class="shr"><div><b>Ticket Tailor</b><span>${e.tt ? `${e.tixSold || 0} tickets sold${e.ttAt ? ' · synced ' + new Date(e.ttAt).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''}. Sales count as money in.` : 'Link this show to its Ticket Tailor event to pull in ticket sales.'}</span></div>
    <div class="row">${l.length ? `<select id="tt-pick" class="pill-sel" aria-label="Ticket Tailor event"><option value="">Pick the event…</option>${l.map(x => `<option value="${x.id}" ${x.id == e.tt ? 'selected' : ''}>${esc(x.name)} · ${esc(x.date)}</option>`).join('')}</select>` : ''}<button class="sm ${e.tt ? 'pri' : ''}" data-ttsync>${e.tt ? 'Sync now' : l.length ? 'Refresh list' : 'Load events'}</button></div></div>`; }
+/* ---- Steps: every project runs as one guided process ----
+   1 First meeting (notes, transcript or recording -> AI proposal draft) · 2 Proposal · 3 Client approval
+   4 Venue · 5 Vendors · 6 Invoice plan · 7 Final confirmations · 8 Show day · 9 Wrap-up.
+   Each step shows what is done, the next button to press, and its own tasks (add, re-date, re-assign, remove).
+   Tasks feed My Day and the morning email, so the team is reminded without anyone chasing. */
+const PH = [
+  ['meet', 'First meeting', 'Notes from the first call or meeting. Drop the transcript and the proposal writes itself.'],
+  ['prop', 'Proposal', 'What we will do and what it costs, ready to send.'],
+  ['ok', 'Client approval', 'The client approves the proposal; contract signed.'],
+  ['venue', 'Venue', 'Ask about the date, hold it, book it.'],
+  ['vend', 'Vendors', 'Pick vendors, ask, confirm, collect W-9s.'],
+  ['bill', 'Invoice plan', 'Deposit, payments and balance, each on a date.'],
+  ['final', 'Final confirmations', 'Headcount, run of show, every vendor confirmed.'],
+  ['show', 'Show day', 'Everything for the day itself.'],
+  ['wrap', 'Wrap-up', 'Pay vendors, thank-yous, close the project.']];
+const PHT = {contract: 'ok', venue: 'venue', build: 'vend', ask: 'vend', prod: 'vend', food: 'vend', photo: 'vend', promo: 'vend', w9: 'vend', half: 'bill', bal: 'bill',
+  walk: 'final', vidc: 'final', ros: 'final', sec: 'final', sched: 'final', vid: 'final', count: 'final', conf: 'final', payv: 'wrap', wrap: 'wrap'};
+const phOf = x => x.ph || PHT[x.id] || ({money: 'bill', venue: 'venue', talent: 'final', mkt: 'vend', prod: 'vend'})[catOfTask(x.id, x.t)] || 'vend';
+const stIx = e => Math.max(0, STAGES.indexOf(e.stage));
+const propTotal = e => Math.round(fin(e).price);
+const ppDue = (e, r) => r.due ? dt(r.due) : e.prop && e.prop.approved ? dt(e.prop.approved.at.slice(0, 10)) : TODAY;
+/* the invoice plan: saved once anyone touches it; until then the standard plan from Settings */
+function pp(e) { if (e.payplan) return e.payplan; const d = +cfg().dep || 50, ex = (e.invoices || []).filter(x => !x.void);
+  if (ex.length) { const rows = ex.map(x => ({id: 'i' + x.id, label: x.kind == 'deposit' ? 'Deposit' : 'Invoice ' + x.no, amt: r2(invTot(x)), due: x.due || '', inv: x.id})), left = Math.round(propTotal(e) - rows.reduce((a, r) => a + r.amt, 0));
+    return left > 1 ? [...rows, {id: 'bal', label: 'Balance', amt: left, due: iso(Math.max(TODAY, dt(e.date) - 14 * DAY))}] : rows; }
+  return [{id: 'dep', label: 'Deposit', pct: d, due: ''}, ...(d < 100 ? [{id: 'bal', label: 'Balance', pct: 100 - d, due: iso(dt(e.date) - 14 * DAY)}] : [])]; }
+const ppSave = e => { e.payplan = pp(e).map(r => ({...r})); return e.payplan; };
+const ppAmt = (e, r) => r.amt != null && r.amt !== '' ? +r.amt : Math.round(propTotal(e) * (+r.pct || 0) / 100);
+/* tasks the process adds by itself (they tick themselves); plan() merges them into every task list */
+function planExtra(e) { const out = [], p = e.prop || {}, own = e.lead || roleOwner(e, 'money'), early = stIx(e) == 0;
+  if (early || p.sent) out.push({id: 'x-prop', t: 'Send the proposal to the client', ph: 'prop', auto: 1, done: !!(p.sent || p.approved) || !early, due: dt(e.meet && e.meet.date || e.created || iso(TODAY)) + 2 * DAY, owner: own, autoOwn: true});
+  if (p.sent && !p.approved && early) out.push({id: 'x-propfu', t: 'Follow up on the proposal', ph: 'ok', auto: 1, done: false, due: dt(p.sent) + 4 * DAY, owner: own, autoOwn: true});
+  if (!TIX(e) && (p.approved || !early)) pp(e).forEach(r => { const inv = r.inv && (e.invoices || []).find(x => x.id == r.inv), a = ppAmt(e, r);
+    if (a > 0) out.push({id: 'x-inv-' + r.id, t: `Invoice the client: ${r.label} (${$(a)})`, ph: 'bill', auto: 1, done: !!(inv && (inv.sent || invState(e, inv) == 'paid')), due: ppDue(e, r) - 3 * DAY, owner: roleOwner(e, 'money'), autoOwn: true}); });
+  return out; }
+function phState(e) { const f = fin(e), L = plan(e).list, it = e.items.filter(i => !i.fee && i.svc != 'Venue'), vi = e.items.find(i => i.svc == 'Venue'), v = V(e.venue), p = e.prop || {}, x = e.phx || {}, ix = stIx(e), days = Math.round((dt(e.date) - TODAY) / DAY);
+  const open = k => L.filter(t => phOf(t) == k && !t.done), late = k => open(k).filter(t => t.state == 'late').length, nb = it.filter(i => i.status == 'booked').length;
+  const base = {
+    meet: [!!(e.meet && e.meet.done) || !!p.sent || ix >= 1, e.meet && e.meet.date ? 'Met ' + fmtS(dt(e.meet.date)) : e.meet && e.meet.text ? 'Notes added' : ix >= 1 || p.sent ? 'No notes saved' : 'Add notes or drop the transcript'],
+    prop: [!!(p.sent || p.approved) || ix >= 1, p.sent ? 'Sent ' + fmtS(dt(p.sent)) + ' · ' + $(propTotal(e)) : e.items.length ? e.items.length + ' lines · ' + $(propTotal(e)) : 'Not started'],
+    ok: [!!p.approved || ix >= 1, p.approved ? 'Approved' + (p.approved.by ? ' by ' + p.approved.by : '') + ' · ' + fmtS(dt(p.approved.at.slice(0, 10))) : ix >= 1 ? 'Contracted' : p.changes ? 'Client asked for changes' : p.sent ? 'Waiting for the client' : 'After the proposal goes out'],
+    venue: [booked(e, 'Venue') === true, v ? v.name + (vi ? ' · ' + ({needed: 'not asked yet', requested: 'asked', quoted: 'quoted', booked: 'booked'})[vi.status] : '') : 'No venue yet'],
+    vend: [it.length > 0 && nb == it.length, it.length ? `${nb} of ${it.length} booked` + (it.filter(i => i.status == 'requested').length ? ` · ${it.filter(i => i.status == 'requested').length} asked` : '') : 'No vendors on the list yet'],
+    bill: [TIX(e) ? f.inn > 0 && days < 0 : f.price > 0 && f.due <= 0, TIX(e) ? 'Ticketed show · ' + $(f.inn) + ' in' : f.price ? `${$(f.inn)} of ${$(f.price)} paid` : 'No price yet'],
+    final: [open('final').length == 0 && L.some(t => phOf(t) == 'final'), open('final').length ? open('final').length + ' to do' : 'Nothing yet'],
+    show: [days < 0, days > 1 ? days + ' days to go' : days == 1 ? 'Tomorrow' : days == 0 ? 'Today' : 'Done'],
+    wrap: [e.stage == 'Wrapped', f.owe > 0 ? $(f.owe) + ' still owed to vendors' : 'Pay vendors, thank-yous, close']};
+  let now = ''; const out = {};
+  PH.forEach(([k]) => { const [d, sum] = base[k], st = x[k] || (d ? 'done' : ''); out[k] = {st: st || (!now ? (now = k, 'now') : 'todo'), sum, late: late(k), open: open(k).length}; });
+  return out; }
+/* ---------- the Steps tab ---------- */
+function procTab(e, f) { const s = phState(e), done = PH.filter(([k]) => ['done', 'skip'].includes(s[k].st)).length, nowK = (PH.find(([k]) => s[k].st == 'now') || [])[0];
+  S.pxo = S.pxo || {}; const op = S.pxo[e.id] !== undefined ? S.pxo[e.id] : nowK;
+  return `<div class="px-top"><div><b>${done == PH.length ? 'Every step is done' : 'Step ' + (PH.findIndex(([k]) => k == nowK) + 1) + ' of ' + PH.length + ' · ' + esc((PH.find(([k]) => k == nowK) || [, ''])[1])}</b><span>${done} done${PH.some(([k]) => s[k].late) ? ` · <em>${PH.reduce((a, [k]) => a + s[k].late, 0)} overdue</em>` : ''}</span></div>
+   <div class="px-bar">${PH.map(([k, l]) => `<i class="${s[k].st}" title="${esc(l)}"></i>`).join('')}</div></div>
+   ${PH.map(([k, l, d], n) => { const st = s[k], o = op == k;
+    return `<section class="px ${st.st}${o ? ' open' : ''}" id="px-${k}"><button class="px-h" data-pxo="${k}" aria-expanded="${o}"><span class="px-n">${st.st == 'done' ? '✓' : st.st == 'skip' ? '–' : n + 1}</span>
+     <span class="px-t"><b>${l}</b><span>${st.st == 'skip' ? 'Not needed for this project' : esc(st.sum)}${st.late ? ` · <em>${st.late} overdue</em>` : ''}</span></span>${st.open && !o ? `<span class="px-cnt">${st.open}</span>` : ''}<span class="px-chev" aria-hidden="true">›</span></button>
+     ${o ? `<div class="px-b"><p class="px-d">${d}</p>${PXP[k](e, f)}${pxTasks(e, k)}<div class="px-ft">${st.st == 'done' || st.st == 'skip' ? `<button class="sm ghost" data-pxst="${k}|">${(e.phx || {})[k] ? 'Reopen this step' : 'Done'}</button>` : `<button class="sm" data-pxst="${k}|done">Mark this step done</button><button class="sm ghost" data-pxst="${k}|skip">Not needed</button>`}${n < PH.length - 1 ? `<button class="sm ghost" data-pxo="${PH[n + 1][0]}">Next step ›</button>` : ''}</div></div>` : ''}</section>`; }).join('')}`; }
+function pxTasks(e, k) { const all = plan(e).list.filter(t => phOf(t) == k), hid = PLAN.filter(p => (e.thide || []).includes(p.id) && (PHT[p.id] || 'vend') == k);
+  return `<div class="px-tasks"><div class="px-sh">Tasks<span>${all.filter(t => !t.done).length} open</span></div>
+   ${all.map(t => `<div class="pxt ${t.done ? 'done' : ''} ${t.state}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} ${t.auto ? 'disabled' : ''} aria-label="Done: ${esc(t.t)}"><div class="pxt-t"><b>${esc(t.t)}</b><span>${t.auto ? 'Ticks itself · ' : ''}${t.state == 'late' ? '<em>was due</em> ' : ''}<input type="date" class="pxd" data-tdue="${t.id}" value="${iso(t.due)}" ${t.auto ? 'disabled' : ''} aria-label="Due date"></span></div>${ownSel(`data-town="${t.id}"`, t.owner)}${t.auto ? '<span class="pxt-x"></span>' : `<button class="ibtn pxt-x" data-pxtrm="${t.id}" aria-label="Remove task">✕</button>`}</div>`).join('') || '<p class="sm mut" style="margin:4px 0">No tasks in this step.</p>'}
+   <form class="pxadd" data-pxadd="${k}"><input name="t" placeholder="Add a task to this step" required aria-label="New task"><input name="d" type="date" value="${iso(Math.min(dt(e.date), TODAY + 7 * DAY))}" aria-label="Due date">${ownSel('name="w"', '', 'Auto')}<button class="sm" type="submit">Add</button></form>
+   ${hid.length ? `<button class="sm ghost" data-pxunhide="${k}">Show ${hid.length} removed standard task${hid.length > 1 ? 's' : ''}</button>` : ''}</div>`; }
+const pub = k => !!(S.pub && S.pub[k]);
+const PXP = {
+  meet(e) { const m = e.meet || {}, ai = m.ai, busy = S.pxBusy == e.id;
+    return `<div class="px-g2"><div><label for="pm-date">Meeting date</label><input id="pm-date" type="date" data-pxf="meet.date" value="${esc(m.date || '')}"></div><div><label for="pm-who">Who was there</label><input id="pm-who" data-pxf="meet.who" value="${esc(m.who || '')}" placeholder="e.g. Client, Moshe, Ilan"></div></div>
+     <div class="tdrop" data-tdrop="${e.id}"><label for="pm-text">Notes or transcript</label><textarea id="pm-text" rows="6" data-pxf="meet.text" placeholder="Paste the notes or transcript here, or drop a file on this box: a transcript (.txt, .docx, .vtt), a PDF, or a recording.">${esc(m.text || '')}</textarea>
+      <div class="row px-act"><button class="sm" type="button" data-pxpick="${e.id}">Choose a file</button><input type="file" id="pm-file" hidden accept=".txt,.vtt,.srt,.md,.docx,.pdf,audio/*,video/*,.m4a,.mp3,.wav,.mp4,.mov">
+      <button class="sm pri" type="button" data-pxai="${e.id}" ${busy || !(m.text || m.pdf) ? 'disabled' : ''}>${busy ? 'Writing the proposal…' : '✦ Write the proposal from this'}</button>${m.pdf ? `<span class="chip">${esc(m.pdf.name)} <button class="ibtn" data-pxpdfrm aria-label="Remove PDF">✕</button></span>` : ''}</div>
+      ${S.pub && !pub('ai') ? '<p class="sm mut" style="margin:6px 0 0">The proposal writer switches on once the AI key is added on the server. You can still build the proposal by hand in step 2.</p>' : ''}</div>
+     ${ai ? aiReview(e, ai) : ''}`; },
+  prop(e, f) { const p = e.prop || {}, lines = e.items.filter(i => !i.hide), tot = propTotal(e), sh = p.prices !== false;
+    return `<label for="pp-intro">Opening note to the client</label><textarea id="pp-intro" rows="4" data-pxf="prop.intro" placeholder="Thank you for meeting with us. Here is what we have planned for your event…">${esc(p.intro || '')}</textarea>
+     <div class="px-sh" style="margin-top:14px">What's included<span>${lines.length} lines</span></div>
+     ${lines.map(i => `<div class="pl"><div class="pl-t"><input data-pxi="label|${i.id}" value="${esc(i.label || i.svc)}" aria-label="Line name"><input data-pxi="desc|${i.id}" value="${esc(i.desc || '')}" placeholder="What the client gets (optional)" class="pl-d" aria-label="Description"></div>
+       <input type="text" inputmode="decimal" data-price="${i.id}" value="${i.price != null && i.price !== '' ? moneyIn(i.price) : ''}" placeholder="${moneyIn(Math.round(sell(e, i))) || 'Price'}" class="pl-p" aria-label="Client price"><button class="ibtn" data-rm="${i.id}" aria-label="Remove line">✕</button></div>`).join('') || '<p class="sm mut">Nothing on the proposal yet.</p>'}
+     <div class="row px-act"><select id="pp-svc" aria-label="Add a line">${['Venue', ...services()].filter((x, i, a) => a.indexOf(x) == i).map(s => `<option>${esc(s)}</option>`).join('')}</select><input id="pp-new" placeholder="or type any line" style="width:170px" aria-label="New line"><button class="sm" data-pxline="${e.id}">Add line</button>${e.items.length ? '' : `<button class="sm" data-act="fill">Start from the ${esc(e.type)} standard list</button>`}</div>
+     <div class="pl-tot"><div><span>Total for the client</span><b>${$(tot)}</b>${+e.contract > 0 && Math.round(f.lines) != Math.round(+e.contract) ? `<small>Package price · the lines add up to ${$(f.lines)}</small>` : ''}</div>
+      <div><label for="pp-pkg">Package price (optional)</label><input id="pp-pkg" type="text" inputmode="decimal" data-pxf="contract" value="${+e.contract > 0 ? moneyIn(e.contract) : ''}" placeholder="Use the lines"></div></div>
+     <label class="chk" style="font-weight:500"><input type="checkbox" data-pxb="prop.prices" ${sh ? 'checked' : ''}> Show the price of each line to the client</label>
+     <div class="row px-act"><button class="pri" data-pxsend="${e.id}" ${lines.length ? '' : 'disabled'}>${p.sent ? 'Send it again' : 'Email the proposal to the client'}</button><button class="sm" data-go="client-${e.id}">Preview what the client sees</button></div>
+     <p class="sm mut">${p.sent ? `Sent ${fmtS(dt(p.sent))}${p.sentTo ? ' to ' + esc(p.sentTo) : ''}.` : e.email ? 'Goes to ' + esc(e.email) + '.' : '<span style="color:var(--amb);font-weight:600">No client email yet: add it on the Details tab.</span>'} ${pub('approve') ? 'The email has a private link where the client can approve with one tap.' : 'The email lists every line and the total; the client replies to approve.'}</p>`; },
+  ok(e) { const p = e.prop || {}, ctr = (e.files || []).filter(x => x.kind == 'Contract');
+    return `${p.approved ? `<div class="px-ok"><b>Approved${p.approved.by ? ' by ' + esc(p.approved.by) : ''}</b><span>${fmtS(dt(p.approved.at.slice(0, 10)))} · ${p.approved.via == 'link' ? 'through the client link' : 'marked by the team'}${p.approved.note ? ' · “' + esc(p.approved.note) + '”' : ''}</span><button class="sm ghost" data-pxunok="${e.id}">Undo</button></div>`
+      : p.sent ? `<p>Sent ${fmtS(dt(p.sent))}. Waiting for ${esc(evars(e).client)}.</p>` : '<p class="mut">Send the proposal first (step 2).</p>'}
+     ${p.changes && !p.approved ? `<div class="px-warn"><b>The client asked for changes</b><span>${esc(p.changes.note || '')}${p.changes.by ? ' · ' + esc(p.changes.by) : ''}, ${fmtS(dt(p.changes.at.slice(0, 10)))}</span></div>` : ''}
+     ${p.approved ? '' : `<form class="row px-act" data-pxokf="${e.id}"><input name="by" value="${esc(e.contact || '')}" placeholder="Who approved" aria-label="Who approved" style="width:180px"><button class="sm pri" type="submit">Mark approved</button>${p.sent ? `<button class="sm" type="button" data-pxnudge="${e.id}">Email a reminder</button>` : ''}</form>`}
+     <div class="px-sh" style="margin-top:12px">Signed contract</div>${ctr.length ? ctr.map(x => `<div class="sm">✓ ${esc(x.name)}</div>`).join('') : '<p class="sm mut" style="margin:0">Drop the signed contract anywhere on this page and it is filed here.</p>'}
+     ${p.approved || stIx(e) >= 1 ? '' : '<p class="sm mut">Approving moves the project to Contracted, locks the total, and starts the invoice plan.</p>'}`; },
+  venue(e) { const vi = e.items.find(i => i.svc == 'Venue'), v = V(e.venue), ph = vi && phoneOf(vi), mail = vi && mailOf(vi);
+    const near = D.venues.filter(x => x.id != e.venue && (x.area == e.area || !AREAS.includes(e.area) || e.area == 'Location to confirm') && !/Ruled out/.test(x.st || '')).slice(0, 4);
+    return `${vi ? `<div class="pv"><div><b>${v ? esc(v.name) : 'Pick a venue'}</b><span>${v ? esc([v.area, v.cap && v.cap.length < 30 ? v.cap : '', v.ct && !/unknown/i.test(v.ct) ? v.ct : ''].filter(Boolean).join(' · ')) : ''}</span></div>${stamp(vi.status)}</div>
+      <div class="row px-act"><select data-vend="${vi.id}" aria-label="Venue"><option value="">Choose a venue</option>${D.venues.slice().sort((a, b) => (b.area == e.area) - (a.area == e.area)).map(x => `<option value="${x.id}" ${x.id == vi.vendor ? 'selected' : ''}>${esc(x.name)}${x.area == e.area ? ' ★' : ' · ' + esc(x.area)}</option>`).join('')}</select>
+      ${v && vi.status == 'needed' && mail ? `<button class="sm" data-ask="${vi.id}">Email to ask about the date</button>` : ''}${v && ph && vi.status != 'booked' ? `<button class="sm" data-wa="${vi.id}">WhatsApp</button>` : ''}${v && vi.status != 'booked' ? `<button class="sm pri" data-book="${vi.id}">Book the venue</button>` : ''}</div>
+      ${v && !mail && !ph ? '<p class="sm mut">No email or phone for this venue yet: add it in the Directory.</p>' : ''}`
+      : `<p class="mut">This project has no venue line.</p><button class="sm" data-pxvenue="${e.id}">Add a venue</button>`}
+     ${vi && !v && near.length ? `<div class="px-sh" style="margin-top:12px">Venues in ${esc(e.area)}</div>${near.map(x => `<div class="pv sm"><div><b>${esc(x.name)}</b><span>${esc([x.cap && x.cap.length < 30 ? x.cap : '', x.pr && x.pr.length < 30 ? x.pr : ''].filter(Boolean).join(' · '))}</span></div><button class="sm" data-vpick="${x.id}">Use</button></div>`).join('')}` : ''}
+     ${e.vcmp ? '<button class="sm ghost" data-tab="vopts">Compare venue options ›</button>' : ''}`; },
+  vend(e) { const it = e.items.filter(i => !i.fee && i.svc != 'Venue'), nb = it.filter(i => i.status == 'booked').length, need = it.filter(i => i.vendor && i.status == 'needed').length;
+    return `${it.length ? `<div class="px-prog"><i style="width:${Math.round(nb / it.length * 100)}%"></i></div>` : ''}
+     ${need > 1 ? `<div class="askbar" style="margin:0 0 10px"><span>${need} vendors picked but not asked yet</span><button class="sm pri" data-act="askall">Send requests</button></div>` : ''}
+     ${it.filter(i => i.status != 'booked').map(i => { const pool = D.vendors.filter(v => v.svc == catOf(i.svc) || v.id == i.vendor).sort((a, b) => (b.area == e.area) - (a.area == e.area)), ph = phoneOf(i), w = C(i.vendor);
+      return `<div class="pvr"><div class="pvr-t"><b>${esc(i.svc)}${i.qty > 1 ? ' ×' + i.qty : ''}</b><select data-vend="${i.id}" class="${i.vendor || i.vname ? '' : 'empty'}" aria-label="Vendor for ${esc(i.svc)}"><option value="">${i.vname && !i.vendor ? esc(i.vname) : 'Pick a vendor'}</option>${pool.map(v => `<option value="${v.id}" ${v.id == i.vendor ? 'selected' : ''}>${esc(v.name)}${v.area == e.area ? ' ★' : ''}</option>`).join('')}</select></div>
+       <div class="pvr-s">${stamp(i.status)}${i.status == 'booked' ? `${i.vconf ? '<span class="sm ok">confirmed</span>' : ''}${w && !w.w9 ? '<span class="sm amb">no W-9</span>' : ''}` : ''}</div>
+       <div class="pvr-a">${i.vendor && i.status == 'needed' && mailOf(i) ? `<button class="sm" data-ask="${i.id}">Ask</button>` : ''}${ph && i.status != 'booked' ? `<button class="sm" data-wa="${i.id}">WhatsApp</button>` : ''}${(i.vendor || i.vname) && i.status != 'booked' ? `<button class="sm pri" data-book="${i.id}">Book</button>` : ''}${i.status == 'booked' && S.pub ? `<button class="sm" data-vlink="${i.id}" title="Link where the vendor confirms and uploads a W-9">Confirm link</button>` : ''}<button class="ibtn" data-rm="${i.id}" aria-label="Remove ${esc(i.svc)}">✕</button></div></div>`; }).join('') || (it.length ? '<p class="sm" style="color:var(--grn);font-weight:600">Every vendor is booked.</p>' : '<p class="mut">No vendors on the list yet.</p>')}
+     ${nb ? `<details class="pvb"><summary>${nb} booked</summary>${it.filter(i => i.status == 'booked').map(i => { const w = C(i.vendor); return `<div class="pv sm"><div><b>${esc(i.svc)}</b><span>${esc(w ? w.name : i.vname || '')}${i.vconf ? ' · confirmed' : ''}${w && !w.w9 ? ' · no W-9 yet' : ''}</span></div><div class="row" style="gap:6px">${S.pub ? `<button class="sm" data-vlink="${i.id}">Confirm link</button>` : ''}<button class="ibtn" data-rm="${i.id}" aria-label="Remove ${esc(i.svc)}">✕</button></div></div>`; }).join('')}</details>` : ''}
+     <div class="row px-act"><select id="pv-svc" aria-label="Add a vendor line">${services().map(s => `<option>${esc(s)}</option>`).join('')}</select><button class="sm" data-pxsvc="${e.id}">Add</button><button class="sm ghost" data-tab="items">Full vendor table ›</button></div>`; },
+  bill(e, f) { if (TIX(e)) return `<p>Ticketed show: money comes in through ticket sales. ${$(f.inn)} in so far.</p><button class="sm ghost" data-tab="money">Money ›</button>`;
+    const rows = pp(e), tot = propTotal(e), sum = rows.reduce((a, r) => a + ppAmt(e, r), 0);
+    return `<div class="pb-s"><div><small>Total</small><b>${$(tot)}</b></div><div><small>Paid</small><b>${$(f.inn)}</b></div><div><small>Balance</small><b class="${f.due > 0 ? 'owe' : ''}">${$(f.due)}</b></div></div>
+     ${rows.map(r => { const inv = r.inv && (e.invoices || []).find(x => x.id == r.inv), st = inv && invState(e, inv), a = ppAmt(e, r);
+      return `<div class="pbr"><div class="pbr-t"><input data-ppf="label|${r.id}" value="${esc(r.label)}" aria-label="Payment name"><span class="sm mut">${r.amt != null && r.amt !== '' ? '' : (+r.pct || 0) + '% · '}${$(a)}</span></div>
+       <input class="pbr-a" data-ppf="amt|${r.id}" value="${r.amt != null && r.amt !== '' ? moneyIn(r.amt) : (+r.pct || 0) + '%'}" aria-label="Amount or percent" title="An amount, or a percent of the total like 50%">
+       <div class="pbr-d"><input type="date" data-ppf="due|${r.id}" value="${esc(r.due || '')}" aria-label="Due date"><span class="sm mut">${r.due ? '' : 'when approved'}</span></div>
+       <div class="pbr-x">${inv ? `<span class="stamp ${INVST[st][1]}">${esc(inv.no)} · ${INVST[st][0]}</span>${st == 'draft' ? `<button class="sm pri" data-invmail="${inv.id}">Send</button>` : st != 'paid' && st != 'void' ? `<button class="sm" data-pxpay="${inv.id}">Record payment</button>` : ''}<button class="sm ghost" data-invpdf="${inv.id}">PDF</button>`
+        : `<button class="sm ${a > 0 ? 'pri' : ''}" data-ppinv="${r.id}" ${a > 0 ? '' : 'disabled'}>Create invoice</button><button class="ibtn" data-pprm="${r.id}" aria-label="Remove payment">✕</button>`}</div></div>`; }).join('')}
+     <div class="row px-act"><button class="sm" data-ppadd="${e.id}">Add a payment</button><button class="sm ghost" data-tab="billing">All invoices ›</button></div>
+     ${tot && Math.abs(sum - tot) > 1 ? `<p class="sm" style="color:var(--amb);font-weight:600">The plan adds up to ${$(sum)}, the total is ${$(tot)}.</p>` : ''}
+     <p class="sm mut">Each payment becomes a task three days before it is due, for ${esc((M(roleOwner(e, 'money')) || {name: 'the money person'}).name)}. Unpaid invoices get reminders by themselves (Inbox).</p>`; },
+  final(e) { const nb = e.items.filter(i => i.status == 'booked' && mailOf(i)).length;
+    return `<div class="row px-act" style="margin-top:0"><button class="sm" data-pxfinal="${e.id}">Email final details to the client</button><button class="sm" data-tab="ros">Run of show ›</button>${nb ? `<button class="sm" data-act="ros-mail">Send the schedule to ${nb} vendor${nb > 1 ? 's' : ''}</button>` : ''}</div>`; },
+  show(e) { const n = Object.keys(e.checkin || {}).length, b = e.items.filter(i => i.status == 'booked' && !i.fee).length;
+    return `<div class="row px-act" style="margin-top:0"><button class="sm pri" data-go="show-${e.id}">Open show day</button>${n ? `<span class="sm mut">${n} of ${b} vendors checked in</span>` : ''}</div>`; },
+  wrap(e, f) { const owe = e.items.filter(i => !i.fee && icost(i) - paidTo(e, i) > .5);
+    return `${owe.length ? `<div class="px-sh">Still to pay<span>${$(f.owe)}</span></div>${owe.map(i => `<div class="pv sm"><div><b>${esc(who(i) ? who(i).name : i.vname || i.svc)}</b><span>${esc(i.svc)}</span></div><b>${$(icost(i) - paidTo(e, i))}</b></div>`).join('')}<button class="sm ghost" data-tab="money">Record payments ›</button>` : '<p class="mut">Every vendor is paid.</p>'}
+     ${e.stage != 'Wrapped' ? `<div class="row px-act"><button class="sm pri" data-pxwrap="${e.id}">Close the project</button></div>` : '<p class="sm mut">This project is wrapped.</p>'}`; }};
+/* ---------- AI proposal draft: review before anything changes ---------- */
+const aiEmpty = (e, k) => !e[k] || (k == 'guests' && !+e.guests) || (k == 'date' && e.dateTbc) || (k == 'area' && e.area == 'Location to confirm');
+const AIF = [['date', 'Date'], ['guests', 'Guests'], ['contact', 'Contact'], ['email', 'Email'], ['phone', 'Phone'], ['client', 'Client'], ['area', 'Area'], ['type', 'Event type']];
+function aiReview(e, a) { const ev = a.event || {}, have = new Set(e.items.map(i => i.svc.toLowerCase())), S0 = S.aiPick || (S.aiPick = {});
+  const flds = AIF.filter(([k]) => ev[k] && String(ev[k]) != String(e[k] || '') && !(k == 'guests' && !+ev[k]) && !(k == 'area' && !AREAS.includes(ev[k])) && !(k == 'type' && !TYPES.includes(ev[k])));
+  const ck = (id, def) => `<input type="checkbox" data-aip="${id}" ${(S0[id] !== undefined ? S0[id] : def) ? 'checked' : ''}>`;
+  return `<div class="air"><div class="air-h"><b>✦ Proposal draft from the meeting</b><span>Tick what to keep, then add it to the project. Nothing changes until you do.</span></div>
+   ${a.summary ? `<p>${esc(a.summary)}</p>` : ''}
+   ${flds.length ? `<div class="px-sh">Details we heard</div>${flds.map(([k, l]) => `<label class="air-r">${ck('f.' + k, aiEmpty(e, k))}<span><b>${l}</b> ${esc(k == 'date' ? fmtD(ev[k]).full : ev[k])}${e[k] && !(k == 'guests' && !+e.guests) ? ` <em>· now ${esc(k == 'date' ? fmtD(e.date).full + (e.dateTbc ? ' (to confirm)' : '') : e[k])}</em>` : ''}</span></label>`).join('')}` : ''}
+   ${(a.lines || []).length ? `<div class="px-sh">Proposal lines</div>${a.lines.map((x, n) => `<label class="air-r">${ck('l.' + n, !have.has(String(x.svc).toLowerCase()))}<span><b>${esc(x.svc)}${x.qty > 1 ? ' ×' + x.qty : ''}</b> ${esc(x.desc || '')}${avgCost(x.svc, +ev.guests || e.guests, x.qty) ? ` <em>· about ${$(avgCost(x.svc, +ev.guests || e.guests, x.qty))}</em>` : ''}${have.has(String(x.svc).toLowerCase()) ? ' <em>· already on the list</em>' : ''}</span></label>`).join('')}` : ''}
+   ${a.intro ? `<div class="px-sh">Opening note</div><label class="air-r">${ck('intro', !(e.prop && e.prop.intro))}<span>${esc(a.intro)}</span></label>` : ''}
+   ${(a.tasks || []).length ? `<div class="px-sh">Tasks</div>${a.tasks.map((x, n) => `<label class="air-r">${ck('t.' + n, true)}<span><b>${esc(x.t)}</b>${M(roleOwnerFor(e, x.role)) ? ' <em>· ' + esc(M(roleOwnerFor(e, x.role)).name) + '</em>' : ''}</span></label>`).join('')}` : ''}
+   ${(a.questions || []).length ? `<div class="px-sh">Still to ask the client</div><label class="air-r">${ck('q', true)}<span>${a.questions.map(esc).join('<br>')}<br><em>Saved as a note and a task</em></span></label>` : ''}
+   <div class="row px-act"><button class="pri sm" data-aiuse="${e.id}">Add to the project</button><button class="sm ghost" data-aino="${e.id}">Discard the draft</button></div></div>`; }
+const roleOwnerFor = (e, r) => roleOwner(e, ['money', 'venue', 'prod', 'talent', 'mkt'].includes(r) ? r : 'prod');
+function avgCost(svc, guests, qty) { const k = String(svc || '').toLowerCase(); let best = 0;
+  Object.keys(D.templates || {}).some(t => (D.templates[t] || []).some(([s, q, ct]) => { if (String(s).toLowerCase() != k || !ct || !rng(ct).has) return false; best = rng(ct).mid * (q === 'guests' ? +guests || 0 : +qty || 1); return true; }));
+  if (!best) { const pool = D.vendors.filter(v => String(catOf(svc)).toLowerCase() == String(v.svc).toLowerCase() && v.price); if (pool.length) best = pool.reduce((a, v) => a + v.price, 0) / pool.length * (+qty || 1); }
+  return Math.round(best); }
+function aiUse(e) { const a = e.meet && e.meet.ai; if (!a) return; const P = S.aiPick || {}, on = (id, def) => P[id] !== undefined ? P[id] : def, ev = a.event || {}, have = new Set(e.items.map(i => i.svc.toLowerCase())); let n = 0;
+  AIF.forEach(([k]) => { if (!ev[k] || !on('f.' + k, aiEmpty(e, k))) return; if (k == 'area' && !AREAS.includes(ev[k])) return; if (k == 'type' && !TYPES.includes(ev[k])) return; if (k == 'date' && !/^\d{4}-\d\d-\d\d$/.test(ev[k])) return; e[k] = k == 'guests' ? +ev[k] : ev[k]; if (k == 'date') delete e.dateTbc; });
+  (a.lines || []).forEach((x, i) => { if (!x.svc || !on('l.' + i, !have.has(String(x.svc).toLowerCase()))) return;
+    const ex = e.items.find(y => y.svc.toLowerCase() == String(x.svc).toLowerCase()); if (ex) { if (x.desc && !ex.desc) ex.desc = x.desc; return; }
+    e.items.push({id: uid(), svc: x.svc, desc: x.desc || '', qty: Math.max(1, +x.qty || 1), vendor: '', cost: 0, est: avgCost(x.svc, e.guests, x.qty) || 0, status: 'needed'}); n++; });
+  if (a.intro && on('intro', !(e.prop && e.prop.intro))) (e.prop = e.prop || {}).intro = a.intro;
+  (a.tasks || []).forEach((x, i) => { if (!x.t || !on('t.' + i, true)) return; const id = 'c' + uid(), d = +x.days > 0 ? Math.max(TODAY + DAY, dt(e.date) - x.days * DAY) : TODAY + 3 * DAY;
+    (e.custom = e.custom || []).push({id, t: x.t, date: iso(Math.min(d, dt(e.date))), ph: ['money'].includes(x.role) ? 'bill' : x.role == 'venue' ? 'venue' : ''}); const o = roleOwnerFor(e, x.role); if (o) (e.towners = e.towners || {})[id] = o; });
+  if ((a.questions || []).length && on('q', true)) { e.notes.push({id: uid(), t: 'Still to ask the client:\n' + a.questions.map(q => '• ' + q).join('\n'), by: 'Meeting draft'});
+    const id = 'c' + uid(); (e.custom = e.custom || []).push({id, t: 'Ask the client the open questions (see Notes)', date: iso(Math.min(TODAY + 2 * DAY, dt(e.date))), ph: 'prop'}); }
+  if (a.venueIdea && !e.venue) e.notes.push({id: uid(), t: 'Venue idea from the meeting: ' + a.venueIdea, by: 'Meeting draft'});
+  e.meet.done = true; e.meet.used = new Date().toISOString(); delete e.meet.ai; S.aiPick = {}; (S.pxo = S.pxo || {})[e.id] = 'prop'; save(); render(); toast(n ? n + ' lines added. The proposal is ready to look over.' : 'Added to the project'); }
+/* ---------- reading what was dropped: text, Word, PDF, or a recording ---------- */
+async function docxText(file) { const b = new Uint8Array(await file.arrayBuffer()), dv = new DataView(b.buffer); let p = b.length - 22;
+  while (p > 0 && dv.getUint32(p, true) != 0x06054b50) p--; let c = dv.getUint32(p + 16, true); const n = dv.getUint16(p + 10, true);
+  for (let k = 0; k < n; k++) { const m = dv.getUint16(c + 10, true), sz = dv.getUint32(c + 20, true), nl = dv.getUint16(c + 28, true), el = dv.getUint16(c + 30, true), cl = dv.getUint16(c + 32, true), off = dv.getUint32(c + 42, true), name = new TextDecoder().decode(b.slice(c + 46, c + 46 + nl));
+    if (name == 'word/document.xml') { const s = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = b.slice(s, s + sz);
+      const xml = m == 0 ? new TextDecoder().decode(raw) : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      return xml.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/\n{3,}/g, '\n\n').trim(); }
+    c += 46 + nl + el + cl; }
+  throw new Error('no text'); }
+const vttClean = t => /^WEBVTT|-->/.test(t) ? t.replace(/^WEBVTT.*$/m, '').replace(/^\d+\s*$/gm, '').replace(/^[\d:.,]+ --> [\d:.,]+.*$/gm, '').replace(/\n{2,}/g, '\n').trim() : t;
+async function deskCall(action, body) { const s = LIVE && SB ? (await SB.auth.getSession()).data.session : null;
+  const r = await fetch(CFG.url + '/functions/v1/desk?action=' + action, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + (s ? s.access_token : ''), apikey: CFG.key}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || 'The server did not answer'); return j; }
+async function meetFile(e, file) { const n = file.name.toLowerCase(), m = e.meet = e.meet || {};
+  try {
+    if (/^(audio|video)\//.test(file.type) || /\.(m4a|mp3|wav|aac|mp4|mov|webm|ogg)$/.test(n)) {
+      if (!LIVE || !ME) return toast('Recordings work in the signed-in app');
+      if (!pub('stt')) return toast('Recordings switch on once the transcription key is added. For now, use the transcript from Zoom, Otter or your phone recorder.');
+      if (file.size > 200 * 1024 * 1024) return toast('That recording is over 200 MB');
+      S.pxBusy = e.id; render(); setStatus('Uploading the recording…', 'busy');
+      const path = 'events/' + e.id + '/' + uid() + '-' + file.name.replace(/[^\w.\- ]+/g, '_').slice(-80), up = await SB.storage.from('files').upload(path, file, {contentType: file.type || 'application/octet-stream'});
+      if (up.error) throw new Error('Upload failed');
+      (e.files = e.files || []).unshift({id: uid(), name: 'Meeting recording · ' + file.name, path, size: file.size, kind: 'Other', by: ME.id, at: iso(TODAY)});
+      setStatus('Turning the recording into text…', 'busy'); const j = await deskCall('transcribe', {path});
+      m.text = (m.text ? m.text + '\n\n' : '') + j.text; m.date = m.date || iso(TODAY); save(); setStatus('', ''); toast('Transcript ready'); return;
+    }
+    if (/\.pdf$/.test(n) || file.type == 'application/pdf') { if (file.size > 20 * 1024 * 1024) return toast('That PDF is over 20 MB');
+      const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+      S.pdf = S.pdf || {}; S.pdf[e.id] = b64; m.pdf = {name: file.name}; save(); toast('PDF ready: press Write the proposal'); return; }
+    const t = /\.docx$/.test(n) ? await docxText(file) : vttClean(await file.text());
+    if (!t.trim()) return toast('That file has no text in it');
+    m.text = (m.text ? m.text + '\n\n' : '') + t.trim(); m.date = m.date || iso(TODAY); save(); toast('Transcript added');
+  } catch (x) { toast(/\.doc$/.test(n) ? 'Save old Word files as .docx or PDF first' : (x && x.message) || 'Could not read that file'); setStatus('', ''); }
+  finally { if (S.pxBusy == e.id) S.pxBusy = ''; render(); } }
+async function aiDraft(e) { const m = e.meet || {}; if (!LIVE || !ME) return toast('The proposal writer works in the signed-in app');
+  if (!pub('ai')) return toast('The proposal writer switches on once the AI key is added on the server');
+  const pdf = m.pdf && S.pdf && S.pdf[e.id]; if (m.pdf && !pdf && !m.text) return toast('Drop the PDF again (it is not kept after a reload)');
+  S.pxBusy = e.id; render();
+  try { const j = await deskCall('proposal', {text: String(m.text || '').slice(0, 400000), pdf: pdf || '', ctx: {today: iso(TODAY), name: e.name, type: e.type, date: e.date, guests: e.guests || 0, client: e.client, area: e.area,
+      types: TYPES, areas: AREAS, services: ['Venue', ...services(), ...Object.values(D.templates || {}).flat().map(r => r[0])].filter((x, i, a) => x && a.indexOf(x) == i), who: m.who || ''}});
+    m.ai = j.draft; m.aiAt = new Date().toISOString(); S.aiPick = {}; save(); toast('Draft ready: look it over below');
+  } catch (x) { toast((x && x.message) || 'The proposal writer did not answer'); }
+  finally { S.pxBusy = ''; render(); } }
+/* ---------- proposal: email, approval ---------- */
+function propText(e) { const sh = (e.prop || {}).prices !== false;
+  return e.items.filter(i => !i.hide).map(i => '• ' + (i.label || i.svc) + (i.desc ? ': ' + i.desc : '') + (sh && sell(e, i) > 0 ? ' · ' + $(sell(e, i)) : '')).join('\n'); }
+function propView(e) { const p = e.prop; if (!p || !(p.sent || p.approved)) return null; const sh = p.prices !== false;
+  return {intro: p.intro || '', prices: sh, total: propTotal(e), sent: p.sent || '', approved: p.approved || null, changes: p.changes || null,
+    lines: e.items.filter(i => !i.hide).map(i => ({t: i.label || i.svc, desc: i.desc || '', amt: sh ? Math.round(sell(e, i)) : 0}))}; }
+function sendProp(e) { const p = e.prop = e.prop || {}, wasSent = p.sent; p.sent = iso(TODAY); p.sentTo = e.email || ''; delete p.changes;
+  const link = pub('approve') ? shareClient(e) : '', t = cfg().tpl.prop;
+  const v = {...evars(e), total: $(propTotal(e)), intro: (p.intro || '').trim(),
+    details: link ? 'You can see everything and approve it on your private page:\n' + link : 'What is included:\n' + propText(e) + '\n\nReply to this email to approve, or tell us what you would like changed.'};
+  compose(e.email || '', fill(t.su, v), fill(t.body, v)); logMail(e, 'prop', e.email || '', fill(t.su, v)); save(); render(); if (!wasSent) toast('Proposal marked as sent'); }
+function approve(e, by, via) { const p = e.prop = e.prop || {}; p.approved = {at: new Date().toISOString(), by: by || '', via: via || 'team'}; delete p.changes;
+  if (stIx(e) == 0) e.stage = 'Contracted'; if (!(+e.contract > 0)) e.contract = propTotal(e); if (!e.payplan) ppSave(e);
+  e.notes.push({id: uid(), t: 'Proposal approved' + (by ? ' by ' + by : '') + ' · total ' + $(+e.contract), by: (ME && ME.name) || 'Team'}); (S.pxo = S.pxo || {})[e.id] = 'venue'; }
+/* ---------- events ---------- */
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxo],[data-pxst],[data-pxtrm],[data-pxunhide],[data-pxpick],[data-pxai],[data-pxpdfrm],[data-aiuse],[data-aino],[data-pxline],[data-pxsend],[data-pxunok],[data-pxnudge],[data-pxvenue],[data-pxsvc],[data-ppinv],[data-pprm],[data-ppadd],[data-pxpay],[data-pxfinal],[data-pxwrap],[data-act="askall"]'); if (!b) return;
+  const e = cur(); if (!e) return; const d = b.dataset; ev.preventDefault(); ev.stopPropagation();
+  if (d.pxo !== undefined) { S.pxo = S.pxo || {}; const was = S.pxo[e.id] !== undefined ? S.pxo[e.id] : (PH.find(([k]) => phState(e)[k].st == 'now') || [])[0]; S.pxo[e.id] = was == d.pxo && b.classList.contains('px-h') ? '' : d.pxo; render();
+    const el = document.getElementById('px-' + d.pxo); if (el && !b.classList.contains('px-h')) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  if (d.pxst !== undefined) { const [k, v] = d.pxst.split('|'); e.phx = e.phx || {}; if (v) e.phx[k] = v; else delete e.phx[k];
+    if (v == 'done' && k == 'meet') (e.meet = e.meet || {}).done = true; if (!v && k == 'meet' && e.meet) e.meet.done = false;
+    if (v) { const i = PH.findIndex(([x]) => x == k); (S.pxo = S.pxo || {})[e.id] = (PH[i + 1] || [])[0] || ''; } save(); render(); return; }
+  if (d.pxtrm) { if (S.pxAsk != d.pxtrm) { S.pxAsk = d.pxtrm; setTimeout(() => S.pxAsk = '', 4000); return toast('Press ✕ again to remove this task'); }
+    if (PLAN.some(p => p.id == d.pxtrm)) e.thide = [...new Set([...(e.thide || []), d.pxtrm])]; else e.custom = (e.custom || []).filter(c => c.id != d.pxtrm);
+    S.pxAsk = ''; save(); render(); toast('Task removed'); return; }
+  if (d.pxunhide) { e.thide = (e.thide || []).filter(id => (PHT[id] || 'vend') != d.pxunhide); save(); render(); return; }
+  if (d.pxpick) { const f = document.getElementById('pm-file'); if (f) f.click(); return; }
+  if (d.pxpdfrm !== undefined) { if (e.meet) delete e.meet.pdf; save(); render(); return; }
+  if (d.pxai) { aiDraft(e); return; }
+  if (d.aiuse) { aiUse(e); return; }
+  if (d.aino) { if (e.meet) delete e.meet.ai; save(); render(); return; }
+  if (d.pxline) { const s = document.getElementById('pp-new').value.trim() || document.getElementById('pp-svc').value; if (!s) return;
+    e.items.push({id: uid(), svc: s, qty: 1, vendor: '', cost: 0, est: avgCost(s, e.guests, 1) || 0, status: 'needed'}); if (s == 'Venue' && !e.venue) e.venue = ''; save(); render(); return; }
+  if (d.pxsvc) { const s = document.getElementById('pv-svc').value; e.items.push({id: uid(), svc: s, qty: 1, vendor: '', cost: 0, est: avgCost(s, e.guests, 1) || 0, status: 'needed'}); save(); render(); return; }
+  if (d.pxvenue) { e.items.unshift({id: uid(), svc: 'Venue', qty: 1, vendor: e.venue || '', cost: 0, status: 'needed'}); save(); render(); return; }
+  if (d.pxsend) { if (!e.items.length) return toast('Add what is included first'); sendProp(e); return; }
+  if (d.pxunok) { if (e.prop) delete e.prop.approved; save(); render(); toast('Approval undone. The stage and price stay as they are.'); return; }
+  if (d.pxnudge) { const v = {...evars(e), link: e.share ? pubUrl('c=' + e.share.token) : ''}; compose(e.email || '', 'Following up: your proposal for ' + e.name, fill(`Hi {client},\n\nJust checking in on the proposal we sent for {event} on {date}. Happy to go over anything or make changes.${v.link ? '\n\nYou can review and approve it here:\n{link}' : ''}\n\nThank you,\n{sender}\nSING Entertainment`, v)); logMail(e, 'propfu', e.email || '', 'Proposal follow-up'); save(); return; }
+  if (d.ppadd) { ppSave(e).push({id: uid(), label: 'Payment', pct: 0, amt: 0, due: iso(Math.max(TODAY, dt(e.date) - 30 * DAY))}); save(); render(); return; }
+  if (d.pprm) { e.payplan = ppSave(e).filter(r => r.id != d.pprm); save(); render(); return; }
+  if (d.ppinv) { const r = ppSave(e).find(x => x.id == d.ppinv); if (!r) return; const due = r.due && dt(r.due) > TODAY ? r.due : iso(TODAY + cfg().terms * DAY);
+    const inv = newInvoice(e, 'custom', {desc: `${r.label} for ${e.name}, ${longD(e.date)}`, amt: ppAmt(e, r), due}); if (!inv) return; inv.kind = /deposit/i.test(r.label) ? 'deposit' : 'custom'; r.inv = inv.id; save(); render(); toast(inv.no + ' created. Press Send to email it.'); return; }
+  if (d.pxpay) { S.payInv = d.pxpay; S.tab = 'billing'; render(); return; }
+  if (d.pxfinal) { const v = evars(e), t = cfg().tpl.final, f = fin(e); compose(e.email || '', fill(t.su, v), fill(t.body, {...v, guests: e.guests || 'to be confirmed', balance: $(f.due)})); logMail(e, 'final', e.email || '', fill(t.su, v)); save(); return; }
+  if (d.pxwrap) { e.stage = 'Wrapped'; (e.phx = e.phx || {}).wrap = 'done'; save(); render(); toast('Project closed'); return; }
+  if (d.act == 'askall') { askList(e); return; } }, true);
+document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; if (!(d.pxf || d.pxb || d.pxi || d.ppf || d.tdue || d.aip || t.id == 'pm-file')) return; const e = cur(); if (!e) return; ev.stopPropagation();
+  if (t.id == 'pm-file') { const f = t.files && t.files[0]; t.value = ''; if (f) meetFile(e, f); return; }
+  if (d.aip) { (S.aiPick = S.aiPick || {})[d.aip] = t.checked; return; }
+  if (d.pxf) { const [a, b] = d.pxf.split('.'); if (a == 'contract') { e.contract = numIn(t.value) || 0; } else { (e[a] = e[a] || {})[b] = t.value; } save(); render(); return; }
+  if (d.pxb) { const [a, b] = d.pxb.split('.'); (e[a] = e[a] || {})[b] = t.checked; save(); render(); return; }
+  if (d.pxi) { const [k, id] = d.pxi.split('|'), i = e.items.find(x => x.id == id); if (!i) return; if (k == 'label') { const v = t.value.trim(); if (v && v != i.svc) i.label = v; else delete i.label; } else i.desc = t.value.trim(); save(); return; }
+  if (d.ppf) { const [k, id] = d.ppf.split('|'), r = ppSave(e).find(x => x.id == id); if (!r) return;
+    if (k == 'amt') { const v = t.value.trim(); if (/%\s*$/.test(v)) { r.pct = parseFloat(v) || 0; r.amt = ''; } else { r.amt = numIn(v) || 0; r.pct = 0; } } else r[k] = t.value; save(); render(); return; }
+  if (d.tdue) { const x = plan(e).list.find(y => y.id == d.tdue); if (!x || !t.value) return; const c = (e.custom || []).find(y => y.id == x.id); if (c) c.date = t.value; else (e.tdue = e.tdue || {})[x.id] = t.value; save(); render(); } }, true);
+document.addEventListener('submit', ev => { const f = ev.target, e = cur(); if (!f.dataset || !(f.dataset.pxadd || f.dataset.pxokf) || !e) return; ev.preventDefault(); ev.stopPropagation();
+  if (f.dataset.pxokf) { approve(e, f.by.value.trim(), 'team'); save(); render(); toast('Approved. The invoice plan is ready in step 6.'); return; }
+  const k = f.dataset.pxadd, t = f.t.value.trim(); if (!t) return; const id = 'c' + uid();
+  (e.custom = e.custom || []).push({id, t, date: f.d.value || iso(TODAY + 7 * DAY), ph: k}); if (f.w.value) (e.towners = e.towners || {})[id] = f.w.value; save(); render(); toast('Task added'); }, true);
+/* transcript drop box: catches the drop before the page-wide one files it */
+document.addEventListener('drop', ev => { const z = ev.target.closest && ev.target.closest('[data-tdrop]'); if (!z) return; const e = cur(); if (!e) return;
+  ev.preventDefault(); ev.stopPropagation(); if (typeof dropOff == 'function') dropOff(); document.body.classList.remove('dropping'); z.classList.remove('over');
+  const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) { meetFile(e, f); return; }
+  const tx = ev.dataTransfer && ev.dataTransfer.getData('text'); if (tx) { const m = e.meet = e.meet || {}; m.text = (m.text ? m.text + '\n\n' : '') + tx; save(); render(); } }, true);
+document.addEventListener('dragover', ev => { const z = ev.target.closest && ev.target.closest('[data-tdrop]'); document.querySelectorAll('.tdrop.over').forEach(x => x != z && x.classList.remove('over')); if (z) z.classList.add('over'); });
+
+/* the proposal on the client page (the in-app preview; p.html draws the same thing for the client) */
+function propSection(e) { const p = propView(e) || (e.prop || e.items.length ? {...propView({...e, prop: {...(e.prop || {}), sent: 'preview'}}), preview: 1} : null); if (!p) return '';
+  return `<section class="cprop"><h2>Your proposal</h2>${p.intro ? `<p>${esc(p.intro).replace(/\n/g, '<br>')}</p>` : ''}
+   ${p.lines.map(l => `<div class="cpl"><div><b>${esc(l.t)}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}</div>${p.prices && l.amt ? `<b>${$(l.amt)}</b>` : ''}</div>`).join('')}
+   <div class="cpl tot"><div><b>Total</b></div><b>${$(p.total)}</b></div>
+   ${p.approved ? `<div class="px-ok"><b>Approved${p.approved.by ? ' by ' + esc(p.approved.by) : ''}</b><span>${fmtS(dt(p.approved.at.slice(0, 10)))}</span></div>` : `<p class="sm mut">${p.preview ? 'Preview: the client sees this once the proposal is sent, with an Approve button.' : 'The client sees an Approve button here.'}</p>`}</section>`; }
 /*@feat-end*/
 const VIEWS={
 events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1514,8 +1854,8 @@ new(){const q=S.q,rows=est(q.type,q.area,+q.guests,q.venue),cost=rows.reduce((a,
  <div class="scroll" style="margin-top:14px"><table><tbody>${rows.map(r=>`<tr><td>${esc(r.svc)}${r.qty>1?` <span class="mut sm">×${r.qty}</span>`:''}<div class="mut sm">${esc(r.src)}</div></td><td class="n">${$(r.cost*1.2)}</td></tr>`).join('')}</tbody></table></div></div></div>`},
 
 ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(e),v=V(e.venue),days=Math.round((dt(e.date)-TODAY)/DAY),bk=e.items.filter(i=>!i.fee),nb=bk.filter(i=>i.status=='booked').length;
- const SECS=[['overview','Overview',['overview']],['items','Vendors',['items',...(e.vcmp?['vopts']:[])]],['money','Money',['money','billing']],['plan','Schedule',['plan','cal','ros','steps']],['files','Files',['files']],['chat','Chat',['chat','notes']]];
- const LBL={overview:'Overview',items:'Items & vendors',vopts:'Venue options',money:'P&L',billing:'Invoices',plan:'Timeline',cal:'Calendar',ros:'Run of show',files:'Files & links',chat:'Chat',notes:'Notes',team:'People & roles',steps:'Process'};
+ const SECS=[['steps','Steps',['steps']],['overview','Details',['overview']],['items','Vendors',['items',...(e.vcmp?['vopts']:[])]],['money','Money',['money','billing']],['plan','Schedule',['plan','cal','ros']],['files','Files',['files']],['chat','Chat',['chat','notes']]];
+ const LBL={overview:'Details',items:'Items & vendors',vopts:'Venue options',money:'P&L',billing:'Invoices',plan:'Timeline',cal:'Calendar',ros:'Run of show',files:'Files & links',chat:'Chat',notes:'Notes',team:'People & roles',steps:'Process'};
  const CNT={items:nb+'/'+bk.length,billing:(e.invoices||[]).filter(x=>!x.void).length,ros:(e.ros||[]).length,files:(e.files||[]).length,chat:chatOf(e).length,notes:e.notes.length,team:(e.team||[]).length,steps:e.steps.length+'/'+STEPS.length};
  if(S.tab=='team')SECS[0].push(['team']);const cur=SECS.find(s=>s[2].includes(S.tab)||(s[3]||[]).includes(S.tab))||SECS[0],badge=k=>CNT[k]&&CNT[k]!='0'?`<span class="tb">${CNT[k]}</span>`:'';
  const dleft=days>1?days+' days to go':days==1?'Tomorrow':days==0?'Today':Math.abs(days)+' days ago';
@@ -1528,7 +1868,7 @@ ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(
  ${cur[2].length>1||S.tab=='team'?`<div class="psub">${(S.tab=='team'?['overview','team']:cur[2]).map(k=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${LBL[k]}${badge(k)}</button>`).join('')}</div>`:''}
  <div class="pbody">${TABS[S.tab](e,f)}</div>`},
 client(id){const e=E(id);if(!e)return'';const d=fmtD(e.date),f=fin(e),v=V(e.venue);
- return`<div class="client"><a href="#ev-${e.id}" class="sm mut">← Back to the team view</a>${shareBar(e)}<div class="top" style="margin-top:10px"><div><span class="mut sm">Your event with SING Entertainment</span><h1>${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(v?v.name+', '+v.area:e.area)} · ${e.guests} guests</p></div></div>
+ return`<div class="client"><a href="#ev-${e.id}" class="sm mut">← Back to the team view</a>${shareBar(e)}${propSection(e)}<div class="top" style="margin-top:10px"><div><span class="mut sm">Your event with SING Entertainment</span><h1>${esc(e.name)}</h1><p>${esc(d.full)} · ${esc(v?v.name+', '+v.area:e.area)} · ${e.guests} guests</p></div></div>
  <div class="money"><div><small>Total</small><span class="num">${$(f.price)}</span></div><div><small>Paid</small><span class="num">${$(f.inn)}</span></div><div><small>Balance</small><span class="num">${$(f.due)}</span></div></div>
  <h2 style="margin:10px 0">What's included</h2>${e.items.map(i=>`<div class="chk"><span style="flex:1">${esc(i.svc)}${i.status=='booked'&&who(i)?` <span class="mut">· ${esc(who(i).name)}</span>`:''}</span>${i.status=='booked'?'<span class="stamp s-booked">Confirmed</span>':'<span class="stamp mut">Being arranged</span>'}</div>`).join('')}
  <p class="mut sm" style="margin-top:18px">Questions? Reply to any email from our team. This is the page your client would get a private link to.</p></div>`},
@@ -1657,7 +1997,7 @@ files(e){const fs=e.files||[],k=S.fkind||'All',shown=fs.filter(f=>k=='All'||f.ki
  <div class="fa">${f.path?`<button class="sm" data-fopen="${esc(f.path)}">Open ↗</button>`:okUrl(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>`:'<span class="sm" style="color:var(--red)">Link not valid</span>'}<button class="sm ghost" data-frm="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></div></div></div>`}).join('')||(fs.length?'<p class="mut">Nothing of this type yet.</p>':'')}</div>`},
 notes(e){return`<form id="noteform" class="row" style="margin-bottom:16px;flex-wrap:nowrap"><input id="n-text" placeholder="Stick a note on this event…" aria-label="New note"><button class="pri" type="submit">Stick</button></form>
  <div class="notes">${e.notes.map((n,i)=>`<div class="sticky" style="--r:${[-1.2,.8,-.4,1.1][i%4]}deg"><p>${esc(n.t)}</p><div class="row sm" style="justify-content:space-between;margin-top:10px"><span>— ${esc(n.by)}</span><button class="sm ghost" data-nrm="${n.id}" aria-label="Remove note" style="background:transparent;border-color:rgb(0 0 0/.2)">✕</button></div></div>`).join('')||'<p class="mut">No notes yet.</p>'}</div>`},
-steps(e){return STEPS.map((s,i)=>`<label class="chk ${e.steps.includes(i)?'done':''}" for="st${i}" style="font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="st${i}" data-step="${i}" ${e.steps.includes(i)?'checked':''}><span>${i+1}. ${esc(s)}</span></label>`).join('')}};
+steps(e,f){return procTab(e,f)},oldSteps(e){return STEPS.map((s,i)=>`<label class="chk ${e.steps.includes(i)?'done':''}" for="st${i}" style="font-size:15px;font-weight:400;margin:0"><input type="checkbox" id="st${i}" data-step="${i}" ${e.steps.includes(i)?'checked':''}><span>${i+1}. ${esc(s)}</span></label>`).join('')}};
 
 function route(){return location.hash.slice(1)||'today'}
 function render(){const r=route();nav(r);const m=document.getElementById('main');
@@ -1690,7 +2030,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-go],[dat
  if(ds.vpick){const e=D.events.find(x=>x.id==S.lastEv);if(e){e.venue=ds.vpick;const vi=e.items.find(i=>i.svc=='Venue');if(vi)vi.vendor=ds.vpick;save();toast(V(ds.vpick).name+' is now the venue');render()}return}
  if(ds.vgo){const v=V(ds.vgo);if(v)S.venueArea=v.area;return}
  if(ds.pkrm){pkRemove(ds.pkrm);return}
- if(ds.sgo){document.getElementById('layer').innerHTML='';const[g,sub]=ds.sgo.split(':');if(g=='contacts')S.vendSvc=sub;if(g=='venues')S.venueArea=sub;if(g.startsWith('ev-'))S.tab='overview';location.hash=g;render();return}
+ if(ds.sgo){document.getElementById('layer').innerHTML='';const[g,sub]=ds.sgo.split(':');if(g=='contacts')S.vendSvc=sub;if(g=='venues')S.venueArea=sub;if(g.startsWith('ev-'))S.tab='steps';location.hash=g;render();return}
  if(ds.chatrm){D.inbox=D.inbox.filter(m=>m.id!=ds.chatrm)}
  if(ds.pplrm){e.people=(e.people||[]).filter(p=>p.id!=ds.pplrm)}
  if(ds.rosrm){e.ros=(e.ros||[]).filter(x=>x.id!=ds.rosrm)}
@@ -1793,7 +2133,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const id=ev.target.i
  if(id=='fileform'){const u=g('f-url');if(!okUrl(u)){toast('Paste a full link starting with https://');return}(e.files=e.files||[]).unshift({id:uid(),name:g('f-name'),url:u,kind:g('f-kind'),by:g('f-by'),at:new Date().toISOString().slice(0,10)});S.fkind='All';S.fLink=false;toast('Link added')}
  if(id=='noteform'&&g('n-text')){e.notes.push({id:uid(),t:g('n-text'),by:(ME&&ME.name)||'You'})}
  save();render()});
-addEventListener('hashchange',()=>{S.fkind='All';if(route().startsWith('ev-')){const id=route().slice(3);if(S.lastEv!=id){S.lastEv=id;S.tab='overview'}}render();document.getElementById('main').scrollTop=0});
+addEventListener('hashchange',()=>{S.fkind='All';if(route().startsWith('ev-')){const id=route().slice(3);if(S.lastEv!=id){S.lastEv=id;S.tab='steps'}}render();document.getElementById('main').scrollTop=0});
 S.cal.sel=iso(TODAY);if(LIVE){document.body.classList.add('locked');startLive()}else render();showOpener();
 }
 </script>

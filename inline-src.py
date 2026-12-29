@@ -9,5 +9,5 @@ def put(h,name,body):
     a=h.index('/*@'+name+'-start*/')+len('/*@'+name+'-start*/');b=h.index('/*@'+name+'-end*/')
     return h[:a]+'\n'+body.strip()+'\n'+h[b:]
 h=put(h,'live',(R/'src/live.js').read_text())
-h=put(h,'feat','\n'.join((R/'src'/f).read_text().rstrip() for f in ('billing.js','finance.js','board.js')))
+h=put(h,'feat','\n'.join((R/'src'/f).read_text().rstrip() for f in ('billing.js','finance.js','board.js','process.js')))
 p.write_text(h);print('inlined src/*.js into private/sing-ops.html')
