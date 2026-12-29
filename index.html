@@ -612,6 +612,25 @@ body.dropping::after{content:'Drop to add to this project\2019s files';position:
 .ve-act{gap:8px;align-items:center;flex-wrap:wrap}.ve-act .ve-del{margin-left:auto;color:var(--red)}
 @media(max-width:760px){.ve-form{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.ve-form{grid-template-columns:1fr}.ve-act .ve-del{margin-left:0}.ve-act .sm{flex-basis:100%}.ve-c{text-align:left}}
+.pxt-go{all:unset;cursor:pointer;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}
+.pxt-go:hover{color:#8a6a1f}.pxt-go:focus-visible{outline:2px solid #c9a24a;outline-offset:2px;border-radius:4px}
+.px-tot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#f4f5f7;font-size:15px}
+.px-tot em{color:#9a3412;font-style:normal;font-weight:600}
+.pvr-c{width:110px!important;text-align:right;padding:6px 8px!important;font-size:15px}
+.pxb{border:1px solid #e3e6eb;border-radius:14px;padding:14px;margin:0 0 14px;background:#fff}
+.pxb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pxb-h b{display:block;font-size:17px}.pxb-h span{font-size:14px;color:#4a5568}.pxb-h select{width:auto;min-width:160px}
+.pxb-l{max-height:420px;overflow:auto;border-top:1px solid #eceef2}
+.pxb-g{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8a6a1f;padding:12px 2px 4px}
+.pxb-r{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 2px;border-bottom:1px solid #eceef2;cursor:pointer;margin:0;font-weight:400}
+.pxb-r input{width:20px;height:20px;flex:none;margin:0}.pxb-r span{flex:1;min-width:0}.pxb-r span b{font-weight:600}
+.pxb-r small{display:block;color:#5b6575;font-size:13px}.pxb-r em{font-style:normal;color:#5b6575;font-size:13px}
+.pxb-r i{font-style:normal;font-size:14px;color:#4a5568;white-space:nowrap}.pxb-r.on{opacity:.6;cursor:default}
+.tl-in{padding:6px 8px!important;font-size:14px;min-width:0}
+@media (min-width:641px){.pvr{grid-template-columns:minmax(0,1fr) 220px 150px}}
+@media (max-width:640px){.pvr-c{width:128px!important}.pxb-r i{font-size:13px}}
+.px-b .pxb-r,.pxb .pxb-r{display:flex;font-size:15px;color:var(--ink);margin:0;font-weight:400}
+.px-b .pxb-r b{font-size:15px;color:var(--ink)}
 </style>
 
 <div class="app">
@@ -1544,7 +1563,7 @@ const PH = [
   ['prop', 'Proposal', 'What we will do and what it costs, ready to send.'],
   ['ok', 'Client approval', 'The client approves the proposal; contract signed.'],
   ['venue', 'Venue', 'Ask about the date, hold it, book it.'],
-  ['vend', 'Vendors', 'Pick vendors, ask, confirm, collect W-9s.'],
+  ['vend', 'Book vendors', 'Start from the standard list, pick a vendor for each line, put in what it costs, then ask and book.'],
   ['bill', 'Invoice plan', 'Deposit, payments and balance, each on a date.'],
   ['final', 'Final confirmations', 'Headcount, run of show, every vendor confirmed.'],
   ['show', 'Show day', 'Everything for the day itself.'],
@@ -1612,9 +1631,15 @@ function pxOwn(e, k) { const c = (e.pxc || []).find(x => x.id == k) || {};
    <label for="pc-n-${k}">Notes</label><textarea id="pc-n-${k}" rows="3" data-pxcf="${k}|note" placeholder="Anything the team should know">${esc(c.note || '')}</textarea>`; }
 function pxTasks(e, k) { const all = plan(e).list.filter(t => phOf(t) == k), hid = PLAN.filter(p => (e.thide || []).includes(p.id) && (PHT[p.id] || 'vend') == k);
   return `<div class="px-tasks"><div class="px-sh">Tasks<span>${all.filter(t => !t.done).length} open</span></div>
-   ${all.map(t => `<div class="pxt ${t.done ? 'done' : ''} ${t.state}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} ${t.auto ? 'disabled' : ''} aria-label="Done: ${esc(t.t)}"><div class="pxt-t"><b>${esc(t.t)}</b><span>${t.auto ? 'Ticks itself · ' : ''}${t.state == 'late' ? '<em>was due</em> ' : ''}<input type="date" class="pxd" data-tdue="${t.id}" value="${iso(t.due)}" ${t.auto ? 'disabled' : ''} aria-label="Due date"></span></div>${ownSel(`data-town="${t.id}"`, t.owner)}${t.auto ? '<span class="pxt-x"></span>' : `<button class="ibtn pxt-x" data-pxtrm="${t.id}" aria-label="Remove task">✕</button>`}</div>`).join('') || '<p class="sm mut" style="margin:4px 0">No tasks in this step.</p>'}
+   ${all.map(t => `<div class="pxt ${t.done ? 'done' : ''} ${t.state}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} ${t.auto ? 'disabled' : ''} aria-label="Done: ${esc(t.t)}"><div class="pxt-t">${t.id == 'build' ? `<button type="button" class="pxt-go" data-pxbuild="${e.id}">${esc(t.t)} ›</button>` : `<b>${esc(t.t)}</b>`}<span>${t.auto ? 'Ticks itself · ' : ''}${t.state == 'late' ? '<em>was due</em> ' : ''}<input type="date" class="pxd" data-tdue="${t.id}" value="${iso(t.due)}" ${t.auto ? 'disabled' : ''} aria-label="Due date"></span></div>${ownSel(`data-town="${t.id}"`, t.owner)}${t.auto ? '<span class="pxt-x"></span>' : `<button class="ibtn pxt-x" data-pxtrm="${t.id}" aria-label="Remove task">✕</button>`}</div>`).join('') || '<p class="sm mut" style="margin:4px 0">No tasks in this step.</p>'}
    <form class="pxadd" data-pxadd="${k}"><input name="t" placeholder="Add a task to this step" required aria-label="New task"><input name="d" type="date" value="${iso(Math.min(dt(e.date), TODAY + 7 * DAY))}" aria-label="Due date">${ownSel('name="w"', '', 'Auto')}<button class="sm" type="submit">Add</button></form>
    ${hid.length ? `<button class="sm ghost" data-pxunhide="${k}">Show ${hid.length} removed standard task${hid.length > 1 ? 's' : ''}</button>` : ''}</div>`; }
+function pxBuild(e) { const types = Object.keys(D.templates || {}), t = S.pxbt && D.templates[S.pxbt] ? S.pxbt : D.templates[e.type] ? e.type : types[0], rows = D.templates[t] || [], have = new Set(e.items.map(i => String(i.svc).toLowerCase())); let g0 = null;
+  return `<form class="pxb" data-pxbuildf="${e.id}"><div class="pxb-h"><div><b>Standard list</b><span>Tick what this show needs and add it. You can change any line after.</span></div>
+    <select data-pxbt aria-label="Which standard list">${types.map(x => `<option ${x == t ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+   ${rows.length ? `<div class="pxb-l">${rows.map(([sv, q, ct, nt, g], n) => { const on = have.has(String(sv).toLowerCase()), head = g && g !== g0 ? `<div class="pxb-g">${esc(g)}</div>` : ''; g0 = g;
+     return head + `<label class="pxb-r ${on ? 'on' : ''}"><input type="checkbox" name="b" value="${n}" ${on ? 'disabled' : 'checked'}><span><b>${esc(sv)}</b>${q === 'guests' ? ' <em>per guest</em>' : ''}${nt ? `<small>${esc(nt)}</small>` : ''}</span><i>${on ? 'On this show' : ct ? esc(ct) : 'No price yet'}</i></label>`; }).join('')}</div>` : '<p class="mut">This list is empty. Add lines to it under Standard lists.</p>'}
+   <div class="row px-act"><button class="sm pri" type="submit">Add ticked lines to this show</button><button class="sm" type="button" data-pxbedit="${esc(t)}">Edit this list</button>${e.items.filter(i => !i.fee).length ? `<button class="sm ghost" type="button" data-pxbuild="${e.id}">Close</button>` : ''}</div></form>`; }
 const pub = k => !!(S.pub && S.pub[k]);
 const PXP = {
   meet(e) { const m = e.meet || {}, ai = m.ai, busy = S.pxBusy == e.id;
@@ -1651,14 +1676,16 @@ const PXP = {
       : `<p class="mut">This project has no venue line.</p><button class="sm" data-pxvenue="${e.id}">Add a venue</button>`}
      ${vi && !v && near.length ? `<div class="px-sh" style="margin-top:12px">Venues in ${esc(e.area)}</div>${near.map(x => `<div class="pv sm"><div><b>${esc(x.name)}</b><span>${esc([x.cap && x.cap.length < 30 ? x.cap : '', x.pr && x.pr.length < 30 ? x.pr : ''].filter(Boolean).join(' · '))}</span></div><button class="sm" data-vpick="${x.id}">Use</button></div>`).join('')}` : ''}
      ${e.vcmp ? '<button class="sm ghost" data-tab="vopts">Compare venue options ›</button>' : ''}`; },
-  vend(e) { const it = e.items.filter(i => !i.fee && i.svc != 'Venue'), nb = it.filter(i => i.status == 'booked').length, need = it.filter(i => i.vendor && i.status == 'needed').length;
-    return `${it.length ? `<div class="px-prog"><i style="width:${Math.round(nb / it.length * 100)}%"></i></div>` : ''}
+  vend(e) { const it = e.items.filter(i => !i.fee && i.svc != 'Venue'), nb = it.filter(i => i.status == 'booked').length, need = it.filter(i => i.vendor && i.status == 'needed').length,
+     tot = it.reduce((a, i) => a + icost(i), 0), nop = it.filter(i => !icost(i)).length;
+    return `${S.pxbuild == e.id || !e.items.filter(i => !i.fee).length ? pxBuild(e) : `<div class="px-tot"><span>Vendor costs <b>${$(tot)}</b>${nop ? ` · <em>${nop} line${nop > 1 ? 's' : ''} without a price</em>` : ''}</span><button class="sm" data-pxbuild="${e.id}">Standard list</button></div>`}
+     ${it.length ? `<div class="px-prog"><i style="width:${Math.round(nb / it.length * 100)}%"></i></div>` : ''}
      ${need > 1 ? `<div class="askbar" style="margin:0 0 10px"><span>${need} vendors picked but not asked yet</span><button class="sm pri" data-act="askall">Send requests</button></div>` : ''}
      ${it.filter(i => i.status != 'booked').map(i => { const pool = D.vendors.filter(v => v.svc == catOf(i.svc) || v.id == i.vendor).sort((a, b) => (b.area == e.area) - (a.area == e.area)), ph = phoneOf(i), w = C(i.vendor);
       return `<div class="pvr"><div class="pvr-t"><b>${esc(i.svc)}${i.qty > 1 ? ' ×' + i.qty : ''}</b><select data-vend="${i.id}" class="${i.vendor || i.vname ? '' : 'empty'}" aria-label="Vendor for ${esc(i.svc)}"><option value="">${i.vname && !i.vendor ? esc(i.vname) : 'Pick a vendor'}</option>${pool.map(v => `<option value="${v.id}" ${v.id == i.vendor ? 'selected' : ''}>${esc(v.name)}${v.area == e.area ? ' ★' : ''}</option>`).join('')}</select></div>
-       <div class="pvr-s">${stamp(i.status)}${i.status == 'booked' ? `${i.vconf ? '<span class="sm ok">confirmed</span>' : ''}${w && !w.w9 ? '<span class="sm amb">no W-9</span>' : ''}` : ''}</div>
+       <div class="pvr-s"><input type="text" inputmode="decimal" class="pvr-c" data-cost="${i.id}" value="${i.cost ? moneyIn(i.cost) : ''}" placeholder="${i.est ? '~' + moneyIn(i.est) : 'Cost $'}" aria-label="Cost for ${esc(i.svc)}">${stamp(i.status)}${i.status == 'booked' ? `${i.vconf ? '<span class="sm ok">confirmed</span>' : ''}${w && !w.w9 ? '<span class="sm amb">no W-9</span>' : ''}` : ''}</div>
        <div class="pvr-a">${i.vendor && i.status == 'needed' && mailOf(i) ? `<button class="sm" data-ask="${i.id}">Ask</button>` : ''}${ph && i.status != 'booked' ? `<button class="sm" data-wa="${i.id}">WhatsApp</button>` : ''}${(i.vendor || i.vname) && i.status != 'booked' ? `<button class="sm pri" data-book="${i.id}">Book</button>` : ''}${i.status == 'booked' && S.pub ? `<button class="sm" data-vlink="${i.id}" title="Link where the vendor confirms and uploads a W-9">Confirm link</button>` : ''}<button class="ibtn" data-rm="${i.id}" aria-label="Remove ${esc(i.svc)}">✕</button></div></div>`; }).join('') || (it.length ? '<p class="sm" style="color:var(--grn);font-weight:600">Every vendor is booked.</p>' : '<p class="mut">No vendors on the list yet.</p>')}
-     ${nb ? `<details class="pvb"><summary>${nb} booked</summary>${it.filter(i => i.status == 'booked').map(i => { const w = C(i.vendor); return `<div class="pv sm"><div><b>${esc(i.svc)}</b><span>${esc(w ? w.name : i.vname || '')}${i.vconf ? ' · confirmed' : ''}${w && !w.w9 ? ' · no W-9 yet' : ''}</span></div><div class="row" style="gap:6px">${S.pub ? `<button class="sm" data-vlink="${i.id}">Confirm link</button>` : ''}<button class="ibtn" data-rm="${i.id}" aria-label="Remove ${esc(i.svc)}">✕</button></div></div>`; }).join('')}</details>` : ''}
+     ${nb ? `<details class="pvb"><summary>${nb} booked</summary>${it.filter(i => i.status == 'booked').map(i => { const w = C(i.vendor); return `<div class="pv sm"><div><b>${esc(i.svc)}</b><span>${esc(w ? w.name : i.vname || '')}${i.vconf ? ' · confirmed' : ''}${w && !w.w9 ? ' · no W-9 yet' : ''}</span></div><div class="row" style="gap:6px"><input type="text" inputmode="decimal" class="pvr-c" data-cost="${i.id}" value="${i.cost ? moneyIn(i.cost) : ''}" placeholder="${i.est ? '~' + moneyIn(i.est) : 'Cost $'}" aria-label="Cost for ${esc(i.svc)}">${S.pub ? `<button class="sm" data-vlink="${i.id}">Confirm link</button>` : ''}<button class="ibtn" data-rm="${i.id}" aria-label="Remove ${esc(i.svc)}">✕</button></div></div>`; }).join('')}</details>` : ''}
      <div class="row px-act"><select id="pv-svc" aria-label="Add a vendor line">${services().map(s => `<option>${esc(s)}</option>`).join('')}</select><button class="sm" data-pxsvc="${e.id}">Add</button><button class="sm ghost" data-tab="items">Full vendor table ›</button></div>`; },
   bill(e, f) { if (TIX(e)) return `<p>Ticketed show: money comes in through ticket sales. ${$(f.inn)} in so far.</p><button class="sm ghost" data-tab="money">Money ›</button>`;
     const rows = pp(e), tot = propTotal(e), sum = rows.reduce((a, r) => a + ppAmt(e, r), 0);
@@ -1834,6 +1861,26 @@ function propSection(e) { const p = propView(e) || (e.prop || e.items.length ? {
    ${p.lines.map(l => `<div class="cpl"><div><b>${esc(l.t)}</b>${l.desc ? `<span>${esc(l.desc)}</span>` : ''}</div>${p.prices && l.amt ? `<b>${$(l.amt)}</b>` : ''}</div>`).join('')}
    <div class="cpl tot"><div><b>Total</b></div><b>${$(p.total)}</b></div>
    ${p.approved ? `<div class="px-ok"><b>Approved${p.approved.by ? ' by ' + esc(p.approved.by) : ''}</b><span>${fmtS(dt(p.approved.at.slice(0, 10)))}</span></div>` : `<p class="sm mut">${p.preview ? 'Preview: the client sees this once the proposal is sent, with an Approve button.' : 'The client sees an Approve button here.'}</p>`}</section>`; }
+/* Standard list inside the Book vendors step: open it, pick a list, add the ticked lines. */
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxbuild],[data-pxbedit]'); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
+  if (b.dataset.pxbedit !== undefined) { S.tpl = b.dataset.pxbedit; location.hash = '#templates'; return; }
+  const e = E(b.dataset.pxbuild); if (!e) return; S.pxbuild = S.pxbuild == e.id ? '' : e.id; S.pxbt = ''; S.tab = 'steps'; S.pxo = S.pxo || {}; S.pxo[e.id] = 'vend'; render();
+  setTimeout(() => { const f = document.querySelector('.pxb, .px-tot'); if (f) f.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 30); }, true);
+document.addEventListener('change', ev => { if (ev.target.dataset && ev.target.dataset.pxbt !== undefined) { ev.stopImmediatePropagation(); S.pxbt = ev.target.value; render(); } }, true);
+document.addEventListener('submit', ev => { const f = ev.target; if (!f.dataset || !f.dataset.pxbuildf) return; ev.preventDefault(); ev.stopImmediatePropagation(); const e = E(f.dataset.pxbuildf); if (!e) return;
+  const t = f.querySelector('[data-pxbt]').value, rows = D.templates[t] || [], pick = [...f.querySelectorAll('input[name=b]:checked')].map(x => rows[+x.value]).filter(Boolean);
+  if (!pick.length) { toast('Tick at least one line'); return; }
+  pick.forEach(([sv, q, ct]) => { const qty = q === 'guests' ? (+e.guests || 0) : (+q || 1), r = rng(ct || ''), est = r.has ? Math.round(r.mid * (q === 'guests' ? qty : 1)) : (avgCost(sv, e.guests, qty) || 0);
+    e.items.push({id: uid(), svc: sv, qty: q === 'guests' ? qty : (+q || 1), vendor: sv == 'Venue' ? (e.venue || '') : '', cost: 0, est, status: 'needed'}); });
+  if (!(e.steps || []).includes(4)) e.steps = [...(e.steps || []), 4];
+  S.pxbuild = ''; save(); render(); toast(`${pick.length} line${pick.length > 1 ? 's' : ''} added. Now pick a vendor and put in the cost for each.`); }, true);
+/* Standard lists screen: edit a line's average cost or note in place; start a new list. */
+document.addEventListener('change', ev => { const d = ev.target.dataset || {}, k = d.tcost || d.tnote; if (!k) return; ev.stopImmediatePropagation();
+  const i = k.lastIndexOf('|'), t = k.slice(0, i), n = +k.slice(i + 1), r = (D.templates[t] || [])[n]; if (!r) return; while (r.length < 5) r.push('');
+  r[d.tcost ? 2 : 3] = ev.target.value.trim(); save(); render(); }, true);
+document.addEventListener('submit', ev => { if (ev.target.id != 'tnewform') return; ev.preventDefault(); ev.stopImmediatePropagation();
+  const n = document.getElementById('tnew-name').value.trim(); if (!n) return; if (D.templates[n]) { toast('There is already a list called ' + n); return; }
+  D.templates[n] = [['Venue', 1, '', '', '']]; S.tpl = n; save(); render(); toast('New list started. Add its lines below.'); }, true);
 /*@feat-end*/
 const VIEWS={
 events(){const W=e=>e.stage=='Wrapped',list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>W(a)-W(b)||(W(a)?b.date.localeCompare(a.date):a.date.localeCompare(b.date)));
@@ -1961,11 +2008,12 @@ contacts(){const cats=CATS.concat(services().filter(x=>!CATS.includes(x))),c=S.v
  <div style="align-self:end"><button class="pri" type="submit">Add contact</button></div></form></div></div>`},
 
 templates(){const t=S.tpl,rows=D.templates[t]||[],lo=rows.reduce((a,r)=>a+rng(r[2]).lo,0),hi=rows.reduce((a,r)=>a+rng(r[2]).hi,0),priced=rows.filter(r=>rng(r[2]).has).length;let g0=null;
- return`<div class="top"><div><h1>Standard lists</h1><p>What every event type needs, with average costs. A new event starts from its list.</p></div></div>
+ return`<div class="top"><div><h1>Standard lists</h1><p>What every kind of show needs, with average costs. In a show's Steps, "Build out the event from the standard list" opens this list so you can add it in one go.</p></div>
+ <form id="tnewform" class="row" style="gap:8px"><input id="tnew-name" placeholder="New list, e.g. Resort show" required aria-label="Name of a new standard list" style="width:200px"><button type="submit">New list</button></form></div>
  <div class="split"><nav class="cats" aria-label="Event types">${Object.keys(D.templates).map(x=>`<button class="${x==t?'on':''}" data-tpl="${esc(x)}">${esc(x)}<span>${D.templates[x].length}</span></button>`).join('')}</nav>
  <div><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 class="cat-t" style="margin:0">${esc(t)}</h2><span class="mut">${priced} of ${rows.length} priced · ${$(lo)}${hi!=lo?' – '+$(hi):''}</span></div>
  <div class="scroll"><table><thead><tr><th>Item</th><th class="n">Average cost</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(([sv,q,ct,nt,g],i)=>{const head=g&&g!==g0?`<tr class="grp"><td colspan="4">${esc(g)}</td></tr>`:'';g0=g;
-  return head+`<tr><td><b>${esc(sv)}</b>${q==='guests'?' <span class="sm mut">per guest</span>':''}</td><td class="n">${ct?esc(ct):'<span class="unk">No price</span>'}</td><td class="sm mut">${esc(nt||'')}</td><td style="width:56px;text-align:right"><button class="sm ghost" data-trm="${esc(t)}|${i}" aria-label="Remove ${esc(sv)}">✕</button></td></tr>`}).join('')}</tbody></table></div>
+  return head+`<tr><td><b>${esc(sv)}</b>${q==='guests'?' <span class="sm mut">per guest</span>':''}</td><td class="n"><input class="tl-in" data-tcost="${esc(t)}|${i}" value="${esc(ct||'')}" placeholder="No price" aria-label="Average cost for ${esc(sv)}" style="width:120px;text-align:right"></td><td><input class="tl-in" data-tnote="${esc(t)}|${i}" value="${esc(nt||'')}" placeholder="Note" aria-label="Note for ${esc(sv)}"></td><td style="width:56px;text-align:right"><button class="sm ghost" data-trm="${esc(t)}|${i}" aria-label="Remove ${esc(sv)}">✕</button></td></tr>`}).join('')}</tbody></table></div>
  <form id="tform" class="form" style="margin-top:16px"><div><label for="t-name">Add an item</label><input id="t-name" placeholder="e.g. Livestream" required></div><div><label for="t-cost">Average cost</label><input id="t-cost" placeholder="e.g. 1.5k - 3k"></div><div style="align-self:end"><button class="pri" type="submit">Add to ${esc(t)}</button></div></form></div></div>`}
 };
 
