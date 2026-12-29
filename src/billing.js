@@ -109,10 +109,10 @@ function followups(){const c=cfg(),out=[];
  const add=(k,e,o,start,to,who,label)=>{const r=o.rem||{n:0,last:''},R=c.rem[k],every=Math.max(1,+(r.every||R.every)||7),max=Math.max(1,+(r.max||R.max)||1),next=r.last?dt(r.last)+every*DAY:start;
   const why=!R.on?'Turned off in Settings':e.rpause?'Paused for this project':r.off?'Stopped':r.n>=max?'All '+max+' sent':'';
   out.push({k,e,o,r,every,max,next,to,who,label,why,due:!why&&next<=TODAY})};
- D.events.forEach(e=>{
+ D.events.forEach(e=>{if(e.stage=='Wrapped')return;
   (e.invoices||[]).forEach(inv=>{if(invState(e,inv)=='overdue')add('inv',e,inv,dt(inv.due)+DAY,e.email,e.client,'Invoice '+inv.no+' · '+$2(invTot(inv)-paidOn(e,inv))+' past due')});
   e.items.forEach(i=>{if(i.status=='requested'&&i.asked&&who(i))add('vend',e,i,dt(i.asked)+Math.max(1,+((i.rem||{}).every||c.rem.vend.every))*DAY,mailOf(i),who(i).name,i.svc+' · no answer yet')})});
- const seen=new Set();D.events.forEach(e=>e.items.forEach(i=>{if(i.status!='booked'||i.svc=='Venue')return;const v=C(i.vendor);if(!v||v.w9||seen.has(v.id))return;seen.add(v.id);add('w9',e,v,dt(i.bookedAt||iso(TODAY)),emails(v.email)[0]||'',v.name,'W-9 missing')}));
+ const seen=new Set();D.events.forEach(e=>e.items.forEach(i=>{if(e.stage=='Wrapped'||i.status!='booked'||i.svc=='Venue')return;const v=C(i.vendor);if(!v||v.w9||seen.has(v.id))return;seen.add(v.id);add('w9',e,v,dt(i.bookedAt||iso(TODAY)),emails(v.email)[0]||'',v.name,'W-9 missing')}));
  return out.sort((a,b)=>a.next-b.next)}
 function fuObj(key){const[k,eid,oid]=key.split('|'),e=E(eid);if(!e)return{};return{k,e,o:k=='inv'?(e.invoices||[]).find(x=>x.id==oid):k=='vend'?e.items.find(x=>x.id==oid):C(oid)}}
 function sendFollowup(key){const{k,e,o}=fuObj(key);if(!o)return;const c=cfg(),t=c.tpl[REMN[k][2]];let v=evars(e),to='';

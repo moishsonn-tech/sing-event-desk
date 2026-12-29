@@ -13,9 +13,16 @@ const PH = [
   ['final', 'Final confirmations', 'Headcount, run of show, every vendor confirmed.'],
   ['show', 'Show day', 'Everything for the day itself.'],
   ['wrap', 'Wrap-up', 'Pay vendors, thank-yous, close the project.']];
+const PHS = PH;
 const PHT = {contract: 'ok', venue: 'venue', build: 'vend', ask: 'vend', prod: 'vend', food: 'vend', photo: 'vend', promo: 'vend', w9: 'vend', half: 'bill', bal: 'bill',
   walk: 'final', vidc: 'final', ros: 'final', sec: 'final', sched: 'final', vid: 'final', count: 'final', conf: 'final', payv: 'wrap', wrap: 'wrap'};
 const phOf = x => x.ph || PHT[x.id] || ({money: 'bill', venue: 'venue', talent: 'final', mkt: 'vend', prod: 'vend'})[catOfTask(x.id, x.t)] || 'vend';
+/* a project's steps: the standard ones it kept (e.pxhide removes), plus its own (e.pxc: {id, t, d, note, after}) */
+function phL(e) { const h = e.pxhide || [], out = PH.filter(([k]) => !h.includes(k)).map(x => [...x, 0]);
+  (e.pxc || []).forEach(c => { let a = c.after, i = out.findIndex(([k]) => k == a);
+    for (let j = PH.findIndex(([k]) => k == a) - 1; i < 0 && j >= 0; j--) i = out.findIndex(([k]) => k == PH[j][0]);
+    if (!a) i = -1; else if (i < 0) i = out.length - 1; i++; while (i < out.length && out[i][3]) i++; out.splice(i, 0, [c.id, c.t || 'New step', c.d || '', 1]); });
+  return out; }
 const stIx = e => Math.max(0, STAGES.indexOf(e.stage));
 const propTotal = e => Math.round(fin(e).price);
 const ppDue = (e, r) => r.due ? dt(r.due) : e.prop && e.prop.approved ? dt(e.prop.approved.at.slice(0, 10)) : TODAY;
@@ -45,18 +52,28 @@ function phState(e) { const f = fin(e), L = plan(e).list, it = e.items.filter(i 
     final: [open('final').length == 0 && L.some(t => phOf(t) == 'final'), open('final').length ? open('final').length + ' to do' : 'Nothing yet'],
     show: [days < 0, days > 1 ? days + ' days to go' : days == 1 ? 'Tomorrow' : days == 0 ? 'Today' : 'Done'],
     wrap: [e.stage == 'Wrapped', f.owe > 0 ? $(f.owe) + ' still owed to vendors' : 'Pay vendors, thank-yous, close']};
-  let now = ''; const out = {};
-  PH.forEach(([k]) => { const [d, sum] = base[k], st = x[k] || (d ? 'done' : ''); out[k] = {st: st || (!now ? (now = k, 'now') : 'todo'), sum, late: late(k), open: open(k).length}; });
+  let now = ''; const out = {}, W = e.stage == 'Wrapped';
+  phL(e).forEach(([k, , , c]) => { if (c) { const n = open(k).length, all = L.filter(t => phOf(t) == k).length, cc = (e.pxc || []).find(y => y.id == k) || {}; base[k] = [all > 0 && n == 0, n ? n + ' to do' : all ? 'All done' : cc.note ? 'Notes added' : 'Add tasks or notes']; }
+    const [d, sum] = base[k], st = x[k] || (d || W ? 'done' : ''); out[k] = {st: st || (!now ? (now = k, 'now') : 'todo'), sum, late: late(k), open: open(k).length}; });
   return out; }
 /* ---------- the Steps tab ---------- */
-function procTab(e, f) { const s = phState(e), done = PH.filter(([k]) => ['done', 'skip'].includes(s[k].st)).length, nowK = (PH.find(([k]) => s[k].st == 'now') || [])[0];
-  S.pxo = S.pxo || {}; const op = S.pxo[e.id] !== undefined ? S.pxo[e.id] : nowK;
-  return `<div class="px-top"><div><b>${done == PH.length ? 'Every step is done' : 'Step ' + (PH.findIndex(([k]) => k == nowK) + 1) + ' of ' + PH.length + ' · ' + esc((PH.find(([k]) => k == nowK) || [, ''])[1])}</b><span>${done} done${PH.some(([k]) => s[k].late) ? ` · <em>${PH.reduce((a, [k]) => a + s[k].late, 0)} overdue</em>` : ''}</span></div>
+function procTab(e, f) { const s = phState(e), PH = phL(e), done = PH.filter(([k]) => ['done', 'skip'].includes(s[k].st)).length, nowK = (PH.find(([k]) => s[k].st == 'now') || [])[0];
+  S.pxo = S.pxo || {}; const op = S.pxo[e.id] !== undefined ? S.pxo[e.id] : nowK, days = Math.round((dt(e.date) - TODAY) / DAY), gone = PHS.filter(([k]) => (e.pxhide || []).includes(k));
+  const ban = e.stage == 'Wrapped' ? `<div class="px-over"><b>The show is over</b><span>Nothing left to do. The project stays here for the record; it has no open tasks and sends no reminders.</span><button class="sm ghost" data-pxreopen="${e.id}">Reopen</button></div>`
+    : days < 0 ? `<div class="px-over due"><b>This show was ${fmtS(dt(e.date))}</b><span>If nothing is left to do, close it. Its tasks and reminders stop and it moves to the bottom of Projects.</span><button class="sm pri" data-pxwrap="${e.id}">The show is over</button></div>` : '';
+  const addAfter = (PH.find(([k]) => k == (op || nowK)) || PH[PH.length - 2] || PH[0] || [''])[0];
+  return `${ban}<div class="px-top"><div><b>${done == PH.length ? 'Every step is done' : 'Step ' + (PH.findIndex(([k]) => k == nowK) + 1) + ' of ' + PH.length + ' · ' + esc((PH.find(([k]) => k == nowK) || [, ''])[1])}</b><span>${done} done${PH.some(([k]) => s[k].late) ? ` · <em>${PH.reduce((a, [k]) => a + s[k].late, 0)} overdue</em>` : ''}</span></div>
    <div class="px-bar">${PH.map(([k, l]) => `<i class="${s[k].st}" title="${esc(l)}"></i>`).join('')}</div></div>
    ${PH.map(([k, l, d], n) => { const st = s[k], o = op == k;
     return `<section class="px ${st.st}${o ? ' open' : ''}" id="px-${k}"><button class="px-h" data-pxo="${k}" aria-expanded="${o}"><span class="px-n">${st.st == 'done' ? '✓' : st.st == 'skip' ? '–' : n + 1}</span>
      <span class="px-t"><b>${l}</b><span>${st.st == 'skip' ? 'Not needed for this project' : esc(st.sum)}${st.late ? ` · <em>${st.late} overdue</em>` : ''}</span></span>${st.open && !o ? `<span class="px-cnt">${st.open}</span>` : ''}<span class="px-chev" aria-hidden="true">›</span></button>
-     ${o ? `<div class="px-b"><p class="px-d">${d}</p>${PXP[k](e, f)}${pxTasks(e, k)}<div class="px-ft">${st.st == 'done' || st.st == 'skip' ? `<button class="sm ghost" data-pxst="${k}|">${(e.phx || {})[k] ? 'Reopen this step' : 'Done'}</button>` : `<button class="sm" data-pxst="${k}|done">Mark this step done</button><button class="sm ghost" data-pxst="${k}|skip">Not needed</button>`}${n < PH.length - 1 ? `<button class="sm ghost" data-pxo="${PH[n + 1][0]}">Next step ›</button>` : ''}</div></div>` : ''}</section>`; }).join('')}`; }
+     ${o ? `<div class="px-b">${d ? `<p class="px-d">${esc(d)}</p>` : ''}${PXP[k] ? PXP[k](e, f) : pxOwn(e, k)}${pxTasks(e, k)}<div class="px-ft">${st.st == 'done' || st.st == 'skip' ? `<button class="sm ghost" data-pxst="${k}|">${(e.phx || {})[k] ? 'Reopen this step' : 'Done'}</button>` : `<button class="sm" data-pxst="${k}|done">Mark this step done</button><button class="sm ghost" data-pxst="${k}|skip">Not needed</button>`}${n < PH.length - 1 ? `<button class="sm ghost" data-pxo="${PH[n + 1][0]}">Next step ›</button>` : ''}<button class="sm ghost px-srm" data-pxsrm="${k}">Remove this step</button></div></div>` : ''}</section>`; }).join('')}
+   <div class="px-steps"><form class="pxadd" data-pxsadd="1"><input name="t" placeholder="Add a step, e.g. Rehearsal or Site visit" required aria-label="New step name"><select name="a" aria-label="Where the step goes">${PH.map(([k, l]) => `<option value="${k}" ${k == addAfter ? 'selected' : ''}>after ${esc(l)}</option>`).join('')}<option value="">at the start</option></select><button class="sm" type="submit">Add step</button></form>
+   ${gone.length ? `<div class="px-gone">Removed steps:${gone.map(([k, l]) => `<button class="sm ghost" data-pxsback="${k}">${esc(l)} · put back</button>`).join('')}</div>` : ''}</div>`; }
+/* a step the team added: rename it, describe it, keep notes; its tasks sit under it like any step */
+function pxOwn(e, k) { const c = (e.pxc || []).find(x => x.id == k) || {};
+  return `<div class="px-g2"><div><label for="pc-t-${k}">Step name</label><input id="pc-t-${k}" data-pxcf="${k}|t" value="${esc(c.t || '')}"></div><div><label for="pc-d-${k}">What happens in this step</label><input id="pc-d-${k}" data-pxcf="${k}|d" value="${esc(c.d || '')}" placeholder="Optional"></div></div>
+   <label for="pc-n-${k}">Notes</label><textarea id="pc-n-${k}" rows="3" data-pxcf="${k}|note" placeholder="Anything the team should know">${esc(c.note || '')}</textarea>`; }
 function pxTasks(e, k) { const all = plan(e).list.filter(t => phOf(t) == k), hid = PLAN.filter(p => (e.thide || []).includes(p.id) && (PHT[p.id] || 'vend') == k);
   return `<div class="px-tasks"><div class="px-sh">Tasks<span>${all.filter(t => !t.done).length} open</span></div>
    ${all.map(t => `<div class="pxt ${t.done ? 'done' : ''} ${t.state}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} ${t.auto ? 'disabled' : ''} aria-label="Done: ${esc(t.t)}"><div class="pxt-t"><b>${esc(t.t)}</b><span>${t.auto ? 'Ticks itself · ' : ''}${t.state == 'late' ? '<em>was due</em> ' : ''}<input type="date" class="pxd" data-tdue="${t.id}" value="${iso(t.due)}" ${t.auto ? 'disabled' : ''} aria-label="Due date"></span></div>${ownSel(`data-town="${t.id}"`, t.owner)}${t.auto ? '<span class="pxt-x"></span>' : `<button class="ibtn pxt-x" data-pxtrm="${t.id}" aria-label="Remove task">✕</button>`}</div>`).join('') || '<p class="sm mut" style="margin:4px 0">No tasks in this step.</p>'}
@@ -215,13 +232,13 @@ function approve(e, by, via) { const p = e.prop = e.prop || {}; p.approved = {at
   if (stIx(e) == 0) e.stage = 'Contracted'; if (!(+e.contract > 0)) e.contract = propTotal(e); if (!e.payplan) ppSave(e);
   e.notes.push({id: uid(), t: 'Proposal approved' + (by ? ' by ' + by : '') + ' · total ' + $(+e.contract), by: (ME && ME.name) || 'Team'}); (S.pxo = S.pxo || {})[e.id] = 'venue'; }
 /* ---------- events ---------- */
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxo],[data-pxst],[data-pxtrm],[data-pxunhide],[data-pxpick],[data-pxai],[data-pxpdfrm],[data-aiuse],[data-aino],[data-pxline],[data-pxsend],[data-pxunok],[data-pxnudge],[data-pxvenue],[data-pxsvc],[data-ppinv],[data-pprm],[data-ppadd],[data-pxpay],[data-pxfinal],[data-pxwrap],[data-act="askall"]'); if (!b) return;
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxo],[data-pxst],[data-pxtrm],[data-pxunhide],[data-pxpick],[data-pxai],[data-pxpdfrm],[data-aiuse],[data-aino],[data-pxline],[data-pxsend],[data-pxunok],[data-pxnudge],[data-pxvenue],[data-pxsvc],[data-ppinv],[data-pprm],[data-ppadd],[data-pxpay],[data-pxfinal],[data-pxwrap],[data-pxreopen],[data-pxsrm],[data-pxsback],[data-act="askall"]'); if (!b) return;
   const e = cur(); if (!e) return; const d = b.dataset; ev.preventDefault(); ev.stopPropagation();
-  if (d.pxo !== undefined) { S.pxo = S.pxo || {}; const was = S.pxo[e.id] !== undefined ? S.pxo[e.id] : (PH.find(([k]) => phState(e)[k].st == 'now') || [])[0]; S.pxo[e.id] = was == d.pxo && b.classList.contains('px-h') ? '' : d.pxo; render();
+  if (d.pxo !== undefined) { S.pxo = S.pxo || {}; const was = S.pxo[e.id] !== undefined ? S.pxo[e.id] : (phL(e).find(([k]) => phState(e)[k].st == 'now') || [])[0]; S.pxo[e.id] = was == d.pxo && b.classList.contains('px-h') ? '' : d.pxo; render();
     const el = document.getElementById('px-' + d.pxo); if (el && !b.classList.contains('px-h')) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   if (d.pxst !== undefined) { const [k, v] = d.pxst.split('|'); e.phx = e.phx || {}; if (v) e.phx[k] = v; else delete e.phx[k];
     if (v == 'done' && k == 'meet') (e.meet = e.meet || {}).done = true; if (!v && k == 'meet' && e.meet) e.meet.done = false;
-    if (v) { const i = PH.findIndex(([x]) => x == k); (S.pxo = S.pxo || {})[e.id] = (PH[i + 1] || [])[0] || ''; } save(); render(); return; }
+    if (v) { const L = phL(e), i = L.findIndex(([x]) => x == k); (S.pxo = S.pxo || {})[e.id] = (L[i + 1] || [])[0] || ''; } save(); render(); return; }
   if (d.pxtrm) { if (S.pxAsk != d.pxtrm) { S.pxAsk = d.pxtrm; setTimeout(() => S.pxAsk = '', 4000); return toast('Press ✕ again to remove this task'); }
     if (PLAN.some(p => p.id == d.pxtrm)) e.thide = [...new Set([...(e.thide || []), d.pxtrm])]; else e.custom = (e.custom || []).filter(c => c.id != d.pxtrm);
     S.pxAsk = ''; save(); render(); toast('Task removed'); return; }
@@ -244,10 +261,18 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-px
     const inv = newInvoice(e, 'custom', {desc: `${r.label} for ${e.name}, ${longD(e.date)}`, amt: ppAmt(e, r), due}); if (!inv) return; inv.kind = /deposit/i.test(r.label) ? 'deposit' : 'custom'; r.inv = inv.id; save(); render(); toast(inv.no + ' created. Press Send to email it.'); return; }
   if (d.pxpay) { S.payInv = d.pxpay; S.tab = 'billing'; render(); return; }
   if (d.pxfinal) { const v = evars(e), t = cfg().tpl.final, f = fin(e); compose(e.email || '', fill(t.su, v), fill(t.body, {...v, guests: e.guests || 'to be confirmed', balance: $(f.due)})); logMail(e, 'final', e.email || '', fill(t.su, v)); save(); return; }
-  if (d.pxwrap) { e.stage = 'Wrapped'; (e.phx = e.phx || {}).wrap = 'done'; save(); render(); toast('Project closed'); return; }
+  if (d.pxwrap) { if (e.stage != 'Wrapped') e.preStage = e.stage; e.stage = 'Wrapped'; (e.phx = e.phx || {}).wrap = 'done'; save(); render(); toast('Show marked as over. Nothing left to do on it.'); return; }
+  if (d.pxreopen) { e.stage = e.preStage && e.preStage != 'Wrapped' ? e.preStage : 'Show week'; delete e.preStage; if (e.phx) delete e.phx.wrap; save(); render(); toast('Project reopened'); return; }
+  if (d.pxsrm) { const k = d.pxsrm, c = (e.pxc || []).find(x => x.id == k), l = (phL(e).find(([x]) => x == k) || [, 'this step'])[1];
+    if (S.pxAsk != 's' + k) { S.pxAsk = 's' + k; setTimeout(() => S.pxAsk = '', 4000); return toast(`Press Remove again to take "${l}" off this project${c ? '' : ' (you can put it back)'}`); }
+    if (c) { e.pxc = e.pxc.filter(x => x.id != k); e.custom = (e.custom || []).filter(t => t.ph != k); (e.pxc || []).forEach(x => { if (x.after == k) x.after = c.after; }); }
+    else e.pxhide = [...new Set([...(e.pxhide || []), k])];
+    if (e.phx) delete e.phx[k]; S.pxAsk = ''; if (S.pxo) delete S.pxo[e.id]; save(); render(); toast('Step removed'); return; }
+  if (d.pxsback) { e.pxhide = (e.pxhide || []).filter(k => k != d.pxsback); (S.pxo = S.pxo || {})[e.id] = d.pxsback; save(); render(); toast('Step put back'); return; }
   if (d.act == 'askall') { askList(e); return; } }, true);
-document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; if (!(d.pxf || d.pxb || d.pxi || d.ppf || d.tdue || d.aip || t.id == 'pm-file')) return; const e = cur(); if (!e) return; ev.stopPropagation();
+document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; if (!(d.pxf || d.pxb || d.pxi || d.ppf || d.tdue || d.aip || d.pxcf || t.id == 'pm-file')) return; const e = cur(); if (!e) return; ev.stopPropagation();
   if (t.id == 'pm-file') { const f = t.files && t.files[0]; t.value = ''; if (f) meetFile(e, f); return; }
+  if (d.pxcf) { const [k, f] = d.pxcf.split('|'), c = (e.pxc || []).find(x => x.id == k); if (!c) return; c[f] = f == 't' ? t.value.trim() || c.t : t.value.trim(); save(); render(); return; }
   if (d.aip) { (S.aiPick = S.aiPick || {})[d.aip] = t.checked; return; }
   if (d.pxf) { const [a, b] = d.pxf.split('.'); if (a == 'contract') { e.contract = numIn(t.value) || 0; } else { (e[a] = e[a] || {})[b] = t.value; } save(); render(); return; }
   if (d.pxb) { const [a, b] = d.pxb.split('.'); (e[a] = e[a] || {})[b] = t.checked; save(); render(); return; }
@@ -255,7 +280,8 @@ document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; 
   if (d.ppf) { const [k, id] = d.ppf.split('|'), r = ppSave(e).find(x => x.id == id); if (!r) return;
     if (k == 'amt') { const v = t.value.trim(); if (/%\s*$/.test(v)) { r.pct = parseFloat(v) || 0; r.amt = ''; } else { r.amt = numIn(v) || 0; r.pct = 0; } } else r[k] = t.value; save(); render(); return; }
   if (d.tdue) { const x = plan(e).list.find(y => y.id == d.tdue); if (!x || !t.value) return; const c = (e.custom || []).find(y => y.id == x.id); if (c) c.date = t.value; else (e.tdue = e.tdue || {})[x.id] = t.value; save(); render(); } }, true);
-document.addEventListener('submit', ev => { const f = ev.target, e = cur(); if (!f.dataset || !(f.dataset.pxadd || f.dataset.pxokf) || !e) return; ev.preventDefault(); ev.stopPropagation();
+document.addEventListener('submit', ev => { const f = ev.target, e = cur(); if (!f.dataset || !(f.dataset.pxadd || f.dataset.pxokf || f.dataset.pxsadd) || !e) return; ev.preventDefault(); ev.stopPropagation();
+  if (f.dataset.pxsadd) { const t = f.t.value.trim(); if (!t) return; const id = 's' + uid(); (e.pxc = e.pxc || []).push({id, t, after: f.a.value}); (S.pxo = S.pxo || {})[e.id] = id; save(); render(); toast('Step added. Add its tasks below.'); return; }
   if (f.dataset.pxokf) { approve(e, f.by.value.trim(), 'team'); save(); render(); toast('Approved. The invoice plan is ready in step 6.'); return; }
   const k = f.dataset.pxadd, t = f.t.value.trim(); if (!t) return; const id = 'c' + uid();
   (e.custom = e.custom || []).push({id, t, date: f.d.value || iso(TODAY + 7 * DAY), ph: k}); if (f.w.value) (e.towners = e.towners || {})[id] = f.w.value; save(); render(); toast('Task added'); }, true);

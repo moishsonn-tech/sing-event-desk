@@ -594,6 +594,16 @@ body.dropping::after{content:'Drop to add to this project\2019s files';position:
  .pbr{grid-template-columns:1fr 100px}.pbr-d{grid-column:1}.pbr-x{grid-column:1/-1;justify-content:flex-start}
  .px-bar{flex-basis:100%}
 }
+
+/* past shows and editable steps */
+.pc.past{opacity:.62}.pc.past:hover{opacity:1}
+.px-over{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(6,20,43,.035);margin:0 0 14px}
+.px-over b{font-size:15px}.px-over span{flex:1 1 260px;font-size:13px;color:var(--mut)}.px-over.due{border-color:rgba(201,162,39,.55);background:rgba(201,162,39,.08)}
+.px-steps{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.px-steps .pxadd{grid-template-columns:minmax(0,1fr) auto auto}
+.px-gone{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}
+.px-gone button{font-size:13px}.px-ft .px-srm{margin-left:auto;color:var(--red)}
+@media(max-width:640px){.px-steps .pxadd{grid-template-columns:1fr}.px-ft .px-srm{margin-left:0}.px-over{flex-direction:column;align-items:stretch}.px-over span{flex:none}}
+.px-over>*{min-width:0}
 </style>
 
 <div class="app">
@@ -944,7 +954,7 @@ const okUrl=u=>/^https?:\/\/[^\s]+$/i.test(u||'');
 const host=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return /dropbox/.test(h)?'Dropbox':/drive\.google|docs\.google/.test(h)?'Google Drive':/wetransfer|we\.tl/.test(h)?'WeTransfer':/youtu/.test(h)?'YouTube':/vimeo/.test(h)?'Vimeo':h}catch(e){return''}};
 const numIn=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?0:n},moneyIn=x=>x||x===0&&x!==''?'$'+Number(x).toLocaleString('en-US',{maximumFractionDigits:2}):'';
 const ownSel=(attrs,val,label='Unassigned')=>`<select class="own" ${attrs} aria-label="Who is handling this"><option value="">${label}</option>${(D.team||[]).map(m=>`<option value="${m.id}" ${m.id==val?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
-function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(itemOwner(e,i)==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
+function workOf(mid){const items=[],tasks=[];D.events.forEach(e=>{e.items.forEach(i=>{if(e.stage!='Wrapped'&&itemOwner(e,i)==mid&&i.status!='booked')items.push({e,i})});plan(e).list.forEach(x=>{if(x.owner==mid&&!x.done)tasks.push({e,x})})});
  (D.tasks||[]).forEach(g=>{if(g.owner==mid&&!g.done)tasks.push({g,x:{t:g.t,due:dt(g.date),state:dt(g.date)<TODAY?'late':'later'}})});tasks.sort((a,b)=>a.x.due-b.x.due);return{items,tasks}}
 const NAV=[['today','My Day'],['events','Projects'],['calendar','Calendar'],['money','Money'],['inbox','Inbox'],['venues','Directory']];
 function nav(r){let unread=D.inbox.filter(m=>!m.done&&m.kind!='chat').length;try{unread+=followups().filter(x=>x.due).length}catch(x){}const on=k=>r.startsWith(k)||(k=='events'&&(r.startsWith('ev-')||r.startsWith('client-')||r.startsWith('show-')))||(k=='venues'&&r.startsWith('contacts'));
@@ -1000,11 +1010,11 @@ function roleOwner(e,cat){const c=cfg();if(c.autoAssign===false)return'';const t
 const itemOwner=(e,i)=>i.owner||roleOwner(e,i.svc=='Venue'?'venue':'prod');
 function plan(e){const ev=dt(e.date);let cr=dt(e.created||(SEED.events.find(x=>x.id==e.id)||{}).created||iso(TODAY));if(cr>ev)cr=ev;
  const span=Math.round((ev-cr)/DAY),td=e.tdone||[];
- const list=PLAN.filter(p=>(!p.types||p.types.includes(e.type))&&!(e.thide||[]).includes(p.id)).map(p=>{const done=p.step!=null?e.steps.includes(p.step):p.auto?p.auto(e):td.includes(p.id);if(done===null)return null;
+ let list=PLAN.filter(p=>(!p.types||p.types.includes(e.type))&&!(e.thide||[]).includes(p.id)).map(p=>{const done=p.step!=null?e.steps.includes(p.step):p.auto?p.auto(e):td.includes(p.id);if(done===null)return null;
   const lead=p.L<0?p.L:p.L<=14?Math.min(p.L,span):Math.min(span,14+(p.L-14)*Math.min(1,Math.max(0,span-14)/(MAXL-14)));
   const own=(e.towners||{})[p.id],od=(e.tdue||{})[p.id];return{...p,done:!!done,due:od?dt(od):norm(ev-Math.round(lead)*DAY),owner:own||roleOwner(e,catOfTask(p.id,p.t)),autoOwn:!own}}).filter(Boolean)
   .concat((e.custom||[]).map(c=>({id:c.id,t:c.t,ph:c.ph||'',due:dt(c.date),done:td.includes(c.id),custom:true,owner:(e.towners||{})[c.id]||roleOwner(e,catOfTask(c.id,c.t)),autoOwn:!(e.towners||{})[c.id]})));
- if(typeof planExtra=='function')list.push(...planExtra(e));list.forEach(x=>x.state=x.done?'done':x.due<TODAY?'late':x.due<TODAY+7*DAY?'soon':'later');
+ if(typeof planExtra=='function')list.push(...planExtra(e));if(typeof phOf=='function'&&(e.pxhide||[]).length)list=list.filter(x=>!e.pxhide.includes(phOf(x)));if(e.stage=='Wrapped')list.forEach(x=>{if(!x.done){x.done=true;x.closed=true}});list.forEach(x=>x.state=x.done?'done':x.due<TODAY?'late':x.due<TODAY+7*DAY?'soon':'later');
  return{list:list.sort((a,b)=>a.due-b.due),cr,ev}}
 function nextLine(e){const p=plan(e).list.filter(x=>!x.done);if(!p.length)return'';const late=p.filter(x=>x.state=='late').length,n=p[0];
  return`<div class="sm" style="margin-top:4px">${late?`<span style="color:var(--red);font-weight:600">${late} overdue</span> · `:''}Next: ${esc(n.t)} · ${n.state=='late'?'was due':'due'} ${fmtS(n.due)}</div>`}
@@ -1128,10 +1138,10 @@ function followups(){const c=cfg(),out=[];
  const add=(k,e,o,start,to,who,label)=>{const r=o.rem||{n:0,last:''},R=c.rem[k],every=Math.max(1,+(r.every||R.every)||7),max=Math.max(1,+(r.max||R.max)||1),next=r.last?dt(r.last)+every*DAY:start;
   const why=!R.on?'Turned off in Settings':e.rpause?'Paused for this project':r.off?'Stopped':r.n>=max?'All '+max+' sent':'';
   out.push({k,e,o,r,every,max,next,to,who,label,why,due:!why&&next<=TODAY})};
- D.events.forEach(e=>{
+ D.events.forEach(e=>{if(e.stage=='Wrapped')return;
   (e.invoices||[]).forEach(inv=>{if(invState(e,inv)=='overdue')add('inv',e,inv,dt(inv.due)+DAY,e.email,e.client,'Invoice '+inv.no+' · '+$2(invTot(inv)-paidOn(e,inv))+' past due')});
   e.items.forEach(i=>{if(i.status=='requested'&&i.asked&&who(i))add('vend',e,i,dt(i.asked)+Math.max(1,+((i.rem||{}).every||c.rem.vend.every))*DAY,mailOf(i),who(i).name,i.svc+' · no answer yet')})});
- const seen=new Set();D.events.forEach(e=>e.items.forEach(i=>{if(i.status!='booked'||i.svc=='Venue')return;const v=C(i.vendor);if(!v||v.w9||seen.has(v.id))return;seen.add(v.id);add('w9',e,v,dt(i.bookedAt||iso(TODAY)),emails(v.email)[0]||'',v.name,'W-9 missing')}));
+ const seen=new Set();D.events.forEach(e=>e.items.forEach(i=>{if(e.stage=='Wrapped'||i.status!='booked'||i.svc=='Venue')return;const v=C(i.vendor);if(!v||v.w9||seen.has(v.id))return;seen.add(v.id);add('w9',e,v,dt(i.bookedAt||iso(TODAY)),emails(v.email)[0]||'',v.name,'W-9 missing')}));
  return out.sort((a,b)=>a.next-b.next)}
 function fuObj(key){const[k,eid,oid]=key.split('|'),e=E(eid);if(!e)return{};return{k,e,o:k=='inv'?(e.invoices||[]).find(x=>x.id==oid):k=='vend'?e.items.find(x=>x.id==oid):C(oid)}}
 function sendFollowup(key){const{k,e,o}=fuObj(key);if(!o)return;const c=cfg(),t=c.tpl[REMN[k][2]];let v=evars(e),to='';
@@ -1531,9 +1541,16 @@ const PH = [
   ['final', 'Final confirmations', 'Headcount, run of show, every vendor confirmed.'],
   ['show', 'Show day', 'Everything for the day itself.'],
   ['wrap', 'Wrap-up', 'Pay vendors, thank-yous, close the project.']];
+const PHS = PH;
 const PHT = {contract: 'ok', venue: 'venue', build: 'vend', ask: 'vend', prod: 'vend', food: 'vend', photo: 'vend', promo: 'vend', w9: 'vend', half: 'bill', bal: 'bill',
   walk: 'final', vidc: 'final', ros: 'final', sec: 'final', sched: 'final', vid: 'final', count: 'final', conf: 'final', payv: 'wrap', wrap: 'wrap'};
 const phOf = x => x.ph || PHT[x.id] || ({money: 'bill', venue: 'venue', talent: 'final', mkt: 'vend', prod: 'vend'})[catOfTask(x.id, x.t)] || 'vend';
+/* a project's steps: the standard ones it kept (e.pxhide removes), plus its own (e.pxc: {id, t, d, note, after}) */
+function phL(e) { const h = e.pxhide || [], out = PH.filter(([k]) => !h.includes(k)).map(x => [...x, 0]);
+  (e.pxc || []).forEach(c => { let a = c.after, i = out.findIndex(([k]) => k == a);
+    for (let j = PH.findIndex(([k]) => k == a) - 1; i < 0 && j >= 0; j--) i = out.findIndex(([k]) => k == PH[j][0]);
+    if (!a) i = -1; else if (i < 0) i = out.length - 1; i++; while (i < out.length && out[i][3]) i++; out.splice(i, 0, [c.id, c.t || 'New step', c.d || '', 1]); });
+  return out; }
 const stIx = e => Math.max(0, STAGES.indexOf(e.stage));
 const propTotal = e => Math.round(fin(e).price);
 const ppDue = (e, r) => r.due ? dt(r.due) : e.prop && e.prop.approved ? dt(e.prop.approved.at.slice(0, 10)) : TODAY;
@@ -1563,18 +1580,28 @@ function phState(e) { const f = fin(e), L = plan(e).list, it = e.items.filter(i 
     final: [open('final').length == 0 && L.some(t => phOf(t) == 'final'), open('final').length ? open('final').length + ' to do' : 'Nothing yet'],
     show: [days < 0, days > 1 ? days + ' days to go' : days == 1 ? 'Tomorrow' : days == 0 ? 'Today' : 'Done'],
     wrap: [e.stage == 'Wrapped', f.owe > 0 ? $(f.owe) + ' still owed to vendors' : 'Pay vendors, thank-yous, close']};
-  let now = ''; const out = {};
-  PH.forEach(([k]) => { const [d, sum] = base[k], st = x[k] || (d ? 'done' : ''); out[k] = {st: st || (!now ? (now = k, 'now') : 'todo'), sum, late: late(k), open: open(k).length}; });
+  let now = ''; const out = {}, W = e.stage == 'Wrapped';
+  phL(e).forEach(([k, , , c]) => { if (c) { const n = open(k).length, all = L.filter(t => phOf(t) == k).length, cc = (e.pxc || []).find(y => y.id == k) || {}; base[k] = [all > 0 && n == 0, n ? n + ' to do' : all ? 'All done' : cc.note ? 'Notes added' : 'Add tasks or notes']; }
+    const [d, sum] = base[k], st = x[k] || (d || W ? 'done' : ''); out[k] = {st: st || (!now ? (now = k, 'now') : 'todo'), sum, late: late(k), open: open(k).length}; });
   return out; }
 /* ---------- the Steps tab ---------- */
-function procTab(e, f) { const s = phState(e), done = PH.filter(([k]) => ['done', 'skip'].includes(s[k].st)).length, nowK = (PH.find(([k]) => s[k].st == 'now') || [])[0];
-  S.pxo = S.pxo || {}; const op = S.pxo[e.id] !== undefined ? S.pxo[e.id] : nowK;
-  return `<div class="px-top"><div><b>${done == PH.length ? 'Every step is done' : 'Step ' + (PH.findIndex(([k]) => k == nowK) + 1) + ' of ' + PH.length + ' · ' + esc((PH.find(([k]) => k == nowK) || [, ''])[1])}</b><span>${done} done${PH.some(([k]) => s[k].late) ? ` · <em>${PH.reduce((a, [k]) => a + s[k].late, 0)} overdue</em>` : ''}</span></div>
+function procTab(e, f) { const s = phState(e), PH = phL(e), done = PH.filter(([k]) => ['done', 'skip'].includes(s[k].st)).length, nowK = (PH.find(([k]) => s[k].st == 'now') || [])[0];
+  S.pxo = S.pxo || {}; const op = S.pxo[e.id] !== undefined ? S.pxo[e.id] : nowK, days = Math.round((dt(e.date) - TODAY) / DAY), gone = PHS.filter(([k]) => (e.pxhide || []).includes(k));
+  const ban = e.stage == 'Wrapped' ? `<div class="px-over"><b>The show is over</b><span>Nothing left to do. The project stays here for the record; it has no open tasks and sends no reminders.</span><button class="sm ghost" data-pxreopen="${e.id}">Reopen</button></div>`
+    : days < 0 ? `<div class="px-over due"><b>This show was ${fmtS(dt(e.date))}</b><span>If nothing is left to do, close it. Its tasks and reminders stop and it moves to the bottom of Projects.</span><button class="sm pri" data-pxwrap="${e.id}">The show is over</button></div>` : '';
+  const addAfter = (PH.find(([k]) => k == (op || nowK)) || PH[PH.length - 2] || PH[0] || [''])[0];
+  return `${ban}<div class="px-top"><div><b>${done == PH.length ? 'Every step is done' : 'Step ' + (PH.findIndex(([k]) => k == nowK) + 1) + ' of ' + PH.length + ' · ' + esc((PH.find(([k]) => k == nowK) || [, ''])[1])}</b><span>${done} done${PH.some(([k]) => s[k].late) ? ` · <em>${PH.reduce((a, [k]) => a + s[k].late, 0)} overdue</em>` : ''}</span></div>
    <div class="px-bar">${PH.map(([k, l]) => `<i class="${s[k].st}" title="${esc(l)}"></i>`).join('')}</div></div>
    ${PH.map(([k, l, d], n) => { const st = s[k], o = op == k;
     return `<section class="px ${st.st}${o ? ' open' : ''}" id="px-${k}"><button class="px-h" data-pxo="${k}" aria-expanded="${o}"><span class="px-n">${st.st == 'done' ? '✓' : st.st == 'skip' ? '–' : n + 1}</span>
      <span class="px-t"><b>${l}</b><span>${st.st == 'skip' ? 'Not needed for this project' : esc(st.sum)}${st.late ? ` · <em>${st.late} overdue</em>` : ''}</span></span>${st.open && !o ? `<span class="px-cnt">${st.open}</span>` : ''}<span class="px-chev" aria-hidden="true">›</span></button>
-     ${o ? `<div class="px-b"><p class="px-d">${d}</p>${PXP[k](e, f)}${pxTasks(e, k)}<div class="px-ft">${st.st == 'done' || st.st == 'skip' ? `<button class="sm ghost" data-pxst="${k}|">${(e.phx || {})[k] ? 'Reopen this step' : 'Done'}</button>` : `<button class="sm" data-pxst="${k}|done">Mark this step done</button><button class="sm ghost" data-pxst="${k}|skip">Not needed</button>`}${n < PH.length - 1 ? `<button class="sm ghost" data-pxo="${PH[n + 1][0]}">Next step ›</button>` : ''}</div></div>` : ''}</section>`; }).join('')}`; }
+     ${o ? `<div class="px-b">${d ? `<p class="px-d">${esc(d)}</p>` : ''}${PXP[k] ? PXP[k](e, f) : pxOwn(e, k)}${pxTasks(e, k)}<div class="px-ft">${st.st == 'done' || st.st == 'skip' ? `<button class="sm ghost" data-pxst="${k}|">${(e.phx || {})[k] ? 'Reopen this step' : 'Done'}</button>` : `<button class="sm" data-pxst="${k}|done">Mark this step done</button><button class="sm ghost" data-pxst="${k}|skip">Not needed</button>`}${n < PH.length - 1 ? `<button class="sm ghost" data-pxo="${PH[n + 1][0]}">Next step ›</button>` : ''}<button class="sm ghost px-srm" data-pxsrm="${k}">Remove this step</button></div></div>` : ''}</section>`; }).join('')}
+   <div class="px-steps"><form class="pxadd" data-pxsadd="1"><input name="t" placeholder="Add a step, e.g. Rehearsal or Site visit" required aria-label="New step name"><select name="a" aria-label="Where the step goes">${PH.map(([k, l]) => `<option value="${k}" ${k == addAfter ? 'selected' : ''}>after ${esc(l)}</option>`).join('')}<option value="">at the start</option></select><button class="sm" type="submit">Add step</button></form>
+   ${gone.length ? `<div class="px-gone">Removed steps:${gone.map(([k, l]) => `<button class="sm ghost" data-pxsback="${k}">${esc(l)} · put back</button>`).join('')}</div>` : ''}</div>`; }
+/* a step the team added: rename it, describe it, keep notes; its tasks sit under it like any step */
+function pxOwn(e, k) { const c = (e.pxc || []).find(x => x.id == k) || {};
+  return `<div class="px-g2"><div><label for="pc-t-${k}">Step name</label><input id="pc-t-${k}" data-pxcf="${k}|t" value="${esc(c.t || '')}"></div><div><label for="pc-d-${k}">What happens in this step</label><input id="pc-d-${k}" data-pxcf="${k}|d" value="${esc(c.d || '')}" placeholder="Optional"></div></div>
+   <label for="pc-n-${k}">Notes</label><textarea id="pc-n-${k}" rows="3" data-pxcf="${k}|note" placeholder="Anything the team should know">${esc(c.note || '')}</textarea>`; }
 function pxTasks(e, k) { const all = plan(e).list.filter(t => phOf(t) == k), hid = PLAN.filter(p => (e.thide || []).includes(p.id) && (PHT[p.id] || 'vend') == k);
   return `<div class="px-tasks"><div class="px-sh">Tasks<span>${all.filter(t => !t.done).length} open</span></div>
    ${all.map(t => `<div class="pxt ${t.done ? 'done' : ''} ${t.state}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} ${t.auto ? 'disabled' : ''} aria-label="Done: ${esc(t.t)}"><div class="pxt-t"><b>${esc(t.t)}</b><span>${t.auto ? 'Ticks itself · ' : ''}${t.state == 'late' ? '<em>was due</em> ' : ''}<input type="date" class="pxd" data-tdue="${t.id}" value="${iso(t.due)}" ${t.auto ? 'disabled' : ''} aria-label="Due date"></span></div>${ownSel(`data-town="${t.id}"`, t.owner)}${t.auto ? '<span class="pxt-x"></span>' : `<button class="ibtn pxt-x" data-pxtrm="${t.id}" aria-label="Remove task">✕</button>`}</div>`).join('') || '<p class="sm mut" style="margin:4px 0">No tasks in this step.</p>'}
@@ -1733,13 +1760,13 @@ function approve(e, by, via) { const p = e.prop = e.prop || {}; p.approved = {at
   if (stIx(e) == 0) e.stage = 'Contracted'; if (!(+e.contract > 0)) e.contract = propTotal(e); if (!e.payplan) ppSave(e);
   e.notes.push({id: uid(), t: 'Proposal approved' + (by ? ' by ' + by : '') + ' · total ' + $(+e.contract), by: (ME && ME.name) || 'Team'}); (S.pxo = S.pxo || {})[e.id] = 'venue'; }
 /* ---------- events ---------- */
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxo],[data-pxst],[data-pxtrm],[data-pxunhide],[data-pxpick],[data-pxai],[data-pxpdfrm],[data-aiuse],[data-aino],[data-pxline],[data-pxsend],[data-pxunok],[data-pxnudge],[data-pxvenue],[data-pxsvc],[data-ppinv],[data-pprm],[data-ppadd],[data-pxpay],[data-pxfinal],[data-pxwrap],[data-act="askall"]'); if (!b) return;
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-pxo],[data-pxst],[data-pxtrm],[data-pxunhide],[data-pxpick],[data-pxai],[data-pxpdfrm],[data-aiuse],[data-aino],[data-pxline],[data-pxsend],[data-pxunok],[data-pxnudge],[data-pxvenue],[data-pxsvc],[data-ppinv],[data-pprm],[data-ppadd],[data-pxpay],[data-pxfinal],[data-pxwrap],[data-pxreopen],[data-pxsrm],[data-pxsback],[data-act="askall"]'); if (!b) return;
   const e = cur(); if (!e) return; const d = b.dataset; ev.preventDefault(); ev.stopPropagation();
-  if (d.pxo !== undefined) { S.pxo = S.pxo || {}; const was = S.pxo[e.id] !== undefined ? S.pxo[e.id] : (PH.find(([k]) => phState(e)[k].st == 'now') || [])[0]; S.pxo[e.id] = was == d.pxo && b.classList.contains('px-h') ? '' : d.pxo; render();
+  if (d.pxo !== undefined) { S.pxo = S.pxo || {}; const was = S.pxo[e.id] !== undefined ? S.pxo[e.id] : (phL(e).find(([k]) => phState(e)[k].st == 'now') || [])[0]; S.pxo[e.id] = was == d.pxo && b.classList.contains('px-h') ? '' : d.pxo; render();
     const el = document.getElementById('px-' + d.pxo); if (el && !b.classList.contains('px-h')) el.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   if (d.pxst !== undefined) { const [k, v] = d.pxst.split('|'); e.phx = e.phx || {}; if (v) e.phx[k] = v; else delete e.phx[k];
     if (v == 'done' && k == 'meet') (e.meet = e.meet || {}).done = true; if (!v && k == 'meet' && e.meet) e.meet.done = false;
-    if (v) { const i = PH.findIndex(([x]) => x == k); (S.pxo = S.pxo || {})[e.id] = (PH[i + 1] || [])[0] || ''; } save(); render(); return; }
+    if (v) { const L = phL(e), i = L.findIndex(([x]) => x == k); (S.pxo = S.pxo || {})[e.id] = (L[i + 1] || [])[0] || ''; } save(); render(); return; }
   if (d.pxtrm) { if (S.pxAsk != d.pxtrm) { S.pxAsk = d.pxtrm; setTimeout(() => S.pxAsk = '', 4000); return toast('Press ✕ again to remove this task'); }
     if (PLAN.some(p => p.id == d.pxtrm)) e.thide = [...new Set([...(e.thide || []), d.pxtrm])]; else e.custom = (e.custom || []).filter(c => c.id != d.pxtrm);
     S.pxAsk = ''; save(); render(); toast('Task removed'); return; }
@@ -1762,10 +1789,18 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-px
     const inv = newInvoice(e, 'custom', {desc: `${r.label} for ${e.name}, ${longD(e.date)}`, amt: ppAmt(e, r), due}); if (!inv) return; inv.kind = /deposit/i.test(r.label) ? 'deposit' : 'custom'; r.inv = inv.id; save(); render(); toast(inv.no + ' created. Press Send to email it.'); return; }
   if (d.pxpay) { S.payInv = d.pxpay; S.tab = 'billing'; render(); return; }
   if (d.pxfinal) { const v = evars(e), t = cfg().tpl.final, f = fin(e); compose(e.email || '', fill(t.su, v), fill(t.body, {...v, guests: e.guests || 'to be confirmed', balance: $(f.due)})); logMail(e, 'final', e.email || '', fill(t.su, v)); save(); return; }
-  if (d.pxwrap) { e.stage = 'Wrapped'; (e.phx = e.phx || {}).wrap = 'done'; save(); render(); toast('Project closed'); return; }
+  if (d.pxwrap) { if (e.stage != 'Wrapped') e.preStage = e.stage; e.stage = 'Wrapped'; (e.phx = e.phx || {}).wrap = 'done'; save(); render(); toast('Show marked as over. Nothing left to do on it.'); return; }
+  if (d.pxreopen) { e.stage = e.preStage && e.preStage != 'Wrapped' ? e.preStage : 'Show week'; delete e.preStage; if (e.phx) delete e.phx.wrap; save(); render(); toast('Project reopened'); return; }
+  if (d.pxsrm) { const k = d.pxsrm, c = (e.pxc || []).find(x => x.id == k), l = (phL(e).find(([x]) => x == k) || [, 'this step'])[1];
+    if (S.pxAsk != 's' + k) { S.pxAsk = 's' + k; setTimeout(() => S.pxAsk = '', 4000); return toast(`Press Remove again to take "${l}" off this project${c ? '' : ' (you can put it back)'}`); }
+    if (c) { e.pxc = e.pxc.filter(x => x.id != k); e.custom = (e.custom || []).filter(t => t.ph != k); (e.pxc || []).forEach(x => { if (x.after == k) x.after = c.after; }); }
+    else e.pxhide = [...new Set([...(e.pxhide || []), k])];
+    if (e.phx) delete e.phx[k]; S.pxAsk = ''; if (S.pxo) delete S.pxo[e.id]; save(); render(); toast('Step removed'); return; }
+  if (d.pxsback) { e.pxhide = (e.pxhide || []).filter(k => k != d.pxsback); (S.pxo = S.pxo || {})[e.id] = d.pxsback; save(); render(); toast('Step put back'); return; }
   if (d.act == 'askall') { askList(e); return; } }, true);
-document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; if (!(d.pxf || d.pxb || d.pxi || d.ppf || d.tdue || d.aip || t.id == 'pm-file')) return; const e = cur(); if (!e) return; ev.stopPropagation();
+document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; if (!(d.pxf || d.pxb || d.pxi || d.ppf || d.tdue || d.aip || d.pxcf || t.id == 'pm-file')) return; const e = cur(); if (!e) return; ev.stopPropagation();
   if (t.id == 'pm-file') { const f = t.files && t.files[0]; t.value = ''; if (f) meetFile(e, f); return; }
+  if (d.pxcf) { const [k, f] = d.pxcf.split('|'), c = (e.pxc || []).find(x => x.id == k); if (!c) return; c[f] = f == 't' ? t.value.trim() || c.t : t.value.trim(); save(); render(); return; }
   if (d.aip) { (S.aiPick = S.aiPick || {})[d.aip] = t.checked; return; }
   if (d.pxf) { const [a, b] = d.pxf.split('.'); if (a == 'contract') { e.contract = numIn(t.value) || 0; } else { (e[a] = e[a] || {})[b] = t.value; } save(); render(); return; }
   if (d.pxb) { const [a, b] = d.pxb.split('.'); (e[a] = e[a] || {})[b] = t.checked; save(); render(); return; }
@@ -1773,7 +1808,8 @@ document.addEventListener('change', ev => { const t = ev.target, d = t.dataset; 
   if (d.ppf) { const [k, id] = d.ppf.split('|'), r = ppSave(e).find(x => x.id == id); if (!r) return;
     if (k == 'amt') { const v = t.value.trim(); if (/%\s*$/.test(v)) { r.pct = parseFloat(v) || 0; r.amt = ''; } else { r.amt = numIn(v) || 0; r.pct = 0; } } else r[k] = t.value; save(); render(); return; }
   if (d.tdue) { const x = plan(e).list.find(y => y.id == d.tdue); if (!x || !t.value) return; const c = (e.custom || []).find(y => y.id == x.id); if (c) c.date = t.value; else (e.tdue = e.tdue || {})[x.id] = t.value; save(); render(); } }, true);
-document.addEventListener('submit', ev => { const f = ev.target, e = cur(); if (!f.dataset || !(f.dataset.pxadd || f.dataset.pxokf) || !e) return; ev.preventDefault(); ev.stopPropagation();
+document.addEventListener('submit', ev => { const f = ev.target, e = cur(); if (!f.dataset || !(f.dataset.pxadd || f.dataset.pxokf || f.dataset.pxsadd) || !e) return; ev.preventDefault(); ev.stopPropagation();
+  if (f.dataset.pxsadd) { const t = f.t.value.trim(); if (!t) return; const id = 's' + uid(); (e.pxc = e.pxc || []).push({id, t, after: f.a.value}); (S.pxo = S.pxo || {})[e.id] = id; save(); render(); toast('Step added. Add its tasks below.'); return; }
   if (f.dataset.pxokf) { approve(e, f.by.value.trim(), 'team'); save(); render(); toast('Approved. The invoice plan is ready in step 6.'); return; }
   const k = f.dataset.pxadd, t = f.t.value.trim(); if (!t) return; const id = 'c' + uid();
   (e.custom = e.custom || []).push({id, t, date: f.d.value || iso(TODAY + 7 * DAY), ph: k}); if (f.w.value) (e.towners = e.towners || {})[id] = f.w.value; save(); render(); toast('Task added'); }, true);
@@ -1792,13 +1828,13 @@ function propSection(e) { const p = propView(e) || (e.prop || e.items.length ? {
    ${p.approved ? `<div class="px-ok"><b>Approved${p.approved.by ? ' by ' + esc(p.approved.by) : ''}</b><span>${fmtS(dt(p.approved.at.slice(0, 10)))}</span></div>` : `<p class="sm mut">${p.preview ? 'Preview: the client sees this once the proposal is sent, with an Approve button.' : 'The client sees an Approve button here.'}</p>`}</section>`; }
 /*@feat-end*/
 const VIEWS={
-events(){const list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>a.date.localeCompare(b.date));
+events(){const W=e=>e.stage=='Wrapped',list=D.events.filter(e=>!S.stage||e.stage===S.stage).sort((a,b)=>W(a)-W(b)||(W(a)?b.date.localeCompare(a.date):a.date.localeCompare(b.date)));
  const tot=D.events.reduce((a,e)=>{const f=fin(e);a.p+=f.price;a.pr+=f.profit;a.due+=f.due;return a},{p:0,pr:0,due:0});
  const active=D.events.filter(e=>e.stage!='Wrapped').length;
  return`<div class="top ptop"><div><h1>Projects</h1><p>${active} active productions</p></div><div class="stages"><button class="${!S.stage?'on':''}" data-stage="">All</button>${STAGES.map(s=>`<button class="${S.stage==s?'on':''}" data-stage="${s}">${s}</button>`).join('')}</div></div>
  <div class="money pmoney"><div><small>Active projects</small><span class="num">${active}</span></div><div><small>Booked value</small><span class="num">${$(tot.p)}</span></div><div><small>Projected profit</small><span class="num">${$(tot.pr)}</span></div><div><small>Outstanding from clients</small><span class="num">${$(tot.due)}</span></div></div>
  <div class="board">${list.map(e=>{const f=fin(e),v=V(e.venue),d=new Date(e.date+'T12:00'),p=plan(e).list,late=p.filter(x=>x.state=='late').length,pct=p.length?Math.round(p.filter(x=>x.done).length/p.length*100):0;
-  return`<article class="pc" data-go="ev-${e.id}"><div class="pc-top"><div class="pc-date"><span>${d.toLocaleString('en-US',{month:'short'}).toUpperCase()}</span><b>${d.getDate()}</b><small>${d.getFullYear()}</small></div>
+  return`<article class="pc${e.stage=='Wrapped'?' past':''}" data-go="ev-${e.id}"><div class="pc-top"><div class="pc-date"><span>${d.toLocaleString('en-US',{month:'short'}).toUpperCase()}</span><b>${d.getDate()}</b><small>${d.getFullYear()}</small></div>
   <div><div class="pc-type">${esc(e.type)} · ${esc(e.area)}</div><h3>${esc(e.name)}</h3><div class="pc-client">${esc(e.client)}</div></div></div>
   <div class="tear"></div>
   <dl class="pc-facts"><div><dt>Venue</dt><dd>${v?esc(v.name):'<span class="none">To pick</span>'}</dd></div><div><dt>Guests</dt><dd>${e.guests||'—'}</dd></div><div><dt>Value</dt><dd>${f.price?$(f.price):'—'}</dd></div></dl>
@@ -1862,7 +1898,7 @@ ev(id){const e=E(id);if(!e)return'<p>Not found.</p>';const d=fmtD(e.date),f=fin(
  return`<div class="phead"><a href="#events" class="crumb">← Projects</a>
  <div class="ph-row"><div style="min-width:0"><h1>${esc(e.name)}</h1>
   <p class="ph-meta"><span>${esc(d.full)}${e.dateTbc?' <span class="chip amb">date to confirm</span>':''}</span><span>${esc(v?v.name:'No venue yet')}</span>${e.guests?`<span>${e.guests} guests</span>`:''}<span>${esc(e.client)}</span></p></div>
-  <div class="ph-ctl"><select id="stage" class="pill-sel st-${esc(String(e.stage).toLowerCase())}" aria-label="Stage">${STAGES.map(s=>`<option ${s==e.stage?'selected':''}>${s}</option>`).join('')}</select>${ownSel('id="lead" class="pill-sel ghost"',e.lead,'No lead').replace('<select class="own" id="lead" class="pill-sel ghost"','<select class="own pill-sel ghost" id="lead"')}<a href="#show-${e.id}" class="pill-sel sd-btn ${dt(e.date)-TODAY<=7*DAY&&dt(e.date)>=TODAY?'hot':''}">Show day</a><a href="#client-${e.id}" class="ph-link">Client view ↗</a></div></div>
+  <div class="ph-ctl"><select id="stage" class="pill-sel st-${esc(String(e.stage).toLowerCase())}" aria-label="Stage">${STAGES.map(s=>`<option value="${s}" ${s==e.stage?'selected':''}>${s=='Wrapped'?'Show over':s}</option>`).join('')}</select>${ownSel('id="lead" class="pill-sel ghost"',e.lead,'No lead').replace('<select class="own" id="lead" class="pill-sel ghost"','<select class="own pill-sel ghost" id="lead"')}<a href="#show-${e.id}" class="pill-sel sd-btn ${dt(e.date)-TODAY<=7*DAY&&dt(e.date)>=TODAY?'hot':''}">Show day</a><a href="#client-${e.id}" class="ph-link">Client view ↗</a></div></div>
  ${S.tab=="money"?"":`<div class="pstat"><div><small>Client price</small><b>${$(f.price)}</b></div><div><small>Our cost</small><b>${$(f.cost)}</b></div><div><small>Profit${f.price?' · '+Math.round(f.profit/f.price*100)+'%':''}</small><b class="${f.profit<0?'neg':'pos'}">${$(f.profit)}</b></div><div><small>Client owes</small><b class="${f.due>0?'owe':''}">${$(f.due)}</b></div><div><small>Show</small><b>${dleft}</b></div><div><small>Vendors booked</small><b>${nb} of ${bk.length}</b>${itemBar(e)}</div></div>`}</div>
  <nav class="ptabs" aria-label="Project sections">${SECS.map(([k,l,leaf])=>`<button class="${cur[0]==k?'on':''}" data-tab="${leaf[0]}">${l}${k=='chat'&&CNT.chat?`<span class="tb">${CNT.chat}</span>`:''}</button>`).join('')}</nav>
  ${cur[2].length>1||S.tab=='team'?`<div class="psub">${(S.tab=='team'?['overview','team']:cur[2]).map(k=>`<button class="${S.tab==k?'on':''}" data-tab="${k}">${LBL[k]}${badge(k)}</button>`).join('')}</div>`:''}
